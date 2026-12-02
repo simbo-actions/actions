@@ -189,8 +189,8 @@ files.
   `pnpm run test` fails below that.
 - Test behavior, not implementation: one test per behavior and per error case,
   with meaningful assertions.
-- Code that runs Git is tested against temporary Git repositories (see
-  `actions/signed-commit/tests/git-fixture.ts`).
+- Code that runs Git is tested against temporary Git repositories, created with
+  `@simbo/git-fixture`.
 - Code that calls the GitHub API is tested with a fake Octokit client.  
   No test calls the real API, except the smoke tests in the workflow
   `smoke-tests`: read-only tests on every pull request, and write tests against
