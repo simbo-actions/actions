@@ -1,5 +1,12 @@
 # changelog
 
+## 0.2.27
+
+### Patch Changes
+
+- 560e094: Set the expiry dates of accepted osv-scanner findings with
+  `effectiveUntil`, which replaces the deprecated `ignoreUntil`.
+
 ## 0.2.26
 
 ### Patch Changes
