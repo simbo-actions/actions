@@ -1,5 +1,64 @@
 # signed-commit
 
+## 2.0.4
+
+### Patch Changes
+
+- 6537a69: Parse boolean inputs with `parseBoolean` from
+  `@simbo/github-actions-utils`.
+
+  - Boolean inputs accept `true`, `True`, `TRUE`, `false`, `False`, and `FALSE`,
+    like `getBooleanInput` of `@actions/core`. Other spellings, such as `tRuE`,
+    are no longer accepted.
+  - An invalid value names all accepted values in the error message.
+
+- 6537a69: Escape the text of the job summary with `escape-html` ^1.0.3 instead
+  of an own function.
+
+  - The output stays the same: `&`, `<`, `>`, `"` and `'` become HTML entities.
+
+- 6537a69: Parse inputs with a fixed set of values with `parseOption` from
+  `@simbo/github-actions-utils` ^1.1.0.
+
+  - The values are still compared without regard to case, such as `Warn` for
+    `warn`.
+  - The error for an unknown value ends in `; case-insensitive)`.
+
+- 6537a69: Parse the input `repository` with `parseRepository` from
+  `@simbo/github-actions-utils`.
+
+  - If neither the input nor `GITHUB_REPOSITORY` is set, the error says so
+    instead of reporting an invalid empty value.
+  - The names `.` and `..` are rejected as repository names.
+
+- 6537a69: Run the action with `runAction` from `@simbo/github-actions-utils`
+  ^1.0.2.
+
+  - A failure reports its message followed by one `Caused by:` line for each
+    error in its cause chain.
+  - The stack trace of a failure appears in the debug log.
+
+- 6537a69: Create the GitHub API client with `@simbo/github-actions-octokit`
+  ^1.0.2 instead of an own copy.
+
+  - Requests that hit a rate limit still wait as long as GitHub asks for and are
+    retried up to 4 times, with the same warnings.
+  - `@actions/github` and `@octokit/plugin-throttling` are no longer direct
+    dependencies; the package brings them.
+
+- 6537a69: Run Git with `@simbo/git-exec` ^1.0.3 instead of an own helper.
+
+  - A failed Git command reports the command, the exit code, and the standard
+    error output.
+
+- 6537a69: Read the files to commit in parallel, up to 8 paths at a time.
+
+  - Explicit additions and detected changes are read with `p-map` ^7.1.1 instead
+    of one after another; each path starts its own file reads or Git processes,
+    so the limit keeps large commits from starting hundreds of them at once.
+  - The files stay sorted by path. If several paths are invalid, the error names
+    the first one found, which is not always the first in the list.
+
 ## 2.0.3
 
 ### Patch Changes

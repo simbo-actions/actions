@@ -1,5 +1,40 @@
 # gitleaks-scan
 
+## 1.0.5
+
+### Patch Changes
+
+- 6537a69: Parse boolean inputs with `parseBoolean` from
+  `@simbo/github-actions-utils`.
+
+  - Boolean inputs accept `true`, `True`, `TRUE`, `false`, `False`, and `FALSE`,
+    like `getBooleanInput` of `@actions/core`. Other spellings, such as `tRuE`,
+    are no longer accepted.
+  - An invalid value names all accepted values in the error message.
+
+- 6537a69: Escape the text of the job summary with `escape-html` ^1.0.3 instead
+  of an own function.
+
+  - The output stays the same: `&`, `<`, `>`, `"` and `'` become HTML entities.
+
+- 6537a69: Run Git with `@simbo/git-exec` ^1.0.3 instead of `@actions/exec`.
+
+  - The Git commands of the scan target detection appear in the debug log.
+
+- 6537a69: Parse inputs with a fixed set of values with `parseOption` from
+  `@simbo/github-actions-utils` ^1.1.0.
+
+  - The values are still compared without regard to case, such as `Warn` for
+    `warn`.
+  - The error for an unknown value ends in `; case-insensitive)`.
+
+- 6537a69: Run the action with `runAction` from `@simbo/github-actions-utils`
+  ^1.0.2.
+
+  - A failure reports its message followed by one `Caused by:` line for each
+    error in its cause chain.
+  - The stack trace of a failure appears in the debug log.
+
 ## 1.0.4
 
 ### Patch Changes

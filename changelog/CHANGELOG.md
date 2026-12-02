@@ -1,5 +1,22 @@
 # changelog
 
+## 0.2.24
+
+### Patch Changes
+
+- 6537a69: Create the temporary Git repositories of the tests with
+  `@simbo/git-fixture`.
+
+  - The tests of `signed-commit` and `gitleaks-scan` no longer have their own
+    fixture helpers.
+
+- 6537a69: Stop checking for identical copies of the Octokit client, which the
+  actions now take from `@simbo/github-actions-octokit`.
+
+  - `check-actions` no longer compares `create-octokit.ts` across the actions.
+  - `ARCHITECTURE.md`, `DEVELOPMENT.md`, and the roadmap describe the shared
+    packages instead of the copies.
+
 ## 0.2.23
 
 ### Patch Changes

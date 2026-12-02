@@ -1,5 +1,24 @@
 # github-app-bot-user
 
+## 1.0.7
+
+### Patch Changes
+
+- 6537a69: Run the action with `runAction` from `@simbo/github-actions-utils`
+  ^1.0.2.
+
+  - A failure reports its message followed by one `Caused by:` line for each
+    error in its cause chain.
+  - The stack trace of a failure appears in the debug log.
+
+- 6537a69: Create the GitHub API client with `@simbo/github-actions-octokit`
+  ^1.0.2 instead of an own copy.
+
+  - Requests that hit a rate limit still wait as long as GitHub asks for and are
+    retried up to 4 times, with the same warnings.
+  - `@actions/github` and `@octokit/plugin-throttling` are no longer direct
+    dependencies; the package brings them.
+
 ## 1.0.6
 
 ### Patch Changes
