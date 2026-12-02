@@ -25,13 +25,13 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "@simbo/github-actions-octokit": "^1.0.2",
-    "@simbo/github-actions-utils": "^1.1.0"
+    "@simbo/github-actions-octokit": "^1.0.3",
+    "@simbo/github-actions-utils": "^1.1.2"
   },
   "devDependencies": {
-    "@simbo/eslint-config": "^7.0.0",
-    "@simbo/rollup-github-actions-config": "^3.0.1",
-    "@simbo/tsconfig": "^5.0.0",
+    "@simbo/eslint-config": "^7.0.1",
+    "@simbo/rollup-github-actions-config": "^3.0.2",
+    "@simbo/tsconfig": "^5.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "rollup": "^4.69.1",
