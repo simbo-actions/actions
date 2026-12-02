@@ -1,0 +1,13 @@
+# Allowed licenses of the production dependencies of every action, which are
+# bundled into its dist/ (see STANDARDS.md, "Dependencies").
+# Used by "pnpm run check:licenses".
+
+filters:
+  - ./actions/*
+allow:
+  - 0BSD
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - ISC
+  - MIT

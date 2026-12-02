@@ -322,17 +322,17 @@ Required:
 
 ## How the Standard Is Enforced
 
-| Requirement                         | Enforced by                                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Types, lint, format, spelling       | `pnpm run each:check`, `pnpm run check` in the workflow `checks`                                     |
-| Tests and coverage                  | `pnpm run each:test` (Vitest thresholds)                                                             |
-| Workflows and `action.yml`          | actionlint with ShellCheck in `checks`                                                               |
-| Licenses of bundled dependencies    | `pnpm run check:licenses` (license-checker-rseidelsohn)                                              |
-| Vulnerabilities, all licenses       | osv-scanner workflows of Google in `checks` and `security`; locally `pnpm run check:vulnerabilities` |
-| Secrets in the Git history          | `gitleaks-scan` in `checks` and `security`; locally `pnpm run check:secrets` and the pre-commit hook |
-| License file, README sections       | `pnpm run check:actions`, also checks that all license lists match                                   |
-| Changeset per change                | `checks` on pull requests                                                                            |
-| Pinned actions                      | Actions setting "require SHA pinning"                                                                |
-| Verified commits                    | Ruleset "Main Branch" (signed commits)                                                               |
-| Protected release and floating tags | Ruleset "Release Tags" (`v*`)                                                                        |
-| Review                              | Pull requests with required checks; [CONTRIBUTING.md](CONTRIBUTING.md) checklist                     |
+| Requirement                         | Enforced by                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Types, lint, format, spelling       | `pnpm run each:check`, `pnpm run check` in the workflow `checks`                                                                           |
+| Tests and coverage                  | `pnpm run each:test` (Vitest thresholds)                                                                                                   |
+| Workflows and `action.yml`          | actionlint with ShellCheck in `checks`                                                                                                     |
+| Licenses of bundled dependencies    | `pnpm run check:licenses` ([pnpm-license-check](https://npmjs.com/package/@simbo/pnpm-license-check-cli), `pnpm-license-check.config.yml`) |
+| Vulnerabilities, all licenses       | osv-scanner workflows of Google in `checks` and `security`; locally `pnpm run check:vulnerabilities`                                       |
+| Secrets in the Git history          | `gitleaks-scan` in `checks` and `security`; locally `pnpm run check:secrets` and the pre-commit hook                                       |
+| License file, README sections       | `pnpm run check:actions`, also checks that all license lists match                                                                         |
+| Changeset per change                | `checks` on pull requests                                                                                                                  |
+| Pinned actions                      | Actions setting "require SHA pinning"                                                                                                      |
+| Verified commits                    | Ruleset "Main Branch" (signed commits)                                                                                                     |
+| Protected release and floating tags | Ruleset "Release Tags" (`v*`)                                                                                                              |
+| Review                              | Pull requests with required checks; [CONTRIBUTING.md](CONTRIBUTING.md) checklist                                                           |
