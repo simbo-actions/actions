@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import escapeHtml from 'escape-html';
 
 import type { BranchHead, CommitMessage, FileChanges, TagType } from './signed-commit.types.js';
 
@@ -11,22 +12,6 @@ const SHORT_SHA_LENGTH = 7;
  * Maximum number of paths listed in the job summary.
  */
 const MAX_LISTED_PATHS = 50;
-
-/**
- * Escapes text for the HTML of the job summary; commit messages and paths
- * come from the workflow.
- *
- * @param text - The text.
- * @returns The escaped text.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 /**
  * Formats the changed files as collapsible list.

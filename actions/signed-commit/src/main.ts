@@ -1,9 +1,9 @@
 import { env } from 'node:process';
 
 import { endGroup, info, setOutput, startGroup, warning } from '@actions/core';
+import { createOctokit } from '@simbo/github-actions-octokit';
 
 import { parseActionInputs } from './action-inputs.js';
-import { createOctokit } from './create-octokit.js';
 import { getFilesToCommit } from './get-files-to-commit.js';
 import { getHeadOid, getRepositoryRoot } from './git.js';
 import {

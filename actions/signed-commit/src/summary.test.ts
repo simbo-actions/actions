@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { escapeHtml, writeSummary } from './summary.js';
+import { writeSummary } from './summary.js';
 
 const summary = vi.hoisted(() => {
   const fake = { addHeading: vi.fn(), addRaw: vi.fn(), write: vi.fn() };
@@ -23,12 +23,6 @@ const params = {
   tagType: 'annotated' as const,
   fileChanges: { additions: [{ path: 'a.txt', contents: '' }], deletions: [{ path: 'b.txt' }] },
 };
-
-describe('escapeHtml', () => {
-  it('escapes HTML special characters', () => {
-    expect(escapeHtml(`<a href="x">it's & more</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;it&#39;s &amp; more&lt;/a&gt;');
-  });
-});
 
 describe('writeSummary', () => {
   beforeEach(() => {

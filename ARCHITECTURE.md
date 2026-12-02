@@ -543,7 +543,7 @@ created after the merge, in a job with the environment `release`.
 | Licenses allowed anywhere              | osv-scanner (`--licenses`)                                                                              | all dependencies                        | `checks`, weekly `security`, locally                                                                   |
 | Secrets                                | [Gitleaks](https://github.com/gitleaks/gitleaks) via [`gitleaks-scan`](actions/gitleaks-scan/README.md) | new commits; the whole Git history      | `checks` (pull requests, `main`: their commits), weekly `security` (history), locally, pre-commit hook |
 | Licenses allowed in bundled code       | [license-checker-rseidelsohn](https://github.com/RSeidelsohn/license-checker-rseidelsohn)               | production dependencies of every action | `checks`, locally                                                                                      |
-| License file, README sections          | `tooling/bin/check-actions.ts`, which also checks the Octokit copies and the license lists              | every action                            | `checks`, locally                                                                                      |
+| License file, README sections          | `tooling/bin/check-actions.ts`, which also checks the license lists                                     | every action                            | `checks`, locally                                                                                      |
 
 The osv-scanner workflows upload their results to code scanning.  
 On pull requests, only findings that the pull request adds fail.  
@@ -603,14 +603,10 @@ its rate limits, also across parallel runs.
 Settings of action repositories are written only where they differ, to save
 write requests.
 
-All actions create their API client with `createOctokit` from
-`src/create-octokit.ts`, which uses the official plugin
+All actions create their API client with `createOctokit` from the published
+package `@simbo/github-actions-octokit`, which uses the official plugin
 `@octokit/plugin-throttling`: requests that hit a rate limit wait as long as
 GitHub asks for and are retried up to 4 times.
-
-Every action that uses the GitHub API has its own identical copy of
-`create-octokit.ts`; `pnpm run check:actions` fails if the copies differ.  
-The copies are temporary, until the client moves to a published package.
 
 ## Marketplace
 
@@ -691,7 +687,9 @@ major version; see [MAINTAINING.md](MAINTAINING.md).
   maps inside the bundle has no effect on the bundle itself, so it would also
   need a separate loader as entry. Building with `minify: false` is the cheaper
   option if readable stack traces become necessary.
-- **Octokit client copied into every action.** Why: an unpublished shared
-  package has no version, changelog, or release of its own.  
-  The copies are identical, checked by `pnpm run check:actions`, until the
-  client moves to a published package.
+- **Shared code in published packages.** The API client, the entry point, the
+  input parsers, and the Git helpers come from published `@simbo` packages
+  (`@simbo/github-actions-octokit`, `@simbo/github-actions-utils`,
+  `@simbo/git-exec`). Why: an unpublished shared workspace package has no
+  version, changelog, or release of its own; published packages are bundled like
+  any other dependency, and an update releases the actions that bundle it.

@@ -1,50 +1,4 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-
-import { GIT_MAX_BUFFER_BYTES } from './signed-commit-constants.js';
-
-const execFileAsync = promisify(execFile);
-
-/**
- * Runs a Git command and returns its raw output.
- *
- * @param cwd - The working directory.
- * @param args - The Git arguments.
- * @returns The standard output as buffer.
- * @throws {Error} if the command fails.
- */
-export async function gitBuffer(cwd: string, args: string[]): Promise<Buffer> {
-  const { stdout } = await execFileAsync('git', args, { cwd, encoding: 'buffer', maxBuffer: GIT_MAX_BUFFER_BYTES });
-  return stdout;
-}
-
-/**
- * Runs a Git command and returns its trimmed output.
- *
- * @param cwd - The working directory.
- * @param args - The Git arguments.
- * @returns The standard output as trimmed string.
- * @throws {Error} if the command fails.
- */
-export async function git(cwd: string, args: string[]): Promise<string> {
-  return (await gitBuffer(cwd, args)).toString('utf8').trim();
-}
-
-/**
- * Runs a Git command and reports whether it succeeded.
- *
- * @param cwd - The working directory.
- * @param args - The Git arguments.
- * @returns `true` if the command exited with code 0.
- */
-export async function gitSucceeds(cwd: string, args: string[]): Promise<boolean> {
-  try {
-    await gitBuffer(cwd, args);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { git, gitSucceeds } from '@simbo/git-exec';
 
 /**
  * Returns the root of the Git working tree that contains the directory.
@@ -54,7 +8,7 @@ export async function gitSucceeds(cwd: string, args: string[]): Promise<boolean>
  */
 export async function getRepositoryRoot(cwd: string): Promise<string | undefined> {
   try {
-    return await git(cwd, ['rev-parse', '--show-toplevel']);
+    return await git(['rev-parse', '--show-toplevel'], { cwd });
   } catch {
     return undefined;
   }
@@ -68,7 +22,7 @@ export async function getRepositoryRoot(cwd: string): Promise<string | undefined
  */
 export async function getHeadOid(cwd: string): Promise<string | undefined> {
   try {
-    return await git(cwd, ['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']);
+    return await git(['rev-parse', '--verify', '--quiet', 'HEAD^{commit}'], { cwd });
   } catch {
     return undefined;
   }
@@ -82,7 +36,7 @@ export async function getHeadOid(cwd: string): Promise<string | undefined> {
  * @returns The file mode, or `undefined` if the path is not in the index.
  */
 export async function getIndexMode(cwd: string, path: string): Promise<string | undefined> {
-  const output = await git(cwd, ['ls-files', '--stage', '--', `:(literal)${path}`]);
+  const output = await git(['ls-files', '--stage', '--', `:(literal)${path}`], { cwd });
   return output ? output.split(' ', 1)[0] : undefined;
 }
 
@@ -94,5 +48,5 @@ export async function getIndexMode(cwd: string, path: string): Promise<string | 
  * @returns `true` if the path exists in `HEAD`.
  */
 export async function existsInHead(cwd: string, path: string): Promise<boolean> {
-  return gitSucceeds(cwd, ['cat-file', '-e', `HEAD:${path}`]);
+  return gitSucceeds(['cat-file', '-e', `HEAD:${path}`], { cwd });
 }

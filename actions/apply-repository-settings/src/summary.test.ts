@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { changesCount, escapeHtml, writeSummary } from './summary.js';
+import { changesCount, writeSummary } from './summary.js';
 
 const summary = vi.hoisted(() => {
   const fake = { addHeading: vi.fn(), addRaw: vi.fn(), addTable: vi.fn(), write: vi.fn() };
@@ -16,12 +16,6 @@ const changes = [
   { setting: 'repository.has_issues', change: 'true → false' },
   { setting: 'label "<bug>"', change: 'create' },
 ];
-
-describe('escapeHtml', () => {
-  it('escapes HTML special characters', () => {
-    expect(escapeHtml(`<a href="x">it's & more</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;it&#39;s &amp; more&lt;/a&gt;');
-  });
-});
 
 describe('changesCount', () => {
   it('uses the singular for one change', () => {

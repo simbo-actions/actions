@@ -44,9 +44,10 @@ export const GIT_MODE_SUBMODULE = '160000';
 export const EXECUTABLE_PERMISSION_BITS = 0o111;
 
 /**
- * Maximum output size of a Git command in bytes (large enough for file contents).
+ * Maximum number of paths read at the same time, each with its own file reads
+ * or Git processes.
  */
-export const GIT_MAX_BUFFER_BYTES = 1_073_741_824;
+export const PATH_CONCURRENCY = 8;
 
 /**
  * HTTP status of the GitHub API for a missing object, such as a missing reference.

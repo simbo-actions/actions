@@ -54,7 +54,7 @@ describe('parseActionInputs', () => {
     setInput('working-directory', 'sub');
     setInput('additions', ' a.txt \n\nb c.txt\r\n');
     setInput('deletions', 'old.txt');
-    setInput('detect-changes', 'STAGED');
+    setInput('detect-changes', 'staged');
     setInput('tags', 'pkg-a/v1.0.0  pkg-b/v2.0.0\nv3.0.0');
     setInput('tag-message', 'Release {tag}');
     setInput('if-no-changes', 'warn');
@@ -110,7 +110,7 @@ describe('parseActionInputs', () => {
   });
 
   it('accepts lightweight tags', () => {
-    setInput('tag-type', 'Lightweight');
+    setInput('tag-type', 'lightweight');
     expect(parseActionInputs().tagType).toBe('lightweight');
   });
 

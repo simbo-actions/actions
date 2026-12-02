@@ -1,15 +1,23 @@
-import { getExecOutput } from '@actions/exec';
+import { debug } from '@actions/core';
+import { GitError, git as runGit } from '@simbo/git-exec';
 
 /**
- * Runs a Git command silently.
+ * Runs a Git command; the commands appear in the debug log.
  *
  * @param cwd - The repository.
  * @param args - The Git arguments.
- * @returns The exit code and the trimmed standard output.
+ * @returns The exit code and the trimmed standard output, which is empty if Git failed.
+ * @throws {GitError} if Git could not run to completion.
  */
 async function git(cwd: string, args: string[]): Promise<{ exitCode: number; stdout: string }> {
-  const { exitCode, stdout } = await getExecOutput('git', args, { cwd, silent: true, ignoreReturnCode: true });
-  return { exitCode, stdout: stdout.trim() };
+  try {
+    return { exitCode: 0, stdout: await runGit(args, { cwd, debug }) };
+  } catch (error) {
+    if (error instanceof GitError && error.exitCode !== undefined) {
+      return { exitCode: error.exitCode, stdout: '' };
+    }
+    throw error;
+  }
 }
 
 /**

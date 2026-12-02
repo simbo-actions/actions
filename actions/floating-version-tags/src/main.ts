@@ -1,7 +1,7 @@
 import { info, setOutput } from '@actions/core';
+import { createOctokit } from '@simbo/github-actions-octokit';
 
 import { parseActionInputs } from './action-inputs.js';
-import { createOctokit } from './create-octokit.js';
 import type { FloatingTag, ParsedActionInputs, TagResult, Version } from './floating-version-tags.types.js';
 import { getTagState, listTagNames, writeTag, type Octokit } from './github-api.js';
 import { writeSummary } from './summary.js';

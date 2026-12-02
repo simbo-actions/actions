@@ -1,19 +1,9 @@
-import type { Octokit } from './create-octokit.js';
+import { hasStatus, type Octokit } from '@simbo/github-actions-octokit';
+
 import { HTTP_STATUS_NOT_FOUND } from './github-app-bot-user-constants.js';
 import type { BotUser } from './github-app-bot-user.types.js';
 
-export type { Octokit } from './create-octokit.js';
-
-/**
- * Checks whether an error is an HTTP error with the given status.
- *
- * @param error - The error to check.
- * @param status - The expected HTTP status.
- * @returns `true` if the error has the given status.
- */
-function hasStatus(error: unknown, status: number): boolean {
-  return typeof error === 'object' && error !== null && 'status' in error && error.status === status;
-}
+export type { Octokit } from '@simbo/github-actions-octokit';
 
 /**
  * Builds the Git identity of a bot user.

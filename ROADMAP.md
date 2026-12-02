@@ -17,8 +17,6 @@ other document (see [GOVERNANCE.md](GOVERNANCE.md)).
 
 ## Later
 
-- **Shared GitHub API client:** the identical copies of the Octokit client in
-  the actions move to a published package.
 - **Developer Certificate of Origin:** every commit carries a sign-off, checked
   in CI.
 - **OpenSSF Best Practices "silver":** the remaining criteria, among them a plan

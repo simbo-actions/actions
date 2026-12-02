@@ -20,7 +20,7 @@ describe('parseActionInputs', () => {
 
   it('parses all inputs', () => {
     vi.stubEnv('INPUT_WORKING-DIRECTORY', 'repo');
-    vi.stubEnv('INPUT_SCOPE', 'History');
+    vi.stubEnv('INPUT_SCOPE', 'history');
     vi.stubEnv('INPUT_LOG-OPTS', '--since=2024-01-01');
     vi.stubEnv('INPUT_CONFIG', 'gitleaks.toml');
     vi.stubEnv('INPUT_BASELINE-PATH', 'baseline.json');
@@ -44,7 +44,9 @@ describe('parseActionInputs', () => {
 
   it('rejects an invalid boolean', () => {
     vi.stubEnv('INPUT_FAIL-ON-FINDINGS', 'yes');
-    expect(() => parseActionInputs()).toThrow('Invalid input "fail-on-findings": "yes" (expected "true" or "false").');
+    expect(() => parseActionInputs()).toThrow(
+      'Invalid input "fail-on-findings": "yes" (expected one of: true, True, TRUE, false, False, FALSE).',
+    );
   });
 
   it('rejects log options with the scope "files"', () => {

@@ -1,22 +1,7 @@
 import { summary } from '@actions/core';
+import escapeHtml from 'escape-html';
 
 import type { SettingChange } from './apply-repository-settings.types.js';
-
-/**
- * Escapes text for the HTML of the job summary; setting names and values come
- * from the configuration and the API.
- *
- * @param text - The text.
- * @returns The escaped text.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 /**
  * Formats a number of changes.
