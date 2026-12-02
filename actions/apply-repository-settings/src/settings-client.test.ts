@@ -34,7 +34,7 @@ describe('SettingsClient', () => {
       .mockResolvedValueOnce({ data: { items: full } })
       .mockResolvedValueOnce({ data: { items: [100] } });
     const client = new SettingsClient(fakeOctokit(request), 'o', 'r', false);
-    expect(await client.readAll('GET /x', 'items', { a: 1 })).toEqual([...full, 100]);
+    expect(await client.readAll('GET /x', { key: 'items', parameters: { a: 1 } })).toEqual([...full, 100]);
     expect(request).toHaveBeenNthCalledWith(2, 'GET /x', { owner: 'o', repo: 'r', a: 1, per_page: 100, page: 2 });
   });
 

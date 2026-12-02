@@ -50,14 +50,18 @@ export class SettingsClient {
    * Reads all pages of a list.
    *
    * @param route - The API route, for example `GET /repos/{owner}/{repo}/labels`.
-   * @param key - The key of the list in the response, or `undefined` if the response is the list.
-   * @param options - Additional request parameters.
+   * @param options - The options.
+   * @param options.key - The key of the list in the response; omitted if the response is the list.
+   * @param options.parameters - Additional request parameters.
    * @returns The items of all pages.
    */
-  public async readAll<T>(route: string, key?: string, options: Record<string, unknown> = {}): Promise<T[]> {
+  public async readAll<T>(
+    route: string,
+    { key, parameters = {} }: { key?: string; parameters?: Record<string, unknown> } = {},
+  ): Promise<T[]> {
     const items: T[] = [];
     for (let page = 1; ; page++) {
-      const data = await this.read<unknown>(route, { ...options, per_page: ITEMS_PER_PAGE, page });
+      const data = await this.read<unknown>(route, { ...parameters, per_page: ITEMS_PER_PAGE, page });
       const pageItems = (key === undefined ? data : (data as Record<string, unknown>)[key]) as T[];
       items.push(...pageItems);
       if (pageItems.length < ITEMS_PER_PAGE) {

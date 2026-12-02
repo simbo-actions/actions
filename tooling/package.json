@@ -22,10 +22,10 @@
     "test:watch": "vitest dev --coverage"
   },
   "devDependencies": {
-    "@simbo/eslint-config": "^5.0.0",
-    "@simbo/tsconfig": "^3.0.1",
+    "@simbo/eslint-config": "^7.0.0",
+    "@simbo/tsconfig": "^5.0.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
