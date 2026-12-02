@@ -1,0 +1,17 @@
+# Configuration of `pnpm run check:platform` (@simbo/platform-check-cli).
+
+# The actions run on the `node24` runtime of the GitHub Actions runner, so every
+# workspace targets Node.js 24 only (see ARCHITECTURE.md, "Node.js Runtime").
+droppedNodeLines:
+  - major: 22
+    reason: The runner offers no Node.js 22 runtime to actions.
+  - major: 26
+    reason: The runner offers no Node.js 26 runtime to actions yet.
+
+# The check expects the Active LTS in `.nvmrc`, also when its line is dropped;
+# `.nvmrc` follows the runtime of the runner like `engines`.
+nvmrc: false
+
+# `@simbo/tsconfig` is no dependency of the root, so its presets cannot be
+# resolved from there; the workspace configurations that extend it are checked.
+presets: []
