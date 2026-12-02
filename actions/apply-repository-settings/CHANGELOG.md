@@ -1,5 +1,15 @@
 # apply-repository-settings
 
+## 1.0.7
+
+### Patch Changes
+
+- 76db62f: Update dependencies.
+
+  - `@simbo/stringify-error` to ^3.1.0
+  - `@octokit/request` to 10.0.19 and `@octokit/graphql` to 9.0.6, indirectly
+    through `@actions/github`
+
 ## 1.0.6
 
 ### Patch Changes

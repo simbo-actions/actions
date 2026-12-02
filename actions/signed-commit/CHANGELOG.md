@@ -1,5 +1,24 @@
 # signed-commit
 
+## 2.0.3
+
+### Patch Changes
+
+- 76db62f: Update `@simbo/git-changes` to ^4.1.4, which runs Git with
+  `@simbo/git-exec` instead of `execa`.
+
+  - `detect-changes` finds the repository root with `git rev-parse`, so in a
+    linked worktree or a submodule it reads the changes of that worktree or
+    submodule instead of an enclosing repository.
+  - `execa` and its dependencies are no longer bundled; the bundle shrinks from
+    about 697 kB to 577 kB.
+
+- 76db62f: Update dependencies.
+
+  - `@simbo/stringify-error` to ^3.1.0
+  - `@octokit/request` to 10.0.19 and `@octokit/graphql` to 9.0.6, indirectly
+    through `@actions/github`
+
 ## 2.0.2
 
 ### Patch Changes

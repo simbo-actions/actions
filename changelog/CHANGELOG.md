@@ -1,5 +1,62 @@
 # changelog
 
+## 0.2.23
+
+### Patch Changes
+
+- 76db62f: Accept new osv-scanner findings in development tools that are not
+  bundled and have no usable fix.
+
+  - `tar` 7 via `license-checker-rseidelsohn`: the license check does not
+    extract archives; the fixes are only in tar 8.
+  - `glob` 13 (unlimited brace expansion in `ignore` patterns) and `minimatch`
+    10 (`escape()` output): only patterns of this repository are matched; the
+    fixes are only in the next majors.
+  - Remove the accepted glob finding that the updated `glob` no longer reports.
+  - The new entries expire on 2027-03-02.
+
+- 76db62f: Add a runbook for updating all npm dependencies at once.
+
+  - `MAINTAINING.md` describes the steps from `ncu:patch` to `ncu:latest`, then
+    `pnpm update -r` for the locked indirect dependencies, `pnpm audit`, and the
+    changesets by comparing the bundles.
+  - `ncu:latest` also skips `typescript`, which follows the peer ranges of
+    `@simbo/tsconfig` and `typescript-eslint`.
+  - The `ncu` scripts skip `pnpm`, which is updated on its own through
+    `packageManager`.
+
+- 76db62f: Pass optional arguments as an options object, as
+  `unicorn/prefer-options-parameter` of `@simbo/eslint-config` 7 requires.
+
+  - `SettingsClient.readAll()` in `apply-repository-settings` takes `key` and
+    `parameters` in one options object.
+  - The test helper `setup()` of `signed-commit` requires its inputs.
+
+- 76db62f: Stop expecting circular dependencies of `execa` when bundling
+  `signed-commit`.
+
+  - `@simbo/git-changes` 4.1 no longer depends on `execa`, so its warnings no
+    longer occur.
+
+- 76db62f: Update development dependencies.
+
+  - `@simbo/eslint-config` to ^7.0.0 and `@simbo/tsconfig` to ^5.0.0
+  - `@changesets/cli` to ^3.1.0, `@commitlint/cli` to ^21.3.0, `cspell` to
+    ^10.6.0, `eslint` to ^10.16.0 and `rollup` to ^4.69.1
+  - `@simbo/commitlint-config` to ^3.0.1, `@simbo/cspell-config` to ^3.1.1 and
+    `@simbo/monorepo-packages-list-cli` to ^3.0.9
+  - `@types/node` to ^24.19.4 and pnpm to 12.25.1
+  - `@simbo/stringify-error` to ^3.1.0 in `gitleaks-scan`, without a change to
+    its bundle
+  - All locked dependencies to the newest versions within their ranges.
+  - `write-package` 8.0.0 is excluded from the minimum release age until
+    2026-12-02T15:30Z, as `@simbo/monorepo-packages-list-cli` 3.0.9 requires it.
+
+- 76db62f: Run the workflows with the latest releases of the own actions.
+
+  - `apply-repository-settings` 1.0.6, `floating-version-tags` 1.0.5,
+    `gitleaks-scan` 1.0.4, `signed-commit` 2.0.2 and `staged-release` 1.0.5
+
 ## 0.2.22
 
 ### Patch Changes
