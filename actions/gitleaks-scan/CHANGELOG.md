@@ -1,5 +1,14 @@
 # gitleaks-scan
 
+## 1.0.6
+
+### Patch Changes
+
+- 0182cd7: Update `@simbo/git-exec` to ^1.1.1.
+
+  - Error messages of failed Git commands show the standard error output on its
+    own line, shortened to 500 characters.
+
 ## 1.0.5
 
 ### Patch Changes

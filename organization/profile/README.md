@@ -69,9 +69,9 @@ There are currently _**6**_ GitHub Actions in this organization.
   > A GitHub Action to scan the Git history for secrets with Gitleaks, from a
   > pinned and checksum-verified binary, in one step.
 
-  ⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.5`**
+  ⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.6`**
 
-  Latest Version: `1.0.5`
+  Latest Version: `1.0.6`
 
   [Repository](https://github.com/simbo-actions/gitleaks-scan)  • 
   [README.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/README.md)  • 
@@ -83,9 +83,9 @@ There are currently _**6**_ GitHub Actions in this organization.
   > A GitHub Action to create signed commits and tags via the GitHub API, shown
   > as verified.
 
-  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.4`**
+  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.5`**
 
-  Latest Version: `2.0.4`
+  Latest Version: `2.0.5`
 
   [Repository](https://github.com/simbo-actions/signed-commit)  • 
   [README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
