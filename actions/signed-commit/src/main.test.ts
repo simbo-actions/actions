@@ -69,10 +69,7 @@ const someChanges: FileChanges = {
  * @param options.changes - The detected changes.
  * @param options.localHead - The local HEAD, or `undefined` outside of a Git repository.
  */
-function setup(
-  inputs: Partial<ParsedActionInputs> = {},
-  options: { changes?: FileChanges; localHead?: string } = {},
-): void {
+function setup(inputs: Partial<ParsedActionInputs>, options: { changes?: FileChanges; localHead?: string } = {}): void {
   vi.mocked(parseActionInputs).mockReturnValue({ ...defaultInputs, ...inputs });
   vi.mocked(getBranchHeadOid).mockResolvedValue(remoteHead);
   vi.mocked(getRepositoryRoot).mockResolvedValue('localHead' in options ? '/work' : undefined);
@@ -127,7 +124,7 @@ describe('main', () => {
   });
 
   it('links the commit on the server of the workflow', async () => {
-    setup();
+    setup({});
     vi.stubEnv('GITHUB_SERVER_URL', 'https://github.example.com');
     await main();
     expect(setOutput).toHaveBeenCalledWith('commit-url', `https://github.example.com/owner/repo/commit/${commitOid}`);
@@ -200,7 +197,7 @@ describe('main', () => {
   });
 
   it('fails if the branch does not exist', async () => {
-    setup();
+    setup({});
     vi.mocked(getBranchHeadOid).mockResolvedValue(undefined);
     await expect(main()).rejects.toThrow(
       'The branch "main" does not exist in owner/repo. Set "create-branch" to "true" to create it',
@@ -300,7 +297,7 @@ describe('main', () => {
     });
 
     it('uses the remote head outside of a Git repository', async () => {
-      setup();
+      setup({});
       await main();
       expect(createCommitOnBranch).toHaveBeenCalledWith(
         expect.anything(),

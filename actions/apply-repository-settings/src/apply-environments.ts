@@ -98,8 +98,7 @@ async function applyDeploymentPolicies(
   const parameters = { environment_name: environment };
   const existing = await client.readAll<CurrentDeploymentPolicy>(
     'GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies',
-    'branch_policies',
-    parameters,
+    { key: 'branch_policies', parameters },
   );
   const missing = policies.filter(policy => existing.every(current => !samePolicy(policy, current)));
   for (const policy of missing) {
@@ -163,7 +162,9 @@ export async function applyEnvironments(
   environments: Environment[],
   prune: boolean,
 ): Promise<void> {
-  const existing = await client.readAll<CurrentEnvironment>('GET /repos/{owner}/{repo}/environments', 'environments');
+  const existing = await client.readAll<CurrentEnvironment>('GET /repos/{owner}/{repo}/environments', {
+    key: 'environments',
+  });
   const kept = new Set<CurrentEnvironment>();
   for (const environment of environments) {
     const current = existing.find(item => item.name.toLowerCase() === environment.name.toLowerCase());

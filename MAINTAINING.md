@@ -18,6 +18,7 @@ Commands are run from the repository root unless noted otherwise.
 | [Expiring accepted findings](#expiring-accepted-findings)                     | monthly                                                                   |
 | [Pinned tools](#pinned-tools)                                                 | monthly                                                                   |
 | [Security fixes as overrides](#security-fixes-as-overrides)                   | monthly                                                                   |
+| [npm dependency updates](#npm-dependency-updates)                             | monthly                                                                   |
 | [Major updates](#major-updates)                                               | monthly                                                                   |
 | [Marketplace listing](#marketplace-listing)                                   | after a release                                                           |
 | [Failed release](#failed-release)                                             | when release or publish fails                                             |
@@ -138,18 +139,53 @@ updates them.
 6. Update the local installations
    (`brew upgrade actionlint gitleaks osv-scanner shellcheck`).
 
+## npm Dependency Updates
+
+Dependabot updates single dependencies; this runbook updates all of them at
+once, including the locked indirect dependencies.
+
+1. Update in steps, from the safest to the riskiest:
+
+   ```sh
+   pnpm run ncu:patch
+   pnpm run ncu:minor
+   pnpm run ncu:latest
+   ```
+
+   The `ncu` scripts skip `npm` and `pnpm`; `ncu:latest` also skips
+   `@types/node` and `typescript`. For major updates, follow
+   [Major updates](#major-updates).
+
+2. Run `pnpm install`, then `pnpm update -r` to resolve all dependencies in the
+   lockfile, indirect ones included, to the newest versions within their ranges.
+   The `ncu` scripts change only the ranges in the `package.json` files, and
+   `pnpm install` keeps every locked version that still satisfies its range.
+3. Run `pnpm audit`. Fix what an update can fix; assess the rest as described in
+   [Scanner findings](#scanner-findings).
+4. Run `pnpm run preflight`.
+5. Write changesets as described in "Writing Changesets" in
+   [DEVELOPMENT.md](DEVELOPMENT.md#writing-changesets): a patch for every action
+   whose bundle changes, and one for the package `changelog` for all other
+   updates. Compare the bundles of `main` and of the branch to find the actions.
+
+pnpm itself is updated on its own: change `packageManager` in `package.json`,
+run `pnpm install`, and add a changeset for `changelog`.
+
 ## Major Updates
 
 Dependabot proposes no major updates of npm dependencies: they often need
 changes to code or configuration and are planned work.  
 `@types/node` follows the Node.js runtime, see
-[Node.js runtime](#nodejs-runtime).
+[Node.js runtime](#nodejs-runtime). `typescript` follows the peer ranges of
+`@simbo/tsconfig` and `typescript-eslint`.
 
 1. List the available major updates: `pnpm outdated -r`.
 2. For every update, read the release notes and the migration guide.  
    Decide whether to update now, later, or not at all.
 3. Update interactively with `pnpm run ncu:latest` (it never offers
-   `@types/node`), one package or a group of related packages per pull request.
+   `@types/node` and `typescript`), one package or a group of related packages
+   per pull request. Then continue with step 2 of
+   [npm dependency updates](#npm-dependency-updates).
 4. Run `pnpm run preflight` and fix what breaks.
 5. Add a changeset for the affected actions if bundled code changes.
 

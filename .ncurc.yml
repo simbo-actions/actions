@@ -1,6 +1,8 @@
 packageManager: pnpm
 reject:
   - npm
+  # Updated on its own, see "npm Dependency Updates" in MAINTAINING.md.
+  - pnpm
 workspaces: true
 root: true
 install: never
