@@ -4,7 +4,8 @@
 ---
 
 Parse inputs with a fixed set of values with `parseOption` from
-`@simbo/github-actions-utils`.
+`@simbo/github-actions-utils` ^1.1.0.
 
-- The values must match exactly, in lowercase as documented; other spellings,
-  such as `Warn`, are no longer accepted.
+- The values are still compared without regard to case, such as `Warn` for
+  `warn`.
+- The error for an unknown value ends in `; case-insensitive)`.

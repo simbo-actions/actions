@@ -28,7 +28,7 @@
     "@actions/exec": "^3.0.0",
     "@actions/tool-cache": "^4.0.0",
     "@simbo/git-exec": "^1.0.3",
-    "@simbo/github-actions-utils": "^1.0.2",
+    "@simbo/github-actions-utils": "^1.1.0",
     "escape-html": "^1.0.3"
   },
   "devDependencies": {

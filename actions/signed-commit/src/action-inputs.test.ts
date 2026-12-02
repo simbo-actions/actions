@@ -54,7 +54,7 @@ describe('parseActionInputs', () => {
     setInput('working-directory', 'sub');
     setInput('additions', ' a.txt \n\nb c.txt\r\n');
     setInput('deletions', 'old.txt');
-    setInput('detect-changes', 'staged');
+    setInput('detect-changes', 'STAGED');
     setInput('tags', 'pkg-a/v1.0.0  pkg-b/v2.0.0\nv3.0.0');
     setInput('tag-message', 'Release {tag}');
     setInput('if-no-changes', 'warn');
@@ -110,12 +110,12 @@ describe('parseActionInputs', () => {
   });
 
   it('accepts lightweight tags', () => {
-    setInput('tag-type', 'lightweight');
+    setInput('tag-type', 'Lightweight');
     expect(parseActionInputs().tagType).toBe('lightweight');
   });
 
   it('rejects a tag message for lightweight tags', () => {
-    setInput('tag-type', 'lightweight');
+    setInput('tag-type', 'Lightweight');
     setInput('tag-message', 'Release {tag}');
     expect(() => parseActionInputs()).toThrow('Invalid input "tag-message": a lightweight tag has no message');
   });

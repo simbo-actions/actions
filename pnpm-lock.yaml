@@ -247,8 +247,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(@octokit/core@7.0.8)
       '@simbo/github-actions-utils':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -293,8 +293,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(@octokit/core@7.0.8)
       '@simbo/github-actions-utils':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
@@ -330,8 +330,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(@octokit/core@7.0.8)
       '@simbo/github-actions-utils':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
@@ -373,8 +373,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3
       '@simbo/github-actions-utils':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -428,8 +428,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(@octokit/core@7.0.8)
       '@simbo/github-actions-utils':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -477,8 +477,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(@octokit/core@7.0.8)
       '@simbo/github-actions-utils':
-        specifier: ^1.0.2
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -1666,8 +1666,8 @@ packages:
     resolution: {integrity: sha512-v/j26f9B/8J2aP4kIxW62Mlrge4l6qfGnVSz0Nrqim+oV5mgoSgLiUmFZKtBKol9zxeIJ7mw5r2KZjYLldx29w==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-actions-utils@1.0.2':
-    resolution: {integrity: sha512-w7/68JlXrvmFf2rrYVy8qLIqKWJ/0WBxkP0xuQ2wR0+TPjlqQHmSFnL0o8vfDoNhEGxYPdLxu4ePU2VjKQDH/A==}
+  '@simbo/github-actions-utils@1.1.0':
+    resolution: {integrity: sha512-atubWeYvDrzs5iiZa2+psp16WCxXPg1/ilsmomh9QDNzNNzmew7tqUdC6uBhyEQaZvzUQP17CMtqgg1QuZi0xw==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/graceful-exit@3.0.1':
@@ -4904,7 +4904,7 @@ snapshots:
     transitivePeerDependencies:
       - '@octokit/core'
 
-  '@simbo/github-actions-utils@1.0.2':
+  '@simbo/github-actions-utils@1.1.0':
     dependencies:
       '@actions/core': 3.0.1
       '@simbo/stringify-error': 3.1.0
