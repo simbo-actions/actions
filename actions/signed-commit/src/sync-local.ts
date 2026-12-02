@@ -1,6 +1,7 @@
 import { info, warning } from '@actions/core';
+import { git, gitSucceeds } from '@simbo/git-exec';
 
-import { getHeadOid, getRepositoryRoot, git, gitSucceeds } from './git.js';
+import { getHeadOid, getRepositoryRoot } from './git.js';
 import type { TagType } from './signed-commit.types.js';
 
 /**
@@ -47,26 +48,28 @@ export async function syncLocal(params: {
   }
 
   try {
-    await git(root, ['fetch', '--no-tags', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`]);
-    if (!(await gitSucceeds(root, ['cat-file', '-e', commitOid]))) {
+    await git(['fetch', '--no-tags', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`], { cwd: root });
+    if (!(await gitSucceeds(['cat-file', '-e', commitOid], { cwd: root }))) {
       throw new Error(`commit ${commitOid} not found after fetching ${branch}`);
     }
     if (params.switchBranch) {
       // HEAD is the parent of the commit, so switching changes no files.
-      await git(root, ['switch', '--quiet', '--force-create', branch]);
+      await git(['switch', '--quiet', '--force-create', branch], { cwd: root });
     }
-    await git(root, ['reset', '--mixed', '--quiet', commitOid]);
+    await git(['reset', '--mixed', '--quiet', commitOid], { cwd: root });
     const missingTags: string[] = [];
     for (const tag of tags) {
-      if (!(await gitSucceeds(root, ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`]))) {
+      if (!(await gitSucceeds(['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`], { cwd: root }))) {
         missingTags.push(tag);
       }
     }
     if (tagType === 'annotated' && missingTags.length > 0) {
-      await git(root, ['fetch', '--no-tags', 'origin', ...missingTags.map(tag => `refs/tags/${tag}:refs/tags/${tag}`)]);
+      await git(['fetch', '--no-tags', 'origin', ...missingTags.map(tag => `refs/tags/${tag}:refs/tags/${tag}`)], {
+        cwd: root,
+      });
     } else {
       for (const tag of missingTags) {
-        await git(root, ['tag', tag, commitOid]);
+        await git(['tag', tag, commitOid], { cwd: root });
       }
     }
   } catch (error) {

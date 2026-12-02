@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import escapeHtml from 'escape-html';
 
 import type { UploadedAsset } from './staged-release.types.js';
 
@@ -6,21 +7,6 @@ import type { UploadedAsset } from './staged-release.types.js';
  * Bytes per kibibyte, for asset sizes.
  */
 const BYTES_PER_KIB = 1024;
-
-/**
- * Escapes text for the HTML of the job summary.
- *
- * @param text - The text.
- * @returns The escaped text.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 /**
  * Formats a file size.

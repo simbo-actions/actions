@@ -1,9 +1,9 @@
 import { env } from 'node:process';
 
 import { info, setOutput } from '@actions/core';
+import { createOctokit } from '@simbo/github-actions-octokit';
 
 import { parseActionInputs } from './action-inputs.js';
-import { createOctokit } from './create-octokit.js';
 import { getBotUser } from './get-bot-user.js';
 import { writeSummary } from './summary.js';
 

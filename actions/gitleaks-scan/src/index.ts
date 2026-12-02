@@ -1,10 +1,5 @@
-import { setFailed } from '@actions/core';
-import { stringifyError } from '@simbo/stringify-error';
+import { runAction } from '@simbo/github-actions-utils';
 
 import { main } from './main.js';
 
-try {
-  await main();
-} catch (error) {
-  setFailed(stringifyError(error));
-}
+await runAction(main);

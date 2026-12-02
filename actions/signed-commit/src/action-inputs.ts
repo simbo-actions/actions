@@ -1,6 +1,7 @@
 import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
+import { parseBoolean, parseOption, parseRepository } from '@simbo/github-actions-utils';
 
 import { parseCommitMessage } from './parse-commit-message.js';
 import {
@@ -22,57 +23,6 @@ function parseLines(input: string): string[] {
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean);
-}
-
-/**
- * Parses an input that must be one of the given options.
- *
- * @param name - The input name.
- * @param options - The allowed options.
- * @param defaultValue - The value to use if the input is empty.
- * @returns The parsed option.
- * @throws {Error} if the input is not one of the options.
- */
-function parseOption<T extends string>(name: string, options: readonly T[], defaultValue: T): T {
-  const value = (getInput(name) || defaultValue).toLowerCase();
-  if (!(options as readonly string[]).includes(value)) {
-    throw new Error(`Invalid input "${name}": "${value}" (expected one of: ${options.join(', ')}).`);
-  }
-  return value as T;
-}
-
-/**
- * Parses a boolean input.
- *
- * @param name - The input name.
- * @param defaultValue - The value to use if the input is empty.
- * @returns The parsed boolean.
- * @throws {Error} if the input is not `true` or `false`.
- */
-function parseBoolean(name: string, defaultValue: boolean): boolean {
-  const value = getInput(name).toLowerCase();
-  if (value === '') {
-    return defaultValue;
-  }
-  if (value !== 'true' && value !== 'false') {
-    throw new Error(`Invalid input "${name}": "${value}" (expected "true" or "false").`);
-  }
-  return value === 'true';
-}
-
-/**
- * Parses the repository input into owner and repository name.
- *
- * @returns The owner and repository name.
- * @throws {Error} if the repository is not in the format `owner/repo`.
- */
-function parseRepository(): { owner: string; repo: string } {
-  const repository = getInput('repository') || (env.GITHUB_REPOSITORY ?? '');
-  const match = /^([\w.-]+)\/([\w.-]+)$/.exec(repository);
-  if (!match) {
-    throw new Error(`Invalid input "repository": "${repository}" (expected "owner/repo").`);
-  }
-  return { owner: match[1], repo: match[2] };
 }
 
 /**

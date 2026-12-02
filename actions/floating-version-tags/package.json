@@ -25,9 +25,8 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "@actions/github": "^9.1.1",
-    "@octokit/plugin-throttling": "^11.0.5",
-    "@simbo/stringify-error": "^3.1.0"
+    "@simbo/github-actions-octokit": "^1.0.2",
+    "@simbo/github-actions-utils": "^1.1.0"
   },
   "devDependencies": {
     "@simbo/eslint-config": "^7.0.0",

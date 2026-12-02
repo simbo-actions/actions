@@ -110,12 +110,14 @@ describe('parseActionInputs', () => {
 
   it('rejects a missing repository', () => {
     vi.stubEnv('GITHUB_REPOSITORY', undefined);
-    expect(() => parseActionInputs()).toThrow('Invalid input "repository": ""');
+    expect(() => parseActionInputs()).toThrow('Input required: "repository" (GITHUB_REPOSITORY is not set either).');
   });
 
   it('rejects an invalid boolean', () => {
     setInput('minor', 'yes');
-    expect(() => parseActionInputs()).toThrow('Invalid input "minor": "yes" (expected "true" or "false").');
+    expect(() => parseActionInputs()).toThrow(
+      'Invalid input "minor": "yes" (expected one of: true, True, TRUE, false, False, FALSE).',
+    );
   });
 
   it('requires at least one floating tag', () => {

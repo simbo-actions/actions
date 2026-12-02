@@ -4,14 +4,17 @@ import { isAbsolute, join, posix, sep } from 'node:path';
 
 import { info, warning } from '@actions/core';
 import { getGitChanges, GitChangeStatus } from '@simbo/git-changes';
+import { gitBuffer, gitSucceeds } from '@simbo/git-exec';
+import pMap from 'p-map';
 
 import { matchesFilePatterns } from './file-pattern.js';
-import { existsInHead, getIndexMode, getRepositoryRoot, gitBuffer, gitSucceeds } from './git.js';
+import { existsInHead, getIndexMode, getRepositoryRoot } from './git.js';
 import {
   EXECUTABLE_PERMISSION_BITS,
   GIT_MODE_EXECUTABLE,
   GIT_MODE_SUBMODULE,
   GIT_MODE_SYMLINK,
+  PATH_CONCURRENCY,
 } from './signed-commit-constants.js';
 import type { DetectChangesOption, FileChanges, ParsedActionInputs } from './signed-commit.types.js';
 
@@ -121,9 +124,9 @@ async function addExplicitPaths(
   const additionPaths = additionsList.map(path => normalizeRepositoryPath(path));
   const deletionPaths = deletionsList.map(path => normalizeRepositoryPath(path));
 
-  for (const path of additionPaths) {
-    await addWorkingTreeFile(collection, path, true);
-  }
+  await pMap(additionPaths, async path => addWorkingTreeFile(collection, path, true), {
+    concurrency: PATH_CONCURRENCY,
+  });
   for (const path of deletionPaths) {
     if (collection.additions.has(path)) {
       throw new Error(`A path must not be both added and deleted: ${path}`);
@@ -194,7 +197,7 @@ async function resolveWorkingTreePath(collection: Collection, path: string): Pro
   }
 
   // unchanged, for example the source of a copy
-  if (inHead && (await gitSucceeds(root, ['diff', '--quiet', 'HEAD', '--', `:(literal)${path}`]))) {
+  if (inHead && (await gitSucceeds(['diff', '--quiet', 'HEAD', '--', `:(literal)${path}`], { cwd: root }))) {
     return;
   }
 
@@ -227,14 +230,14 @@ async function resolveIndexPath(collection: Collection, path: string): Promise<v
   }
 
   // unchanged, for example the source of a copy
-  if (inHead && (await gitSucceeds(root, ['diff', '--quiet', '--cached', '--', `:(literal)${path}`]))) {
+  if (inHead && (await gitSucceeds(['diff', '--quiet', '--cached', '--', `:(literal)${path}`], { cwd: root }))) {
     return;
   }
 
   if (mode === GIT_MODE_EXECUTABLE) {
     warning(`The executable bit is not preserved: ${path}`);
   }
-  collection.additions.set(path, toBase64(await gitBuffer(root, ['cat-file', 'blob', `:${path}`])));
+  collection.additions.set(path, toBase64(await gitBuffer(['cat-file', 'blob', `:${path}`], { cwd: root })));
 }
 
 /**
@@ -266,12 +269,12 @@ export async function getFilesToCommit(inputs: FilesToCommitInputs): Promise<Fil
     if (matching.length < candidates.length) {
       info(`Skipped ${candidates.length - matching.length} changed path(s) that do not match "file-pattern".`);
     }
-    for (const path of matching) {
-      if (explicitPaths.has(path)) {
-        continue;
-      }
-      await (detectChanges === 'all' ? resolveWorkingTreePath(collection, path) : resolveIndexPath(collection, path));
-    }
+    await pMap(
+      matching.filter(path => !explicitPaths.has(path)),
+      async path =>
+        detectChanges === 'all' ? resolveWorkingTreePath(collection, path) : resolveIndexPath(collection, path),
+      { concurrency: PATH_CONCURRENCY },
+    );
   }
 
   const additionPaths = [...collection.additions.keys()].toSorted((a, b) => a.localeCompare(b));

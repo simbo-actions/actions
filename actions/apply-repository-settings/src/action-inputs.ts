@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
+import { parseBoolean, parseRepository } from '@simbo/github-actions-utils';
 
 import type { ParsedActionInputs } from './apply-repository-settings.types.js';
 import { parseConfig } from './parse-config.js';
@@ -16,11 +16,7 @@ import { parseConfig } from './parse-config.js';
 export async function parseActionInputs(): Promise<ParsedActionInputs> {
   const token = getInput('token', { required: true });
 
-  const repository = getInput('repository') || (env.GITHUB_REPOSITORY ?? '');
-  const match = /^([\w.-]+)\/([\w.-]+)$/.exec(repository);
-  if (!match) {
-    throw new Error(`Invalid input "repository": "${repository}" (expected "owner/repo").`);
-  }
+  const { owner, repo } = parseRepository();
 
   const configPath = getInput('config', { required: true });
   let text: string;
@@ -42,10 +38,7 @@ export async function parseActionInputs(): Promise<ParsedActionInputs> {
     config.topics = parseConfig(JSON.stringify({ topics: topics.split(/[\s,]+/).filter(Boolean) })).topics;
   }
 
-  const dryRun = getInput('dry-run').toLowerCase();
-  if (!['', 'true', 'false'].includes(dryRun)) {
-    throw new Error(`Invalid input "dry-run": "${dryRun}" (expected "true" or "false").`);
-  }
+  const dryRun = parseBoolean('dry-run', false);
 
-  return { token, owner: match[1], repo: match[2], config, dryRun: dryRun === 'true' };
+  return { token, owner, repo, config, dryRun };
 }

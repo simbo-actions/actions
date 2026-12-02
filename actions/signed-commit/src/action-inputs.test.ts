@@ -115,7 +115,7 @@ describe('parseActionInputs', () => {
   });
 
   it('rejects a tag message for lightweight tags', () => {
-    setInput('tag-type', 'lightweight');
+    setInput('tag-type', 'Lightweight');
     setInput('tag-message', 'Release {tag}');
     expect(() => parseActionInputs()).toThrow('Invalid input "tag-message": a lightweight tag has no message');
   });

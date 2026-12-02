@@ -1,6 +1,7 @@
 import { relative, resolve } from 'node:path';
 
 import { error, summary, warning } from '@actions/core';
+import escapeHtml from 'escape-html';
 
 import { SHORT_SHA_LENGTH } from './gitleaks-scan-constants.js';
 import type { Finding } from './gitleaks-scan.types.js';
@@ -77,22 +78,6 @@ export function annotateFindings(
       startLine: line,
     });
   }
-}
-
-/**
- * Escapes text for the HTML of the job summary; rule IDs and file names come
- * from the scanned repository.
- *
- * @param text - The text.
- * @returns The escaped text.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 /**

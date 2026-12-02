@@ -243,15 +243,15 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      '@octokit/plugin-throttling':
-        specifier: ^11.0.5
-        version: 11.0.5(@octokit/core@7.0.8)
-      '@simbo/stringify-error':
-        specifier: ^3.1.0
-        version: 3.1.0
+      '@simbo/github-actions-octokit':
+        specifier: ^1.0.2
+        version: 1.0.2(@octokit/core@7.0.8)
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -265,6 +265,9 @@ importers:
       '@simbo/tsconfig':
         specifier: ^5.0.0
         version: 5.0.0(typescript@6.0.3)
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -286,15 +289,12 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      '@octokit/plugin-throttling':
-        specifier: ^11.0.5
-        version: 11.0.5(@octokit/core@7.0.8)
-      '@simbo/stringify-error':
-        specifier: ^3.1.0
-        version: 3.1.0
+      '@simbo/github-actions-octokit':
+        specifier: ^1.0.2
+        version: 1.0.2(@octokit/core@7.0.8)
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
@@ -326,15 +326,12 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      '@octokit/plugin-throttling':
-        specifier: ^11.0.5
-        version: 11.0.5(@octokit/core@7.0.8)
-      '@simbo/stringify-error':
-        specifier: ^3.1.0
-        version: 3.1.0
+      '@simbo/github-actions-octokit':
+        specifier: ^1.0.2
+        version: 1.0.2(@octokit/core@7.0.8)
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
@@ -372,19 +369,31 @@ importers:
       '@actions/tool-cache':
         specifier: ^4.0.0
         version: 4.0.0
-      '@simbo/stringify-error':
-        specifier: ^3.1.0
-        version: 3.1.0
+      '@simbo/git-exec':
+        specifier: ^1.0.3
+        version: 1.0.3
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
         version: 7.0.0(eslint@10.16.0(jiti@2.6.1)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@simbo/git-fixture':
+        specifier: ^1.0.3
+        version: 1.0.3
       '@simbo/rollup-github-actions-config':
         specifier: ^3.0.1
         version: 3.0.1(rollup@4.69.1)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.0
         version: 5.0.0(typescript@6.0.3)
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -406,31 +415,43 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      '@octokit/plugin-throttling':
-        specifier: ^11.0.5
-        version: 11.0.5(@octokit/core@7.0.8)
       '@simbo/accessible':
         specifier: ^3.0.0
         version: 3.0.0
       '@simbo/git-changes':
         specifier: ^4.1.4
         version: 4.1.4
-      '@simbo/stringify-error':
-        specifier: ^3.1.0
-        version: 3.1.0
+      '@simbo/git-exec':
+        specifier: ^1.0.3
+        version: 1.0.3
+      '@simbo/github-actions-octokit':
+        specifier: ^1.0.2
+        version: 1.0.2(@octokit/core@7.0.8)
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
+      p-map:
+        specifier: ^7.1.1
+        version: 7.1.1
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
         version: 7.0.0(eslint@10.16.0(jiti@2.6.1)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@simbo/git-fixture':
+        specifier: ^1.0.3
+        version: 1.0.3
       '@simbo/rollup-github-actions-config':
         specifier: ^3.0.1
         version: 3.0.1(rollup@4.69.1)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.0
         version: 5.0.0(typescript@6.0.3)
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -452,15 +473,15 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@actions/github':
-        specifier: ^9.1.1
-        version: 9.1.1
-      '@octokit/plugin-throttling':
-        specifier: ^11.0.5
-        version: 11.0.5(@octokit/core@7.0.8)
-      '@simbo/stringify-error':
-        specifier: ^3.1.0
-        version: 3.1.0
+      '@simbo/github-actions-octokit':
+        specifier: ^1.0.2
+        version: 1.0.2(@octokit/core@7.0.8)
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.0
@@ -471,6 +492,9 @@ importers:
       '@simbo/tsconfig':
         specifier: ^5.0.0
         version: 5.0.0(typescript@6.0.3)
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -1634,6 +1658,18 @@ packages:
     resolution: {integrity: sha512-79SXHvyiFcmR+TCljY4Sz8wJ+fYA5GSjkbHJ+6sOI3mbTLpjeVuQhf1+f1GQpOTfrERGm2+KkFLDW1ln7bgaLg==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/git-fixture@1.0.3':
+    resolution: {integrity: sha512-mpp57q/9U/s6kkyPmCHUebWbooZ6GTU4WIDCsfRFR6NFbAwyNqgqJ3nTL0AtbEnQWNb0MyC2dl5eeCqPX68UGg==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/github-actions-octokit@1.0.2':
+    resolution: {integrity: sha512-v/j26f9B/8J2aP4kIxW62Mlrge4l6qfGnVSz0Nrqim+oV5mgoSgLiUmFZKtBKol9zxeIJ7mw5r2KZjYLldx29w==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/github-actions-utils@1.1.0':
+    resolution: {integrity: sha512-atubWeYvDrzs5iiZa2+psp16WCxXPg1/ilsmomh9QDNzNNzmew7tqUdC6uBhyEQaZvzUQP17CMtqgg1QuZi0xw==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/graceful-exit@3.0.1':
     resolution: {integrity: sha512-V8RRNr8IOZqd3zRP/Lc+9r7U1VSQctcsb31YoJtBCBEc1AC7gLZdR21NhRGGyYFVZpV2jGuzaS5jZazWIVmfKg==}
     engines: {node: ^24.15.0 || >=26.0.0}
@@ -1764,6 +1800,9 @@ packages:
 
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
+
+  '@types/escape-html@1.0.4':
+    resolution: {integrity: sha512-qZ72SFTgUAZ5a7Tj6kf2SHLetiH5S6f8G5frB2SPQ3EyF02kxdyBFf4Tz4banE3xCgGnKgWLt//a6VuYHKYJTg==}
 
   '@types/esrecurse@4.3.1':
     resolution: {integrity: sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw==}
@@ -2268,6 +2307,9 @@ packages:
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
     engines: {node: '>=6'}
+
+  escape-html@1.0.3:
+    resolution: {integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==}
 
   escape-string-regexp@4.0.0:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
@@ -4850,6 +4892,23 @@ snapshots:
 
   '@simbo/git-exec@1.0.3': {}
 
+  '@simbo/git-fixture@1.0.3':
+    dependencies:
+      '@simbo/git-exec': 1.0.3
+
+  '@simbo/github-actions-octokit@1.0.2(@octokit/core@7.0.8)':
+    dependencies:
+      '@actions/core': 3.0.1
+      '@actions/github': 9.1.1
+      '@octokit/plugin-throttling': 11.0.5(@octokit/core@7.0.8)
+    transitivePeerDependencies:
+      - '@octokit/core'
+
+  '@simbo/github-actions-utils@1.1.0':
+    dependencies:
+      '@actions/core': 3.0.1
+      '@simbo/stringify-error': 3.1.0
+
   '@simbo/graceful-exit@3.0.1':
     dependencies:
       '@simbo/cli-output': 3.0.0
@@ -4982,6 +5041,8 @@ snapshots:
       assertion-error: 2.0.1
 
   '@types/deep-eql@4.0.2': {}
+
+  '@types/escape-html@1.0.4': {}
 
   '@types/esrecurse@4.3.1': {}
 
@@ -5519,6 +5580,8 @@ snapshots:
   es-toolkit@1.53.2: {}
 
   escalade@3.2.0: {}
+
+  escape-html@1.0.3: {}
 
   escape-string-regexp@4.0.0: {}
 

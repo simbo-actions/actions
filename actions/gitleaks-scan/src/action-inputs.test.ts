@@ -38,13 +38,15 @@ describe('parseActionInputs', () => {
   it('rejects an unknown scope', () => {
     vi.stubEnv('INPUT_SCOPE', 'all');
     expect(() => parseActionInputs()).toThrow(
-      'Invalid input "scope": "all" (expected one of: auto, changes, history, files).',
+      'Invalid input "scope": "all" (expected one of: auto, changes, history, files; case-insensitive).',
     );
   });
 
   it('rejects an invalid boolean', () => {
     vi.stubEnv('INPUT_FAIL-ON-FINDINGS', 'yes');
-    expect(() => parseActionInputs()).toThrow('Invalid input "fail-on-findings": "yes" (expected "true" or "false").');
+    expect(() => parseActionInputs()).toThrow(
+      'Invalid input "fail-on-findings": "yes" (expected one of: true, True, TRUE, false, False, FALSE).',
+    );
   });
 
   it('rejects log options with the scope "files"', () => {
