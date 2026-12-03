@@ -12,6 +12,9 @@ It needs no installed dependencies and no Changesets CLI: the rules of
 Changesets are bundled, and only the files and the Git history of the repository
 are read.
 
+To check whether a pull request needs a changeset and has one, use
+[`simbo-actions/changesets-required`](https://github.com/simbo-actions/changesets-required).
+
 ## Contents
 
 - [How It Works](#how-it-works)
@@ -89,6 +92,18 @@ Compare with the base branch as checked out, `origin/<base branch>`, not with
 If the base branch moved since then, for example when a workflow is re-run, the
 changesets merged to it in the meantime would count as added by the pull
 request.
+
+Together with `changesets-required`, a pull request check needs no script:
+
+```yaml
+- name: 🦋 Check Changesets
+  uses: simbo-actions/changesets-status@<SHA> # vX.Y.Z
+  with:
+    since: origin/${{ github.base_ref }}
+
+- name: 📝 Require Changeset
+  uses: simbo-actions/changesets-required@<SHA> # vX.Y.Z
+```
 
 ### Pending Changesets Before a Release
 

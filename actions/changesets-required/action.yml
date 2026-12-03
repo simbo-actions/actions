@@ -1,0 +1,71 @@
+name: Changesets Required
+
+description: A GitHub Action to check whether a change needs a changeset and has one, with the rules of Changesets.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: file-plus
+  color: blue
+
+inputs:
+  working-directory:
+    description: >
+      A directory inside the repository; the root with ".changeset/" is found
+      from there, as the Changesets CLI does.
+    required: false
+    default: .
+  base:
+    description: >
+      The Git ref to compare with: changes and changesets count since the merge
+      base of HEAD and this ref. Defaults to "origin/<base branch>" of a pull
+      request and to the base SHA of a merge group; required for other events.
+      Needs the history, for example "fetch-depth: 0".
+    required: false
+    default: ''
+  require:
+    description: >
+      When a changeset is required: "changed-packages" if packages changed that
+      Changesets would version, "always" for every change.
+    required: false
+    default: changed-packages
+  exempt-authors:
+    description: >
+      Pull request authors that need no changeset, one per line. Both the
+      author and the actor of the run must be listed.
+    required: false
+    default: dependabot[bot]
+  exempt-labels:
+    description: Pull request labels that exempt a pull request from changesets, one per line.
+    required: false
+    default: ''
+  allow-empty:
+    description: >
+      Whether an added changeset that releases no package satisfies the
+      requirement, such as an empty changeset ("true" or "false").
+    required: false
+    default: 'false'
+  fail-on-unsatisfied:
+    description: >
+      Whether a required but missing changeset fails the action ("true" or
+      "false"). With "false", it is reported as a warning.
+    required: false
+    default: 'true'
+
+outputs:
+  required:
+    description: Whether a changeset is required ("true" or "false").
+  satisfied:
+    description: Whether no changeset is required or a changeset is added that satisfies the requirement ("true" or "false").
+  reason:
+    description: Why a changeset is required or not, one of "changed-packages", "always", "no-changed-packages", "exempt-author", "exempt-label".
+  packages:
+    description: The changed packages that Changesets would version, as JSON array of names; also set if a pull request is exempt.
+  triggering-files:
+    description: The changed files of these packages, as JSON object from package name to array of paths relative to the root.
+  added-files:
+    description: The valid changeset files added or changed since the base, as JSON array.
+
+runs:
+  using: node24
+  main: dist/index.js
