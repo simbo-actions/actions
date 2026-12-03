@@ -389,6 +389,37 @@ jobs:
           expect 'tag that does not match' "$NO_MATCH" 'failure'
           exit "$failed"
 
+      # The failing steps above show only their outcome. This step runs the
+      # bundle directly and captures its output, so that the error messages are
+      # checked without adding error annotations to a passing job.
+      - name: 🔍 Verify Error Messages
+        run: |
+          set -euo pipefail
+
+          bundle=smoke/actions/parse-release-tag/dist/index.js
+          failed=0
+          expect_error() {
+            local output status=0
+            output="$(env "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
+              echo "✅ $1"
+            else
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
+              failed=1
+            fi
+          }
+
+          expect_error 'prerelease without allowing it' \
+            'Invalid input "tag": "v1.2.3-beta.1" has the prerelease version "1.2.3-beta.1", which is not allowed. Set "allow-prerelease: true" to accept it.' \
+            INPUT_TAG=v1.2.3-beta.1
+          expect_error 'run for a branch' \
+            'Invalid input "tag": "main" does not match the format "v{version}" (expected a tag like "v1.2.3"). The workflow runs for "main", which is not a tag; pass the tag with the input "tag".' \
+            INPUT_TAG=main GITHUB_REF_TYPE=branch GITHUB_REF_NAME=main
+          expect_error 'invalid template' \
+            'Invalid input "tag-format": ' \
+            INPUT_TAG=v1.2.3 'INPUT_TAG-FORMAT={dir}{version}'
+          exit "$failed"
+
   # Creates the sandbox if it is missing; the app simbo-actions-sandbox is
   # installed only on the sandbox and cannot create it.
   sandbox:

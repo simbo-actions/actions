@@ -100,7 +100,7 @@ describe('main', () => {
     vi.stubEnv('GITHUB_REF_TYPE', 'branch');
     vi.stubEnv('GITHUB_REF_NAME', 'main');
     stubInputs({ tag: 'main' });
-    await expect(main()).rejects.toThrow('The workflow runs for the branch "main", not a tag');
+    await expect(main()).rejects.toThrow('The workflow runs for "main", which is not a tag');
   });
 
   it('works without the variables of the ref', async () => {

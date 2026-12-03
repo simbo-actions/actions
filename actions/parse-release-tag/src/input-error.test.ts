@@ -65,13 +65,13 @@ describe('toInputError', () => {
 
   it('hints at the input "tag" if the workflow runs for a branch', () => {
     expect(messageOf('v{version}', 'main', { type: 'branch', name: 'main' })).toBe(
-      'Invalid input "tag": "main" does not match the format "v{version}" (expected a tag like "v1.2.3"). The workflow runs for the branch "main", not a tag; pass the tag with the input "tag".',
+      'Invalid input "tag": "main" does not match the format "v{version}" (expected a tag like "v1.2.3"). The workflow runs for "main", which is not a tag; pass the tag with the input "tag".',
     );
   });
 
   it('hints at the input "tag" for the full ref of the branch', () => {
     expect(messageOf('v{version}', 'refs/heads/main', { type: 'branch', name: 'main' })).toBe(
-      'Invalid input "tag": "refs/heads/main" is not a tag ref; only "refs/tags/" refs are accepted. The workflow runs for the branch "main", not a tag; pass the tag with the input "tag".',
+      'Invalid input "tag": "refs/heads/main" is not a tag ref; only "refs/tags/" refs are accepted. The workflow runs for "main", which is not a tag; pass the tag with the input "tag".',
     );
   });
 

@@ -37,7 +37,7 @@ function hint(error: ReleaseTagError, tag: string, ref: WorkflowRef): string {
     return ' Set "allow-prerelease: true" to accept it.';
   }
   return isBranchRef(tag.trim(), ref)
-    ? ` The workflow runs for the branch "${ref.name}", not a tag; pass the tag with the input "tag".`
+    ? ` The workflow runs for "${ref.name}", which is not a tag; pass the tag with the input "tag".`
     : '';
 }
 
