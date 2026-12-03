@@ -371,6 +371,108 @@ jobs:
           [[ "$CHANGESETS_FILE" != "$KEEP_A_CHANGELOG_FILE" ]] || { echo '::error::Two steps wrote the same body file.'; failed=1; }
           exit "$failed"
 
+  changesets-status:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # A single package repository: the first commit has only a README in
+      # ".changeset/", the second adds a changeset. "broken-repo" adds an
+      # invalid one.
+      - name: 🧪 Create Test Repositories
+        run: |
+          set -euo pipefail
+
+          for repo in changesets-repo broken-repo; do
+            git init --quiet --initial-branch=main "$repo"
+            git -C "$repo" config user.name 'Smoke Test'
+            git -C "$repo" config user.email 'smoke-test@example.com'
+            mkdir "$repo/.changeset"
+            printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.0" }' > "$repo/package.json"
+            printf '%s\n' '{ "changelog": false, "commit": false, "access": "restricted", "baseBranch": "main" }' \
+              > "$repo/.changeset/config.json"
+            printf '%s\n' '# Changesets' > "$repo/.changeset/README.md"
+            git -C "$repo" add .
+            git -C "$repo" commit --quiet --message 'test: add package'
+          done
+
+          printf '%s\n' '---' "'smoke-pkg': minor" '---' '' 'Add a feature.' > changesets-repo/.changeset/brave-cats.md
+          git -C changesets-repo add .
+          git -C changesets-repo commit --quiet --message 'test: add changeset'
+
+          printf '%s\n' '---' "'unknown-pkg': patch" '---' '' 'Fix a bug.' > broken-repo/.changeset/broken.md
+
+      - name: 🦋 Check Without Added Changesets
+        id: none
+        uses: ./smoke/actions/changesets-status
+        with:
+          working-directory: changesets-repo
+          since: HEAD
+
+      - name: 🦋 Check the Changesets Added Since the First Commit
+        id: added
+        uses: ./smoke/actions/changesets-status
+        with:
+          working-directory: changesets-repo
+          since: HEAD~1
+
+      - name: 🦋 Check All Changesets
+        id: all
+        uses: ./smoke/actions/changesets-status
+        with:
+          working-directory: changesets-repo
+
+      - name: 🦋 Check an Invalid Changeset
+        id: broken
+        continue-on-error: true
+        uses: ./smoke/actions/changesets-status
+        with:
+          working-directory: broken-repo
+
+      - name: 🦋 Check an Invalid Changeset Without Failing
+        id: broken-report
+        uses: ./smoke/actions/changesets-status
+        with:
+          working-directory: broken-repo
+          fail-on-problems: false
+
+      - name: 🔍 Verify Results
+        env:
+          NONE: ${{ steps.none.outputs.present }} ${{ steps.none.outputs.valid }} ${{ steps.none.outputs.files }}
+          ADDED: ${{ steps.added.outputs.present }} ${{ steps.added.outputs.valid }} ${{ steps.added.outputs.releasing }} ${{ steps.added.outputs.files }}
+          RELEASES: ${{ steps.all.outputs.releases }}
+          PENDING: ${{ steps.all.outputs.pending }}
+          BROKEN: ${{ steps.broken.outcome }} ${{ steps.broken.outputs.valid }} ${{ steps.broken.outputs.releasing }}
+          BROKEN_REPORT: ${{ steps.broken-report.outcome }} ${{ steps.broken-report.outputs.present }} ${{ steps.broken-report.outputs.valid }}
+          PROBLEMS: ${{ steps.broken-report.outputs.problems }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'no added changeset' "$NONE" 'false true []'
+          expect 'added changeset' "$ADDED" 'true true true [".changeset/brave-cats.md"]'
+          expect 'releases' "$RELEASES" '[{"name":"smoke-pkg","type":"minor","oldVersion":"1.0.0","newVersion":"1.1.0"}]'
+          expect 'pending, without the README' "$PENDING" '[".changeset/brave-cats.md"]'
+          expect 'invalid changeset' "$BROKEN" 'failure false false'
+          expect 'invalid changeset, report only' "$BROKEN_REPORT" 'success true false'
+          expect 'problem file' "$(jq -r '.[0].file' <<< "${PROBLEMS:-[]}")" '.changeset/broken.md'
+          exit "$failed"
+
   floating-version-tags:
     needs: build
     runs-on: ubuntu-latest

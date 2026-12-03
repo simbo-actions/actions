@@ -1,0 +1,52 @@
+name: Changesets Status
+
+description: A GitHub Action to check whether changesets are present and valid, and what they release, with the rules of Changesets.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  working-directory:
+    description: >
+      A directory inside the repository; the root with ".changeset/" is found
+      from there, as the Changesets CLI does.
+    required: false
+    default: .
+  since:
+    description: >
+      A Git ref, for example the base of a pull request. Only changesets added
+      or changed since the merge base of HEAD and this ref count. Problems are
+      always checked for all changesets. Needs the history, for example
+      "fetch-depth: 0".
+    required: false
+    default: ''
+  fail-on-problems:
+    description: >
+      Whether a problem with a changeset, ".changeset/config.json", or
+      ".changeset/pre.json" fails the action ("true" or "false"). With "false",
+      problems are reported as warnings.
+    required: false
+    default: 'true'
+
+outputs:
+  present:
+    description: Whether there are changesets ("true" or "false"); with "since", only those added or changed.
+  valid:
+    description: Whether there is no problem ("true" or "false").
+  releasing:
+    description: Whether applying the changesets would release at least one package ("true" or "false").
+  files:
+    description: The changeset files as JSON array, relative to the root; with "since", only those added or changed.
+  problems:
+    description: The problems as JSON array of objects with "file" (if any) and "message".
+  releases:
+    description: The packages to release as JSON array of objects with "name", "type", "oldVersion", and "newVersion".
+  pending:
+    description: The changeset files that "changeset version" would consume, as JSON array.
+
+runs:
+  using: node24
+  main: dist/index.js
