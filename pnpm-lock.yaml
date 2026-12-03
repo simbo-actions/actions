@@ -201,6 +201,9 @@ importers:
       '@ianvs/prettier-plugin-sort-imports':
         specifier: ^4.7.1
         version: 4.7.1(prettier@3.10.1)
+      '@mdn/browser-compat-data':
+        specifier: ^8.1.11
+        version: 8.1.11
       '@simbo/commitlint-config':
         specifier: ^3.0.2
         version: 3.0.2(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@6.0.3))
@@ -240,6 +243,9 @@ importers:
       turbo:
         specifier: ^2.11.13
         version: 2.11.13
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
 
   actions/apply-repository-settings:
     dependencies:
@@ -581,6 +587,49 @@ importers:
       '@types/escape-html':
         specifier: ^1.0.4
         version: 1.0.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.6.1)
+      rollup:
+        specifier: ^4.69.2
+        version: 4.69.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+
+  actions/platform-check:
+    dependencies:
+      '@actions/core':
+        specifier: ^3.0.1
+        version: 3.0.1
+      '@actions/github':
+        specifier: ^9.1.1
+        version: 9.1.1
+      '@octokit/plugin-throttling':
+        specifier: ^11.0.5
+        version: 11.0.5(@octokit/core@7.0.8)
+      '@simbo/platform-check':
+        specifier: ^2.0.0
+        version: 2.0.0(@mdn/browser-compat-data@8.1.11)(typescript@6.0.3)(web-features@3.48.0)(zod-validation-error@5.0.0(zod@4.6.7))
+      '@simbo/stringify-error':
+        specifier: ^3.0.0
+        version: 3.1.0
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: ^7.0.1
+        version: 7.0.1(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/rollup-github-actions-config':
+        specifier: ^3.0.3
+        version: 3.0.3(rollup@4.69.2)(typescript@6.0.3)
+      '@simbo/tsconfig':
+        specifier: ^5.0.1
+        version: 5.0.1(typescript@6.0.3)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -1752,6 +1801,10 @@ packages:
     resolution: {integrity: sha512-4bYUTvnEYLJIK0Q4sGrPetbo+6zysWdPgWxJFVW/hffX0O5kqTGUwkXn8nkCXpiIbzvd0mykg/um0oiUQkx5XA==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/find-up-package@4.0.0':
+    resolution: {integrity: sha512-E0Ox6YpGUaVhicrD8IsQmu7Fu0el7MJbFG6WwwUKUlnJZhrmnVQY2Af7xtfQt8tiQX/R0wRphOd+TMDxx35G7g==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/git-changes@4.1.7':
     resolution: {integrity: sha512-124ksgHEtBAICSbqaPz/wpScurQJ4OOCDPYmiC8K0xKOHD2i4wAiSggK4BC4hM7IMt8kfw3HuU4qEfOekV3hMA==}
     engines: {node: ^24.15.0 || >=26.0.0}
@@ -1805,8 +1858,16 @@ packages:
     resolution: {integrity: sha512-GQPv5c6ylGW+Osoj4XkXcLie2mBJuvT9HiWEPomJ+t24xZLgdg7vsz0vHZTsN3YZCxrUKJAbfbhryHUcNmODnQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/monorepo-utils@4.0.8':
+    resolution: {integrity: sha512-ga2BaChfLuQyjB6wDVbTSS1yl9d5XvzQrXVJdYVNLEuZ+E/gBlJ0fXvCRL9R5wYRzHCRKX5htK6+wEzTdb/2SQ==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/package-json@2.3.0':
     resolution: {integrity: sha512-E7UEMKE4C7SE+n4zttW6SZeOMnyVJYbIY/Gyd3YBj8SuQbzMap/MOiCzEn7zlpi2+y24Je1LlIgsbblbbzRWZw==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/package-json@2.3.1':
+    resolution: {integrity: sha512-IA5JoQlg+6XJvioGa6kTyn6LxQaEqDIMXVEzt2kewEQGp4RbX9f+gWQn3fNkW+gz2nlf/+FvYpSs9J7MyuFiew==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/platform-check-cli@1.1.7':
@@ -1821,6 +1882,21 @@ packages:
     engines: {node: ^24.15.0 || >=26.0.0}
     peerDependencies:
       typescript: ^6
+
+  '@simbo/platform-check@2.0.0':
+    resolution: {integrity: sha512-yeVo574b89/m2QG9CFSXJqLJ+q0umxd1QLkdJWNpliMbMrtoR2tRv7yKIk0Ah/iKO+5ED8InOvBakBscgndWow==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+    peerDependencies:
+      '@mdn/browser-compat-data': ^8.1.11
+      typescript: ^6
+      web-features: ^3.48.0
+    peerDependenciesMeta:
+      '@mdn/browser-compat-data':
+        optional: true
+      typescript:
+        optional: true
+      web-features:
+        optional: true
 
   '@simbo/plural@3.1.0':
     resolution: {integrity: sha512-QmuC8wvVxaNZJnHWihDzaBPmWHmsn9BVVKosB0J/brP1cXEyNJLq2kimXmxQGEWj+maVDbXl20DXSFD7Wnzc+Q==}
@@ -1851,6 +1927,12 @@ packages:
     engines: {node: ^24.15.0 || >=26.0.0}
     peerDependencies:
       rollup: ^4
+
+  '@simbo/rollup-github-actions-config@3.0.3':
+    resolution: {integrity: sha512-tDu+4yAqccrCXDfru2Z62w9Kf5qY049Gye8zLQ6uQWkFjBmM6qGb9P84paxtyXsX4up5T+/zIfp9D0P8jWCuDQ==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+    peerDependencies:
+      rollup: ^4.15.0
 
   '@simbo/stringify-error@3.1.0':
     resolution: {integrity: sha512-XHfDLVmDGprOobDAMuGtfnOHinqCYwfyQgjKwpQuY7IHtDz4GdtoYXvOlZJxPuyBSza/SVL9jY6mbn+bfmngUg==}
@@ -4528,6 +4610,13 @@ snapshots:
       normalize-package-data: 9.0.0
       type-fest: 5.10.0
 
+  '@simbo/find-up-package@4.0.0':
+    dependencies:
+      '@simbo/accessible': 3.0.1
+      '@simbo/package-json': 2.3.1
+      find-up: 8.0.0
+      type-fest: 5.10.0
+
   '@simbo/git-changes@4.1.7':
     dependencies:
       '@simbo/git-exec': 1.1.1
@@ -4611,6 +4700,14 @@ snapshots:
       p-map: 7.1.1
       type-fest: 5.10.0
 
+  '@simbo/monorepo-utils@4.0.8':
+    dependencies:
+      '@manypkg/get-packages': 3.1.0
+      '@simbo/package-json': 2.3.1
+      '@simbo/stringify-error': 3.1.0
+      p-map: 7.1.1
+      type-fest: 5.10.0
+
   '@simbo/package-json@2.3.0':
     dependencies:
       '@simbo/stringify-error': 3.1.0
@@ -4618,6 +4715,13 @@ snapshots:
       sort-package-json: 4.1.0
       type-fest: 5.10.0
       write-package: 8.0.0
+
+  '@simbo/package-json@2.3.1':
+    dependencies:
+      '@simbo/stringify-error': 3.1.0
+      sort-package-json: 4.1.0
+      type-fest: 5.10.0
+      write-json-file: 7.0.0
 
   '@simbo/platform-check-cli@1.1.7(typescript@6.0.3)(zod-validation-error@5.0.0(zod@4.6.7))':
     dependencies:
@@ -4644,6 +4748,21 @@ snapshots:
       typescript: 6.0.3
       web-features: 3.48.0
       zod: 4.6.7
+    transitivePeerDependencies:
+      - zod-validation-error
+
+  '@simbo/platform-check@2.0.0(@mdn/browser-compat-data@8.1.11)(typescript@6.0.3)(web-features@3.48.0)(zod-validation-error@5.0.0(zod@4.6.7))':
+    dependencies:
+      '@simbo/find-up-package': 4.0.0
+      '@simbo/monorepo-utils': 4.0.8
+      '@simbo/yaml-config': 1.0.2(zod-validation-error@5.0.0(zod@4.6.7))(zod@4.6.7)
+      '@simbo/zodpak': 2.1.0(zod-validation-error@5.0.0(zod@4.6.7))(zod@4.6.7)
+      semver: 7.8.6
+      zod: 4.6.7
+    optionalDependencies:
+      '@mdn/browser-compat-data': 8.1.11
+      typescript: 6.0.3
+      web-features: 3.48.0
     transitivePeerDependencies:
       - zod-validation-error
 
@@ -4685,6 +4804,18 @@ snapshots:
       '@simbo/git-refs': 1.0.1
 
   '@simbo/rollup-github-actions-config@3.0.2(rollup@4.69.2)(typescript@6.0.3)':
+    dependencies:
+      '@rollup/plugin-commonjs': 29.0.3(rollup@4.69.2)
+      '@rollup/plugin-json': 6.1.0(rollup@4.69.2)
+      '@rollup/plugin-node-resolve': 16.0.3(rollup@4.69.2)
+      '@rollup/plugin-terser': 1.0.2(rollup@4.69.2)
+      '@rollup/plugin-typescript': 12.3.1(rollup@4.69.2)(tslib@2.9.1)(typescript@6.0.3)
+      rollup: 4.69.2
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - typescript
+
+  '@simbo/rollup-github-actions-config@3.0.3(rollup@4.69.2)(typescript@6.0.3)':
     dependencies:
       '@rollup/plugin-commonjs': 29.0.3(rollup@4.69.2)
       '@rollup/plugin-json': 6.1.0(rollup@4.69.2)
