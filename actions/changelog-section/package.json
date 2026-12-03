@@ -1,7 +1,7 @@
 {
   "name": "changelog-section",
   "description": "A GitHub Action to read the release notes of one version from a Markdown changelog, like Changesets or Keep a Changelog.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",

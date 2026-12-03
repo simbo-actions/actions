@@ -41,9 +41,9 @@ There are currently _**8**_ GitHub Actions in this organization.
   > A GitHub Action to read the release notes of one version from a Markdown
   > changelog, like Changesets or Keep a Changelog.
 
-  ⚙️ **`simbo-actions/changelog-section@<SHA> # v0.0.0`**
+  ⚙️ **`simbo-actions/changelog-section@<SHA> # v1.0.0`**
 
-  Latest Version: `0.0.0`
+  Latest Version: `1.0.0`
 
   [Repository](https://github.com/simbo-actions/changelog-section)  • 
   [README.md](https://github.com/simbo-actions/changelog-section/blob/main/README.md)  • 
