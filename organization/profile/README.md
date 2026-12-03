@@ -92,6 +92,20 @@ There are currently _**7**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/gitleaks-scan/releases)
 
+- ### **Parse Release Tag (GitHub Action)**
+
+  > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3
+  > into version and package by a tag template.
+
+  ⚙️ **`simbo-actions/parse-release-tag@<SHA> # v1.0.0`**
+
+  Latest Version: `1.0.0`
+
+  [Repository](https://github.com/simbo-actions/parse-release-tag)  • 
+  [README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo-actions/parse-release-tag/blob/main/CHANGELOG.md)  • 
+  [Releases](https://github.com/simbo-actions/parse-release-tag/releases)
+
 - ### **Signed Commit (GitHub Action)**
 
   > A GitHub Action to create signed commits and tags via the GitHub API, shown

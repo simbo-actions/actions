@@ -450,6 +450,109 @@ jobs:
           fi
           echo '✅ Without a tag outside of a tag workflow, the action failed.'
 
+  parse-release-tag:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      - name: 🏷️ Parse a Version Tag
+        id: version
+        uses: ./smoke/actions/parse-release-tag
+        with:
+          tag: v1.2.3
+
+      - name: 🏷️ Parse a Scoped Prerelease Tag
+        id: scoped
+        uses: ./smoke/actions/parse-release-tag
+        with:
+          tag: refs/tags/@scope/name/v1.2.3-beta.1+sha.5
+          tag-format: '{name}/v{version}'
+          allow-prerelease: true
+
+      - name: 🏷️ Parse a Prerelease Without Allowing It
+        id: prerelease
+        continue-on-error: true
+        uses: ./smoke/actions/parse-release-tag
+        with:
+          tag: v1.2.3-beta.1
+
+      - name: 🏷️ Parse a Tag That Does Not Match
+        id: no-match
+        continue-on-error: true
+        uses: ./smoke/actions/parse-release-tag
+        with:
+          tag: name/v1.2.3
+
+      - name: 🔍 Verify Results
+        env:
+          VERSION: >-
+            ${{ steps.version.outputs.tag }} ${{ steps.version.outputs.version }}
+            ${{ steps.version.outputs.major }}.${{ steps.version.outputs.minor }}.${{ steps.version.outputs.patch }}
+            ${{ steps.version.outputs.is-prerelease }} [${{ steps.version.outputs.prerelease }}]
+            [${{ steps.version.outputs.build }}] [${{ steps.version.outputs.name }}]
+          SCOPED: >-
+            ${{ steps.scoped.outputs.tag }} ${{ steps.scoped.outputs.version }}
+            ${{ steps.scoped.outputs.prerelease }} ${{ steps.scoped.outputs.prerelease-id }}
+            ${{ steps.scoped.outputs.is-prerelease }} ${{ steps.scoped.outputs.build }}
+            ${{ steps.scoped.outputs.name }} ${{ steps.scoped.outputs.slug }} [${{ steps.scoped.outputs.dir }}]
+          PRERELEASE: ${{ steps.prerelease.outcome }}
+          NO_MATCH: ${{ steps.no-match.outcome }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'version tag' "$VERSION" 'v1.2.3 1.2.3 1.2.3 false [] [] []'
+          expect 'scoped prerelease tag' "$SCOPED" '@scope/name/v1.2.3-beta.1+sha.5 1.2.3-beta.1+sha.5 beta.1 beta true sha.5 @scope/name name []'
+          expect 'prerelease without allowing it' "$PRERELEASE" 'failure'
+          expect 'tag that does not match' "$NO_MATCH" 'failure'
+          exit "$failed"
+
+      # The failing steps above show only their outcome. This step runs the
+      # bundle directly and captures its output, so that the error messages are
+      # checked without adding error annotations to a passing job.
+      - name: 🔍 Verify Error Messages
+        run: |
+          set -euo pipefail
+
+          bundle=smoke/actions/parse-release-tag/dist/index.js
+          failed=0
+          expect_error() {
+            local output status=0
+            output="$(env "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
+              echo "✅ $1"
+            else
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
+              failed=1
+            fi
+          }
+
+          expect_error 'prerelease without allowing it' \
+            'Invalid input "tag": "v1.2.3-beta.1" has the prerelease version "1.2.3-beta.1", which is not allowed. Set "allow-prerelease: true" to accept it.' \
+            INPUT_TAG=v1.2.3-beta.1
+          expect_error 'run for a branch' \
+            'Invalid input "tag": "main" does not match the format "v{version}" (expected a tag like "v1.2.3"). The workflow runs for "main", which is not a tag; pass the tag with the input "tag".' \
+            INPUT_TAG=main GITHUB_REF_TYPE=branch GITHUB_REF_NAME=main
+          expect_error 'invalid template' \
+            'Invalid input "tag-format": ' \
+            INPUT_TAG=v1.2.3 'INPUT_TAG-FORMAT={dir}{version}'
+          exit "$failed"
+
   # Creates the sandbox if it is missing; the app simbo-actions-sandbox is
   # installed only on the sandbox and cannot create it.
   sandbox:
