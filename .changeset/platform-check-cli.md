@@ -5,7 +5,7 @@
 Add `pnpm run check:platform` to check whether the Node.js and ECMAScript
 targets of the monorepo are still current.
 
-- Uses `@simbo/platform-check-cli` ^1.1.5, configured in
+- Uses `@simbo/platform-check-cli` ^1.1.6, configured in
   `platform-check.config.yml`.
 - Node.js 22 and 26 are dropped release lines, as the actions run on the
   `node24` runtime of the runner.
