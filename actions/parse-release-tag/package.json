@@ -1,0 +1,43 @@
+{
+  "name": "parse-release-tag",
+  "description": "A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3 into version and package by a tag template.",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo-actions/parse-release-tag#readme",
+  "bugs": "https://github.com/simbo-actions/actions/issues",
+  "repository": "github:simbo-actions/actions",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "check": "pnpm run check:types && pnpm run check:eslint",
+    "check:eslint": "eslint --max-warnings 0",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:dist && pnpm run clean:coverage",
+    "clean:coverage": "rm -rf coverage",
+    "clean:dist": "rm -rf dist",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@simbo/github-actions-utils": "^1.1.3",
+    "@simbo/release-tag": "^1.0.1",
+    "escape-html": "^1.0.3"
+  },
+  "devDependencies": {
+    "@simbo/eslint-config": "^7.0.1",
+    "@simbo/rollup-github-actions-config": "^3.0.2",
+    "@simbo/tsconfig": "^5.0.1",
+    "@types/escape-html": "^1.0.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "rollup": "^4.69.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
