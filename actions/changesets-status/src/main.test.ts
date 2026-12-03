@@ -120,6 +120,21 @@ describe('main', () => {
     });
   });
 
+  it('annotates relative to the workspace from a directory inside the repository', async () => {
+    await repo.write('.changeset/broken.md', '');
+    await repo.write('src/index.ts', 'export {};\n');
+    vi.mocked(parseActionInputs).mockReturnValue({
+      workingDirectory: repo.path('src'),
+      since: undefined,
+      failOnProblems: true,
+    });
+    await expect(main()).rejects.toThrow();
+    expect(error).toHaveBeenCalledWith(expect.any(String), {
+      title: 'Changeset Problem',
+      file: '.changeset/broken.md',
+    });
+  });
+
   it('only reports invalid changesets if they do not fail the action', async () => {
     await repo.write('.changeset/broken.md', '');
     vi.mocked(parseActionInputs).mockReturnValue({

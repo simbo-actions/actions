@@ -9,20 +9,16 @@ import escapeHtml from 'escape-html';
  * Annotates every problem, on its file if it has one.
  *
  * @param status - The changeset status.
- * @param params - The root with `.changeset/`, the workspace the annotation paths are relative to, and whether problems fail the action.
- * @param params.root - The absolute root with `.changeset/`.
+ * @param params - The workspace the annotation paths are relative to, and whether problems fail the action.
  * @param params.workspace - The absolute directory of the checkout.
  * @param params.failing - Whether problems fail the action.
  */
-export function annotateProblems(
-  status: ChangesetStatus,
-  params: { root: string; workspace: string; failing: boolean },
-): void {
+export function annotateProblems(status: ChangesetStatus, params: { workspace: string; failing: boolean }): void {
   const annotate = params.failing ? error : warning;
   for (const { file, message } of status.problems) {
     annotate(message, {
       title: 'Changeset Problem',
-      ...(file && { file: relative(params.workspace, resolve(params.root, file)) }),
+      ...(file && { file: relative(params.workspace, resolve(status.rootDir, file)) }),
     });
   }
 }

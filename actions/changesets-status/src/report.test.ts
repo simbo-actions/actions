@@ -14,9 +14,17 @@ const summary = vi.hoisted(() => {
 
 vi.mock('@actions/core', () => ({ error: vi.fn(), summary, warning: vi.fn() }));
 
-const empty: ChangesetStatus = { files: [], problems: [], releases: [], releasing: false, pending: [] };
+const empty: ChangesetStatus = {
+  rootDir: '/work',
+  files: [],
+  problems: [],
+  releases: [],
+  releasing: false,
+  pending: [],
+};
 
 const releasing: ChangesetStatus = {
+  rootDir: '/work',
   files: ['.changeset/brave-cats.md'],
   problems: [],
   releases: [
@@ -49,7 +57,7 @@ beforeEach(() => {
 
 describe('annotateProblems', () => {
   it('annotates problems as errors on their files, relative to the workspace', () => {
-    annotateProblems(broken, { root: '/work/repo', workspace: '/work', failing: true });
+    annotateProblems({ ...broken, rootDir: '/work/repo' }, { workspace: '/work', failing: true });
     expect(vi.mocked(error).mock.calls).toEqual([
       ['Invalid <front matter>', { title: 'Changeset Problem', file: 'repo/.changeset/broken.md' }],
       ['Something without a file', { title: 'Changeset Problem' }],
@@ -58,7 +66,7 @@ describe('annotateProblems', () => {
   });
 
   it('annotates problems as warnings if they do not fail the action', () => {
-    annotateProblems(broken, { root: '/work', workspace: '/work', failing: false });
+    annotateProblems(broken, { workspace: '/work', failing: false });
     expect(vi.mocked(warning).mock.calls[0]).toEqual([
       'Invalid <front matter>',
       { title: 'Changeset Problem', file: '.changeset/broken.md' },

@@ -293,8 +293,8 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       '@simbo/changesets-utils':
-        specifier: ^1.0.5
-        version: 1.0.5
+        specifier: ^1.1.0
+        version: 1.1.0
       '@simbo/github-actions-utils':
         specifier: ^1.1.3
         version: 1.1.3
@@ -1565,8 +1565,8 @@ packages:
     resolution: {integrity: sha512-BziubSvY19xRl7mLEpFwEcsRe1P+y7tpUxM7qujWtSRImS1FaF/14FSX53N6T73EYbimuMOuIB/UXam+wZZ06g==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/changesets-utils@1.0.5':
-    resolution: {integrity: sha512-jDOvDOILTkZXedHh1xATrUiEYuzNKikCBGPdseaBY5PyVRiOL3WwHb3VVz738DF3HqHUjU5b5znbsWnyWqyR/A==}
+  '@simbo/changesets-utils@1.1.0':
+    resolution: {integrity: sha512-bNUx9pwTebi+aFwpzFuc7/e38KnjX9jEVJMYpo+RXmhRNfhqywxJT4b2teNxQ14eZqFBz4asfVbV7Kq+ByJ82w==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/cli-output@3.0.1':
@@ -4301,7 +4301,7 @@ snapshots:
       '@simbo/exec-file': 1.0.2
       '@simbo/find-bin': 3.1.2
 
-  '@simbo/changesets-utils@1.0.5':
+  '@simbo/changesets-utils@1.1.0':
     dependencies:
       '@changesets/assemble-release-plan': 7.1.0
       '@changesets/config': 4.1.0

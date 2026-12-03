@@ -5,7 +5,6 @@ import { getChangesetStatus } from '@simbo/changesets-utils';
 import { plural } from '@simbo/plural';
 
 import { parseActionInputs } from './action-inputs.js';
-import { findChangesetsRoot } from './changesets-root.js';
 import { annotateProblems, writeSummary } from './report.js';
 
 /**
@@ -37,11 +36,7 @@ export async function main(): Promise<void> {
     `${plural(status.files.length, 'changeset')}${since ? ` since "${since}"` : ''}, ` +
       `${plural(status.releases.length, 'package')} to release, ${plural(status.problems.length, 'problem')}.`,
   );
-  annotateProblems(status, {
-    root: await findChangesetsRoot(workingDirectory),
-    workspace: env.GITHUB_WORKSPACE ?? cwd(),
-    failing: failOnProblems,
-  });
+  annotateProblems(status, { workspace: env.GITHUB_WORKSPACE ?? cwd(), failing: failOnProblems });
   await writeSummary(status, { since, failing: failOnProblems });
 
   if (failOnProblems && status.problems.length > 0) {
