@@ -27,9 +27,9 @@ There are currently _**6**_ GitHub Actions in this organization.
   > A GitHub Action to apply repository settings, rulesets, labels,
   > environments, and more from YAML, writing only what differs.
 
-  ⚙️ **`simbo-actions/apply-repository-settings@<SHA> # v1.0.8`**
+  ⚙️ **`simbo-actions/apply-repository-settings@<SHA> # v1.0.9`**
 
-  Latest Version: `1.0.8`
+  Latest Version: `1.0.9`
 
   [Repository](https://github.com/simbo-actions/apply-repository-settings)  • 
   [README.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/README.md)  • 
@@ -41,9 +41,9 @@ There are currently _**6**_ GitHub Actions in this organization.
   > A GitHub Action to move floating version tags like v1 forward to a release,
   > safely: forward only, never to prereleases.
 
-  ⚙️ **`simbo-actions/floating-version-tags@<SHA> # v1.0.7`**
+  ⚙️ **`simbo-actions/floating-version-tags@<SHA> # v1.0.8`**
 
-  Latest Version: `1.0.7`
+  Latest Version: `1.0.8`
 
   [Repository](https://github.com/simbo-actions/floating-version-tags)  • 
   [README.md](https://github.com/simbo-actions/floating-version-tags/blob/main/README.md)  • 
@@ -83,9 +83,9 @@ There are currently _**6**_ GitHub Actions in this organization.
   > A GitHub Action to create signed commits and tags via the GitHub API, shown
   > as verified.
 
-  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.5`**
+  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.6`**
 
-  Latest Version: `2.0.5`
+  Latest Version: `2.0.6`
 
   [Repository](https://github.com/simbo-actions/signed-commit)  • 
   [README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
@@ -97,9 +97,9 @@ There are currently _**6**_ GitHub Actions in this organization.
   > A GitHub Action to create a complete GitHub release: draft, assets, then
   > publish. Works with immutable releases.
 
-  ⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.7`**
+  ⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.8`**
 
-  Latest Version: `1.0.7`
+  Latest Version: `1.0.8`
 
   [Repository](https://github.com/simbo-actions/staged-release)  • 
   [README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 

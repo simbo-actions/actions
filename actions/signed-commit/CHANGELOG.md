@@ -1,5 +1,19 @@
 # signed-commit
 
+## 2.0.6
+
+### Patch Changes
+
+- 3d3ddb8: Update `@simbo/git-changes` to ^4.1.7.
+
+  - It finds the repository root with `@simbo/git-repository` instead of the
+    deprecated `@simbo/find-git-repository-root`; the behavior is unchanged.
+
+- 3d3ddb8: Update `@simbo/github-actions-utils` to ^1.1.3.
+
+  - It parses the input `repository` with `@simbo/github-repository`; the
+    accepted `owner/repo` format and the error messages stay the same.
+
 ## 2.0.5
 
 ### Patch Changes

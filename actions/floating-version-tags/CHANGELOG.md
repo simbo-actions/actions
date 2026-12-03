@@ -1,5 +1,14 @@
 # floating-version-tags
 
+## 1.0.8
+
+### Patch Changes
+
+- 3d3ddb8: Update `@simbo/github-actions-utils` to ^1.1.3.
+
+  - It parses the input `repository` with `@simbo/github-repository`; the
+    accepted `owner/repo` format and the error messages stay the same.
+
 ## 1.0.7
 
 ### Patch Changes
