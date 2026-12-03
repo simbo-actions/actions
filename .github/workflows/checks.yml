@@ -65,7 +65,7 @@ jobs:
       # history weekly. The published action, so that a pull request cannot
       # change the scanner that checks it; before any npm code runs.
       - name: 🔐 Scan for Secrets
-        uses: simbo-actions/gitleaks-scan@289a26c7912ad33932aa03fce9b51820c3a1b437 # v1.0.4
+        uses: simbo-actions/gitleaks-scan@10b844c83c9a3d7c25a5f2ecab0bb2ce74f7c6e8 # v1.0.6
         with:
           scope: auto
 
@@ -309,7 +309,7 @@ jobs:
           permission-contents: write
 
       - name: 💾 Commit Changeset
-        uses: simbo-actions/signed-commit@d64dc52aa81b00a3f569df59acce41c106e30011 # v2.0.2
+        uses: simbo-actions/signed-commit@a5767f234c5a83d87f62312665f6861bec920558 # v2.0.5
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: main
