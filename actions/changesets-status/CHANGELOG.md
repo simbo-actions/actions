@@ -1,5 +1,12 @@
 # changesets-status
 
+## 1.0.1
+
+### Patch Changes
+
+- a639c82: Link `changesets-required` in the README, with an example of a pull
+  request check that uses both actions.
+
 ## 1.0.0
 
 ### Major Changes

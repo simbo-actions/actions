@@ -1,7 +1,7 @@
 {
   "name": "changesets-status",
   "description": "A GitHub Action to check whether changesets are present and valid, and what they release, with the rules of Changesets.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
