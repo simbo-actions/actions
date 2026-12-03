@@ -1,8 +1,3 @@
 import: '@simbo/cspell-config'
-words:
-  - OpenSSF
-  - rhysd
-  - SARIF
-  - SLSA
 ignorePaths:
   - docs/handoffs/
