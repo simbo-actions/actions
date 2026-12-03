@@ -1,0 +1,41 @@
+name: Changelog Section
+
+description: A GitHub Action to read the release notes of one version from a Markdown changelog, like Changesets or Keep a Changelog.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: file-text
+  color: green
+
+inputs:
+  version:
+    description: >
+      The version whose section to read, for example "1.2.3", "v1.2.3" (as in a
+      tag), or "Unreleased". A leading "v" is ignored.
+    required: true
+  file:
+    description: The changelog, relative to the workspace.
+    required: false
+    default: CHANGELOG.md
+  heading-level:
+    description: >
+      The level of the version headings: "auto" (every level) or "1" to "6".
+    required: false
+    default: auto
+
+outputs:
+  body:
+    description: The section without its heading.
+  body-file:
+    description: >
+      The absolute path of a file with the section, for example for "body-file"
+      of simbo-actions/staged-release.
+  heading:
+    description: The heading of the section without "#", for example "[1.2.3] - 2026-01-01".
+  version:
+    description: The version as written in the heading, for example "v1.2.3" or "Unreleased".
+
+runs:
+  using: node24
+  main: dist/index.js

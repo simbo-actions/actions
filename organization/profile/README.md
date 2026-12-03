@@ -20,7 +20,7 @@ How this fits together: [How It Works](#how-it-works).
 
 <!-- PACKAGES -->
 
-There are currently _**7**_ GitHub Actions in this organization.
+There are currently _**8**_ GitHub Actions in this organization.
 
 - ### **Apply Repository Settings (GitHub Action)**
 
@@ -35,6 +35,20 @@ There are currently _**7**_ GitHub Actions in this organization.
   [README.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/apply-repository-settings/releases)
+
+- ### **Changelog Section (GitHub Action)**
+
+  > A GitHub Action to read the release notes of one version from a Markdown
+  > changelog, like Changesets or Keep a Changelog.
+
+  ⚙️ **`simbo-actions/changelog-section@<SHA> # v0.0.0`**
+
+  Latest Version: `0.0.0`
+
+  [Repository](https://github.com/simbo-actions/changelog-section)  • 
+  [README.md](https://github.com/simbo-actions/changelog-section/blob/main/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo-actions/changelog-section/blob/main/CHANGELOG.md)  • 
+  [Releases](https://github.com/simbo-actions/changelog-section/releases)
 
 - ### **Floating Version Tags (GitHub Action)**
 
