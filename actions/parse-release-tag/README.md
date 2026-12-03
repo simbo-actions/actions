@@ -167,12 +167,24 @@ Accept prereleases and publish them under their channel, like `beta` for
 
 - name: 🚀 Publish
   env:
-    DIST_TAG: ${{ steps.tag.outputs.prerelease-id || 'latest' }}
-  run: npm publish --tag "$DIST_TAG"
+    IS_PRERELEASE: ${{ steps.tag.outputs.is-prerelease }}
+    PRERELEASE_ID: ${{ steps.tag.outputs.prerelease-id }}
+  run: |
+    set -euo pipefail
+    dist_tag=latest
+    if [[ "$IS_PRERELEASE" == 'true' ]]; then
+      dist_tag="${PRERELEASE_ID:-next}"
+    fi
+    npm publish --tag "$dist_tag"
 ```
 
+Only a release goes to `latest`.  
 A prerelease without a named channel, like `1.2.3-0`, has an empty
-`prerelease-id`; choose a dist-tag for it in the workflow.
+`prerelease-id`; the example publishes it as `next`.
+
+npm refuses dist-tags that are valid SemVer ranges, like `v2` or `x`.  
+The action does not check that; use channel names like `alpha`, `beta`, `rc`, or
+`next` in prerelease versions.
 
 ## Inputs
 
@@ -189,20 +201,20 @@ string.
 The examples are for the tag `@scope/name/v1.2.3-beta.1+sha.5` with
 `tag-format: '{name}/v{version}'` and `allow-prerelease: true`.
 
-| Output          | Description                                                            | Example                           |
-| --------------- | ---------------------------------------------------------------------- | --------------------------------- |
-| `tag`           | The tag without `refs/tags/`                                           | `@scope/name/v1.2.3-beta.1+sha.5` |
-| `version`       | The version without prefix                                             | `1.2.3-beta.1+sha.5`              |
-| `major`         | The major version                                                      | `1`                               |
-| `minor`         | The minor version                                                      | `2`                               |
-| `patch`         | The patch version                                                      | `3`                               |
-| `prerelease`    | The prerelease identifiers                                             | `beta.1`                          |
-| `prerelease-id` | The first prerelease identifier if it is not numeric                   | `beta`                            |
-| `is-prerelease` | Whether the version has a prerelease, `true` or `false`                | `true`                            |
-| `build`         | The build metadata                                                     | `sha.5`                           |
-| `name`          | The package name, if the template has `{name}`                         | `@scope/name`                     |
-| `slug`          | The package name without scope, from `{slug}` or derived from `{name}` | `name`                            |
-| `dir`           | The folder name, if the template has `{dir}`                           | (empty)                           |
+| Output          | Description                                                             | Example                           |
+| --------------- | ----------------------------------------------------------------------- | --------------------------------- |
+| `tag`           | The tag without `refs/tags/`                                            | `@scope/name/v1.2.3-beta.1+sha.5` |
+| `version`       | The version without prefix                                              | `1.2.3-beta.1+sha.5`              |
+| `major`         | The major version                                                       | `1`                               |
+| `minor`         | The minor version                                                       | `2`                               |
+| `patch`         | The patch version                                                       | `3`                               |
+| `prerelease`    | The prerelease identifiers                                              | `beta.1`                          |
+| `prerelease-id` | The first prerelease identifier if it is not numeric, for npm dist-tags | `beta`                            |
+| `is-prerelease` | Whether the version has a prerelease, `true` or `false`                 | `true`                            |
+| `build`         | The build metadata                                                      | `sha.5`                           |
+| `name`          | The package name, if the template has `{name}`                          | `@scope/name`                     |
+| `slug`          | The package name without scope, from `{slug}` or derived from `{name}`  | `name`                            |
+| `dir`           | The folder name, if the template has `{dir}`                            | (empty)                           |
 
 None of the outputs is secret.
 
@@ -243,6 +255,8 @@ None of the outputs is secret.
   folder names do not match.
 - The action does not check that the tag exists, what it points to, or whether
   it is the latest release.
+- `prerelease-id` is not checked as an npm dist-tag; npm refuses values that are
+  SemVer ranges, like `v2`.
 - One template per run.
 - Runs on Linux runners only (x64 and arm64).
 

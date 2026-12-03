@@ -42,7 +42,7 @@ outputs:
   prerelease:
     description: The prerelease identifiers, for example "beta.1"; empty if none.
   prerelease-id:
-    description: The first prerelease identifier if it is not numeric, for example "beta" for npm dist-tags; empty otherwise.
+    description: The first prerelease identifier if it is not numeric, for example "beta"; empty otherwise. For npm dist-tags, it must not be a SemVer range like "v2".
   is-prerelease:
     description: Whether the version has a prerelease, "true" or "false".
   build:

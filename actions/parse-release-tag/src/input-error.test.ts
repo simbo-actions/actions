@@ -69,6 +69,12 @@ describe('toInputError', () => {
     );
   });
 
+  it('hints at the input "tag" for the full ref of the branch', () => {
+    expect(messageOf('v{version}', 'refs/heads/main', { type: 'branch', name: 'main' })).toBe(
+      'Invalid input "tag": "refs/heads/main" is not a tag ref; only "refs/tags/" refs are accepted. The workflow runs for the branch "main", not a tag; pass the tag with the input "tag".',
+    );
+  });
+
   it('gives no branch hint if the tag was passed explicitly', () => {
     expect(messageOf('v{version}', 'release', { type: 'branch', name: 'main' })).not.toContain('branch');
   });

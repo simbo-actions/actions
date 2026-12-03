@@ -36,8 +36,19 @@ function hint(error: ReleaseTagError, tag: string, ref: WorkflowRef): string {
   if (error.reason === 'prerelease') {
     return ' Set "allow-prerelease: true" to accept it.';
   }
-  if (ref.type === 'branch' && tag.trim() === ref.name) {
-    return ` The workflow runs for the branch "${ref.name}", not a tag; pass the tag with the input "tag".`;
-  }
-  return '';
+  return isBranchRef(tag.trim(), ref)
+    ? ` The workflow runs for the branch "${ref.name}", not a tag; pass the tag with the input "tag".`
+    : '';
+}
+
+/**
+ * Checks whether a tag is the branch the workflow runs for, by its short name
+ * (the default `github.ref_name`) or its full ref (`github.ref`).
+ *
+ * @param tag - The trimmed input "tag".
+ * @param ref - The ref the workflow runs for.
+ * @returns Whether the tag is that branch.
+ */
+function isBranchRef(tag: string, ref: WorkflowRef): boolean {
+  return ref.type === 'branch' && (tag === ref.name || tag === `refs/heads/${ref.name}`);
 }
