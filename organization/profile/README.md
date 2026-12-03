@@ -20,7 +20,7 @@ How this fits together: [How It Works](#how-it-works).
 
 <!-- PACKAGES -->
 
-There are currently _**7**_ GitHub Actions in this organization.
+There are currently _**8**_ GitHub Actions in this organization.
 
 - ### **Apply Repository Settings (GitHub Action)**
 
