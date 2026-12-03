@@ -83,9 +83,9 @@ There are currently _**7**_ GitHub Actions in this organization.
   > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3
   > into version and package by a tag template.
 
-  ⚙️ **`simbo-actions/parse-release-tag@<SHA> # v0.0.0`**
+  ⚙️ **`simbo-actions/parse-release-tag@<SHA> # v1.0.0`**
 
-  Latest Version: `0.0.0`
+  Latest Version: `1.0.0`
 
   [Repository](https://github.com/simbo-actions/parse-release-tag)  • 
   [README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
