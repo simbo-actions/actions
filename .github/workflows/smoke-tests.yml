@@ -238,6 +238,137 @@ jobs:
           [[ -s "$LEAKY_SARIF" ]] || { echo '::error::The SARIF report is missing.'; failed=1; }
           exit "$failed"
 
+  changelog-section:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # One changelog per common format, and the expected release notes.
+      - name: 🧪 Create Test Changelogs
+        run: |
+          set -euo pipefail
+
+          mkdir changelogs expected
+
+          printf '%s\n' '# my-package' '' '## 1.2.3' '' '### Patch Changes' '' \
+            '- Fix a bug.' '' '## 1.2.2' '' '### Patch Changes' '' '- Older.' \
+            > changelogs/changesets.md
+          printf '%s\n' '### Patch Changes' '' '- Fix a bug.' > expected/changesets.md
+
+          printf '%s\n' '# Changelog' '' '## [Unreleased]' '' '## [1.2.3] - 2026-01-01' '' \
+            '### Fixed' '' '- Fix a bug.' '' '[Unreleased]: https://example.com/compare/v1.2.3...HEAD' \
+            '[1.2.3]: https://example.com/releases/v1.2.3' \
+            > changelogs/keep-a-changelog.md
+          printf '%s\n' '### Fixed' '' '- Fix a bug.' > expected/keep-a-changelog.md
+
+          printf '%s\n' '# Changelog' '' '## [9.4.0](https://example.com/compare/v9.3.2...v9.4.0) (2026-01-02)' '' \
+            '### Features' '' '- Add a feature.' '' \
+            '### [9.3.2](https://example.com/compare/v9.3.1...v9.3.2) (2026-01-01)' '' \
+            '### Bug Fixes' '' '- Fix a bug.' \
+            > changelogs/standard-version.md
+          printf '%s\n' '### Features' '' '- Add a feature.' > expected/standard-version.md
+
+          printf '%s\r\n' '## v2.0.0' '' '- Breaking change.  ' '  Details.' '' '## v1.0.0' '' '- First.' \
+            > changelogs/crlf.md
+          printf '%s\n' '- Breaking change.  ' '  Details.' > expected/crlf.md
+
+      - name: 📝 Read Changesets Changelog
+        id: changesets
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: changelogs/changesets.md
+          version: v1.2.3
+
+      - name: 📝 Read Keep a Changelog
+        id: keep-a-changelog
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: changelogs/keep-a-changelog.md
+          version: 1.2.3
+
+      - name: 📝 Read standard-version Changelog
+        id: standard-version
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: changelogs/standard-version.md
+          version: 9.4.0
+
+      - name: 📝 Read Changelog with CRLF
+        id: crlf
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: changelogs/crlf.md
+          version: 2.0.0
+          heading-level: 2
+
+      - name: 📝 Read a Missing Version
+        id: missing
+        continue-on-error: true
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: changelogs/changesets.md
+          version: 1.2.4
+
+      - name: 📝 Read an Empty Section
+        id: empty
+        continue-on-error: true
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: changelogs/keep-a-changelog.md
+          version: Unreleased
+
+      - name: 🔍 Verify Results
+        env:
+          CHANGESETS_FILE: ${{ steps.changesets.outputs.body-file }}
+          CHANGESETS: ${{ steps.changesets.outputs.version }} ${{ steps.changesets.outputs.heading }}
+          KEEP_A_CHANGELOG_FILE: ${{ steps.keep-a-changelog.outputs.body-file }}
+          KEEP_A_CHANGELOG: ${{ steps.keep-a-changelog.outputs.version }} ${{ steps.keep-a-changelog.outputs.heading }}
+          STANDARD_VERSION_FILE: ${{ steps.standard-version.outputs.body-file }}
+          CRLF_FILE: ${{ steps.crlf.outputs.body-file }}
+          CRLF_BODY: ${{ steps.crlf.outputs.body }}
+          CRLF: ${{ steps.crlf.outputs.version }}
+          MISSING: ${{ steps.missing.outcome }} ${{ steps.missing.outputs.body-file }}
+          EMPTY: ${{ steps.empty.outcome }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+          same_file() {
+            if diff -u "expected/$1.md" "$2"; then
+              echo "✅ $1: body file as expected"
+            else
+              echo "::error title=Unexpected Release Notes::$1: the body file differs from the expected notes"
+              failed=1
+            fi
+          }
+
+          same_file changesets "$CHANGESETS_FILE"
+          same_file keep-a-changelog "$KEEP_A_CHANGELOG_FILE"
+          same_file standard-version "$STANDARD_VERSION_FILE"
+          same_file crlf "$CRLF_FILE"
+          expect 'changesets outputs' "$CHANGESETS" '1.2.3 1.2.3'
+          expect 'keep a changelog outputs' "$KEEP_A_CHANGELOG" '1.2.3 [1.2.3] - 2026-01-01'
+          expect 'crlf version' "$CRLF" 'v2.0.0'
+          expect 'crlf body without CR' "$CRLF_BODY" "$(cat expected/crlf.md)"
+          expect 'missing version' "$MISSING" 'failure '
+          expect 'empty section' "$EMPTY" 'failure'
+          [[ "$CHANGESETS_FILE" != "$KEEP_A_CHANGELOG_FILE" ]] || { echo '::error::Two steps wrote the same body file.'; failed=1; }
+          exit "$failed"
+
   floating-version-tags:
     needs: build
     runs-on: ubuntu-latest

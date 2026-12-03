@@ -287,6 +287,49 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
 
+  actions/changelog-section:
+    dependencies:
+      '@actions/core':
+        specifier: ^3.0.1
+        version: 3.0.1
+      '@simbo/changelog-utils':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@simbo/github-actions-utils':
+        specifier: ^1.1.3
+        version: 1.1.3
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: ^7.0.1
+        version: 7.0.1(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/rollup-github-actions-config':
+        specifier: ^3.0.2
+        version: 3.0.2(rollup@4.69.2)(typescript@6.0.3)
+      '@simbo/tsconfig':
+        specifier: ^5.0.1
+        version: 5.0.1(typescript@6.0.3)
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.6.1)
+      rollup:
+        specifier: ^4.69.2
+        version: 4.69.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+
   actions/floating-version-tags:
     dependencies:
       '@actions/core':
@@ -1514,6 +1557,10 @@ packages:
 
   '@simbo/call-prettier@3.1.1':
     resolution: {integrity: sha512-BziubSvY19xRl7mLEpFwEcsRe1P+y7tpUxM7qujWtSRImS1FaF/14FSX53N6T73EYbimuMOuIB/UXam+wZZ06g==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/changelog-utils@1.0.1':
+    resolution: {integrity: sha512-GEJtucOCeVUnu/xkTUvQZMr/8pm4bbW4boYRPrZp8dO8GGJZORu9OfPtK2G+MLneXnNwL+3fO/Kr5XBt1BR+7w==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/cli-output@3.0.1':
@@ -4247,6 +4294,8 @@ snapshots:
       '@simbo/accessible': 3.0.1
       '@simbo/exec-file': 1.0.2
       '@simbo/find-bin': 3.1.2
+
+  '@simbo/changelog-utils@1.0.1': {}
 
   '@simbo/cli-output@3.0.1':
     dependencies:
