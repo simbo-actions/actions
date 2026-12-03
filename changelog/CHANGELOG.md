@@ -1,5 +1,12 @@
 # changelog
 
+## 0.2.28
+
+### Patch Changes
+
+- 658d186: Raise the test timeout of `signed-commit` to 15 seconds, as its Git
+  tests can exceed the default of 5 seconds under load.
+
 ## 0.2.27
 
 ### Patch Changes
