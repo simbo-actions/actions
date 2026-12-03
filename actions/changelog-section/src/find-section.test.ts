@@ -97,6 +97,11 @@ describe('findSection', () => {
     );
   });
 
+  it('ignores a commented out section', () => {
+    const changelog = '<!--\n## 1.2.3\n\n- Draft.\n-->\n\n## 1.2.3\n\n- Released.\n';
+    expect(findSection(changelog, inputs('1.2.3'))).toMatchObject({ body: '- Released.', line: 7 });
+  });
+
   it('fails for an invalid version', () => {
     expect(() => findSection(CHANGELOG, inputs('not a version'))).toThrow(
       'Invalid input "version": "not a version" is not a version (expected for example "1.2.3", "v1.2.3", or "Unreleased").',

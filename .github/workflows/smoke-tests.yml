@@ -261,7 +261,9 @@ jobs:
             > changelogs/changesets.md
           printf '%s\n' '### Patch Changes' '' '- Fix a bug.' > expected/changesets.md
 
-          printf '%s\n' '# Changelog' '' '## [Unreleased]' '' '## [1.2.3] - 2026-01-01' '' \
+          # A commented out draft of the same version must not count.
+          printf '%s\n' '# Changelog' '' '<!--' '## [1.2.3] - draft' '- Draft.' '-->' '' '## [Unreleased]' '' \
+            '## [1.2.3] - 2026-01-01' '' \
             '### Fixed' '' '- Fix a bug.' '' '[Unreleased]: https://example.com/compare/v1.2.3...HEAD' \
             '[1.2.3]: https://example.com/releases/v1.2.3' \
             > changelogs/keep-a-changelog.md
