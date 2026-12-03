@@ -20,7 +20,7 @@ How this fits together: [How It Works](#how-it-works).
 
 <!-- PACKAGES -->
 
-There are currently _**6**_ GitHub Actions in this organization.
+There are currently _**7**_ GitHub Actions in this organization.
 
 - ### **Apply Repository Settings (GitHub Action)**
 
@@ -77,6 +77,20 @@ There are currently _**6**_ GitHub Actions in this organization.
   [README.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/gitleaks-scan/releases)
+
+- ### **Parse Release Tag (GitHub Action)**
+
+  > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3
+  > into version and package by a tag template.
+
+  ⚙️ **`simbo-actions/parse-release-tag@<SHA> # v0.0.0`**
+
+  Latest Version: `0.0.0`
+
+  [Repository](https://github.com/simbo-actions/parse-release-tag)  • 
+  [README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo-actions/parse-release-tag/blob/main/CHANGELOG.md)  • 
+  [Releases](https://github.com/simbo-actions/parse-release-tag/releases)
 
 - ### **Signed Commit (GitHub Action)**
 
