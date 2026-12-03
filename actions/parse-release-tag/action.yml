@@ -1,0 +1,59 @@
+name: Parse Release Tag
+
+description: A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3 into version and package by a tag template.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: scissors
+  color: blue
+
+inputs:
+  tag:
+    description: >
+      The tag to parse, for example "v1.2.3" or "@scope/name/v1.2.3". A leading
+      "refs/tags/" is removed. For workflow_dispatch, pass a tag built from the
+      inputs of the workflow.
+    required: false
+    default: ${{ github.ref_name }}
+  tag-format:
+    description: >
+      The tag template: literal text and the placeholders {name} (package name,
+      optionally scoped), {slug} (name without scope), {dir} (folder name), and
+      {version} (SemVer), for example "{name}/v{version}".
+    required: false
+    default: v{version}
+  allow-prerelease:
+    description: Accept versions with a prerelease, like "1.2.3-beta.1".
+    required: false
+    default: 'false'
+
+outputs:
+  tag:
+    description: The tag without "refs/tags/".
+  version:
+    description: The version without prefix, for example "1.2.3-beta.1+sha.5".
+  major:
+    description: The major version.
+  minor:
+    description: The minor version.
+  patch:
+    description: The patch version.
+  prerelease:
+    description: The prerelease identifiers, for example "beta.1"; empty if none.
+  prerelease-id:
+    description: The first prerelease identifier if it is not numeric, for example "beta"; empty otherwise. For npm dist-tags, it must not be a SemVer range like "v2".
+  is-prerelease:
+    description: Whether the version has a prerelease, "true" or "false".
+  build:
+    description: The build metadata, for example "sha.5"; empty if none.
+  name:
+    description: The package name of {name}, for example "@scope/name"; empty if the template has no {name}.
+  slug:
+    description: The package name without scope, from {slug} or derived from {name}; empty if the template has neither.
+  dir:
+    description: The folder name of {dir}; empty if the template has no {dir}.
+
+runs:
+  using: node24
+  main: dist/index.js
