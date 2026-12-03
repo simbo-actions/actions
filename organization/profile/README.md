@@ -20,7 +20,7 @@ How this fits together: [How It Works](#how-it-works).
 
 <!-- PACKAGES -->
 
-There are currently _**6**_ GitHub Actions in this organization.
+There are currently _**7**_ GitHub Actions in this organization.
 
 - ### **Apply Repository Settings (GitHub Action)**
 
@@ -35,6 +35,20 @@ There are currently _**6**_ GitHub Actions in this organization.
   [README.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/apply-repository-settings/releases)
+
+- ### **Changesets Status (GitHub Action)**
+
+  > A GitHub Action to check whether changesets are present and valid, and what
+  > they release, with the rules of Changesets.
+
+  ⚙️ **`simbo-actions/changesets-status@<SHA> # v0.0.0`**
+
+  Latest Version: `0.0.0`
+
+  [Repository](https://github.com/simbo-actions/changesets-status)  • 
+  [README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo-actions/changesets-status/blob/main/CHANGELOG.md)  • 
+  [Releases](https://github.com/simbo-actions/changesets-status/releases)
 
 - ### **Floating Version Tags (GitHub Action)**
 
