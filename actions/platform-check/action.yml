@@ -1,0 +1,68 @@
+name: Platform Check
+
+description: A GitHub Action to check whether Node.js and ECMAScript targets are still current, with findings tracked in an issue.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: calendar
+  color: purple
+
+inputs:
+  working-directory:
+    description: >
+      A directory inside the repository to check. The check runs from the
+      monorepo root if there is one, else from the nearest directory with a
+      package.json.
+    required: false
+    default: .
+  config:
+    description: >
+      The configuration file, relative to the root. Without it, the action
+      looks for platform-check.config.yml or platform-check.config.yaml.
+    required: false
+    default: ''
+  token:
+    description: 'The token for the issue. Needs "issues: write" on the repository.'
+    required: false
+    default: ${{ github.token }}
+  issue:
+    description: Whether to track the findings in an issue.
+    required: false
+    default: 'true'
+  issue-title:
+    description: The title of the issue. The action finds its open issue by this title and the author.
+    required: false
+    default: Platform check findings
+  issue-author:
+    description: >
+      The login that creates the issue with "token": "github-actions[bot]" for
+      the GITHUB_TOKEN, "<app-slug>[bot]" for a GitHub App.
+    required: false
+    default: github-actions[bot]
+  issue-label:
+    description: A label for a new issue and for finding it. It must exist; the action does not create it.
+    required: false
+    default: ''
+  issue-note:
+    description: A note at the top of the issue, for example a link to a runbook.
+    required: false
+    default: ''
+  fail-on-findings:
+    description: Whether findings fail the action. Errors always fail it.
+    required: false
+    default: 'false'
+
+outputs:
+  status:
+    description: 'The result: "current", "findings", or "error".'
+  findings:
+    description: The number of findings.
+  report:
+    description: The report as Markdown.
+  issue-url:
+    description: The URL of the issue that the action created, updated, or closed; empty if it changed none.
+
+runs:
+  using: node24
+  main: dist/index.js

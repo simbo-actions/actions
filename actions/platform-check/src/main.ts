@@ -1,0 +1,96 @@
+import { env } from 'node:process';
+
+import { info, setOutput } from '@actions/core';
+import { stringifyError } from '@simbo/stringify-error';
+
+import { parseActionInputs } from './action-inputs.js';
+import { createOctokit } from './create-octokit.js';
+import { syncIssue } from './issue.js';
+import type { CheckOutcome, IssueResult, ParsedActionInputs } from './platform-check.types.js';
+import { formatReport } from './report.js';
+import { runCheck } from './run-check.js';
+import { writeSummary } from './summary.js';
+
+/**
+ * Gets the URL of the current workflow run, for links in the issue.
+ *
+ * @returns The URL.
+ */
+function getRunUrl(): string {
+  const serverUrl = env.GITHUB_SERVER_URL ?? 'https://github.com';
+  return `${serverUrl}/${env.GITHUB_REPOSITORY ?? ''}/actions/runs/${env.GITHUB_RUN_ID ?? ''}`;
+}
+
+/**
+ * Runs the check, and reports an error in the outputs and the job summary
+ * before passing it on.
+ *
+ * @param inputs - The action inputs.
+ * @returns The outcome of the check.
+ * @throws {Error} if the check fails.
+ */
+async function runCheckOrReport(inputs: ParsedActionInputs): Promise<CheckOutcome> {
+  try {
+    return await runCheck(inputs.workingDirectory, inputs.config);
+  } catch (error) {
+    const message = stringifyError(error);
+    setOutput('status', 'error');
+    setOutput('findings', '0');
+    setOutput('report', message);
+    setOutput('issue-url', '');
+    await writeSummary({
+      status: 'error',
+      findings: 0,
+      configPath: undefined,
+      issue: { action: 'none', url: '' },
+      report: message,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Main entry point for the platform-check action.
+ *
+ * Checks the Node.js and ECMAScript targets of the repository, reports the
+ * result, and tracks findings in an issue.
+ *
+ * @throws {Error} if an input is invalid, the check fails, an API request
+ * fails, or there are findings with `fail-on-findings`.
+ */
+export async function main(): Promise<void> {
+  const inputs = parseActionInputs();
+  const { root, configPath, result } = await runCheckOrReport(inputs);
+  const findings = result.findings.length;
+  const status = findings === 0 ? 'current' : 'findings';
+  const report = formatReport(result, root);
+  info(`Platform check: ${findings === 0 ? 'everything is current' : `${findings} findings`}.`);
+
+  let issue: IssueResult = { action: 'none', url: '' };
+  if (inputs.issue) {
+    issue = await syncIssue(
+      createOctokit(inputs.token),
+      { owner: inputs.owner, repo: inputs.repo },
+      {
+        query: { title: inputs.issueTitle, author: inputs.issueAuthor, label: inputs.issueLabel },
+        findings,
+        report,
+        note: inputs.issueNote,
+        run: { date: result.date, url: getRunUrl() },
+      },
+    );
+    if (issue.action !== 'none') {
+      info(`Issue ${issue.action}: ${issue.url}`);
+    }
+  }
+
+  setOutput('status', status);
+  setOutput('findings', String(findings));
+  setOutput('report', report);
+  setOutput('issue-url', issue.url);
+  await writeSummary({ status, findings, configPath, issue, report });
+
+  if (inputs.failOnFindings && findings > 0) {
+    throw new Error(`The platform check has ${findings} finding${findings === 1 ? '' : 's'} (fail-on-findings).`);
+  }
+}
