@@ -1,10 +1,15 @@
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readChangelog } from './read-changelog.js';
+
+vi.mock('node:fs/promises', async importOriginal => {
+  const original = await importOriginal<typeof import('node:fs/promises')>();
+  return { ...original, readFile: vi.fn(original.readFile) };
+});
 
 describe('readChangelog', () => {
   let directory: string;
@@ -40,10 +45,19 @@ describe('readChangelog', () => {
     );
   });
 
-  it('fails if the file cannot be read', async () => {
+  it('fails if the path is below a file', async () => {
     const file = join(directory, 'CHANGELOG.md');
     await writeFile(file, '## 1.2.3\n');
-    await chmod(file, 0o000);
+    const path = join(file, 'CHANGELOG.md');
+    await expect(readChangelog(path)).rejects.toThrow(`Cannot read "file": ${path} does not exist or is not a file.`);
+  });
+
+  it.each([
+    ['without permission', Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' })],
+    ['for another reason', new Error('Unexpected')],
+  ])('fails if the file cannot be read %s, with the cause', async (_, cause) => {
+    vi.mocked(readFile).mockRejectedValueOnce(cause);
+    const file = join(directory, 'CHANGELOG.md');
     let thrown: Error | undefined;
     try {
       await readChangelog(file);
@@ -51,7 +65,7 @@ describe('readChangelog', () => {
       thrown = error as Error;
     }
     expect(thrown?.message).toBe(`Cannot read "file": ${file}.`);
-    expect(thrown?.cause).toBeInstanceOf(Error);
+    expect(thrown?.cause).toBe(cause);
   });
 
   it('fails if the file is not valid UTF-8', async () => {

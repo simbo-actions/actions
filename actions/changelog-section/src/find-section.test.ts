@@ -69,9 +69,9 @@ describe('findSection', () => {
     expect(findSection(CHANGELOG, inputs('1.0.0'))).toMatchObject({ version: 'v1.0.0', body: '- First release.' });
   });
 
-  it('passes the heading level', () => {
+  it('passes the heading level and names it if the section is missing', () => {
     expect(() => findSection(CHANGELOG, inputs('1.2.3', 3))).toThrow(
-      'CHANGELOG.md has no section for version 1.2.3. Add a heading like "## 1.2.3" with the release notes.',
+      'CHANGELOG.md has no section for version 1.2.3 at heading level 3. Add a heading like "### 1.2.3" with the release notes, or change "heading-level".',
     );
   });
 
@@ -106,6 +106,19 @@ describe('findSection', () => {
     expect(() => findSection(CHANGELOG, inputs('not a version'))).toThrow(
       'Invalid input "version": "not a version" is not a version (expected for example "1.2.3", "v1.2.3", or "Unreleased").',
     );
+  });
+
+  it('keeps the message of the package for an unknown reason', () => {
+    const cause = new ChangelogSectionError('The changelog cannot be parsed.', {
+      reason: 'unparsable' as ChangelogSectionError['reason'],
+      version: '1.2.3',
+    });
+    vi.mocked(getChangelogSection).mockImplementationOnce(() => {
+      throw cause;
+    });
+    const error = thrown(() => findSection(CHANGELOG, inputs('1.2.3')));
+    expect(error.message).toBe('CHANGELOG.md: The changelog cannot be parsed.');
+    expect(error.cause).toBe(cause);
   });
 
   it('passes on other errors unchanged', () => {

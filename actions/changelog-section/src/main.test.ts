@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { info, setOutput } from '@actions/core';
+import { info, setOutput, warning } from '@actions/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { main } from './main.js';
@@ -12,6 +12,7 @@ vi.mock('@actions/core', async importOriginal => ({
   ...(await importOriginal<typeof import('@actions/core')>()),
   info: vi.fn(),
   setOutput: vi.fn(),
+  warning: vi.fn(),
 }));
 vi.mock('./summary.js', () => ({ writeSummary: vi.fn(), writeFailureSummary: vi.fn() }));
 
@@ -87,7 +88,7 @@ describe('main', () => {
   it('passes the heading level', async () => {
     vi.stubEnv('INPUT_VERSION', '1.2.3');
     vi.stubEnv('INPUT_HEADING-LEVEL', '3');
-    await expect(main()).rejects.toThrow(`${file} has no section for version 1.2.3.`);
+    await expect(main()).rejects.toThrow(`${file} has no section for version 1.2.3 at heading level 3.`);
   });
 
   it('fails without outputs if the section is missing, and reports it', async () => {
@@ -108,6 +109,28 @@ describe('main', () => {
     await expect(main()).rejects.toThrow('does not exist or is not a file.');
     expect(setOutput).not.toHaveBeenCalled();
     expect(writeFailureSummary).toHaveBeenCalled();
+  });
+
+  it('keeps the original error if the failure summary cannot be written', async () => {
+    vi.stubEnv('INPUT_VERSION', '2.0.0');
+    vi.mocked(writeFailureSummary).mockRejectedValueOnce(new Error('Unable to access summary file'));
+    await expect(main()).rejects.toThrow(`${file} has no section for version 2.0.0.`);
+    expect(warning).toHaveBeenCalledWith('Cannot write the job summary: Unable to access summary file');
+  });
+
+  it('warns with any value the failure summary rejects with', async () => {
+    vi.stubEnv('INPUT_VERSION', '2.0.0');
+    vi.mocked(writeFailureSummary).mockRejectedValueOnce('denied');
+    await expect(main()).rejects.toThrow(`${file} has no section for version 2.0.0.`);
+    expect(warning).toHaveBeenCalledWith('Cannot write the job summary: denied');
+  });
+
+  it('fails without outputs, and reports it, if the body file cannot be written', async () => {
+    vi.stubEnv('INPUT_VERSION', '1.2.3');
+    vi.stubEnv('RUNNER_TEMP', join(directory, 'missing'));
+    await expect(main()).rejects.toThrow('ENOENT');
+    expect(setOutput).not.toHaveBeenCalled();
+    expect(writeFailureSummary).toHaveBeenCalledWith(expect.stringContaining('ENOENT'));
   });
 
   it('fails without a summary if an input is invalid', async () => {

@@ -7,24 +7,30 @@ import type { ParsedActionInputs } from './changelog-section.types.js';
  * changelog, the input to change, and how to fix it.
  *
  * @param error - The error of `@simbo/changelog-utils`.
- * @param file - The path of the changelog.
+ * @param inputs - The parsed action inputs.
  * @returns The message.
  */
-function explain(error: ChangelogSectionError, file: string): string {
+function explain(error: ChangelogSectionError, inputs: ParsedActionInputs): string {
   const { reason, version, lines } = error;
+  const { file, headingLevel } = inputs;
   switch (reason) {
     case 'invalid-version': {
       return `Invalid input "version": "${version}" is not a version (expected for example "1.2.3", "v1.2.3", or "Unreleased").`;
     }
     case 'missing': {
-      return `${file} has no section for version ${version}. Add a heading like "## ${version}" with the release notes.`;
+      return headingLevel === 'auto'
+        ? `${file} has no section for version ${version}. Add a heading like "## ${version}" with the release notes.`
+        : `${file} has no section for version ${version} at heading level ${headingLevel}. Add a heading like "${'#'.repeat(headingLevel)} ${version}" with the release notes, or change "heading-level".`;
     }
     case 'empty': {
       return `The section for version ${version} in ${file} (line ${lines.join(', ')}) is empty. Add the release notes below the heading.`;
     }
-    default: {
-      // duplicate
+    case 'duplicate': {
       return `${file} has several sections for version ${version} (lines ${lines.join(', ')}). Remove the duplicate, or set "heading-level".`;
+    }
+    default: {
+      // A reason of a newer release of the package: keep its own message.
+      return `${file}: ${error.message}`;
     }
   }
 }
@@ -42,7 +48,7 @@ export function findSection(changelog: string, inputs: ParsedActionInputs): Chan
     return getChangelogSection(changelog, inputs.version, { headingLevel: inputs.headingLevel });
   } catch (error) {
     if (error instanceof ChangelogSectionError) {
-      throw new Error(explain(error, inputs.file), { cause: error });
+      throw new Error(explain(error, inputs), { cause: error });
     }
     throw error;
   }

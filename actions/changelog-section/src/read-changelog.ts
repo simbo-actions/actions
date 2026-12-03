@@ -1,4 +1,9 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+
+/**
+ * Error codes of `readFile` for a path that is missing or not a file.
+ */
+const NOT_A_FILE_CODES = new Set(['ENOENT', 'EISDIR', 'ENOTDIR']);
 
 /**
  * Reads a changelog as UTF-8.
@@ -11,16 +16,14 @@ import { readFile, stat } from 'node:fs/promises';
  * @throws {Error} if the file does not exist, is not a file, cannot be read, or is not valid UTF-8.
  */
 export async function readChangelog(file: string): Promise<string> {
-  const isFile = await stat(file)
-    .then(stats => stats.isFile())
-    .catch(() => false);
-  if (!isFile) {
-    throw new Error(`Cannot read "file": ${file} does not exist or is not a file.`);
-  }
   let content: Buffer;
   try {
     content = await readFile(file);
   } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? '';
+    if (NOT_A_FILE_CODES.has(code)) {
+      throw new Error(`Cannot read "file": ${file} does not exist or is not a file.`, { cause: error });
+    }
     throw new Error(`Cannot read "file": ${file}.`, { cause: error });
   }
   try {

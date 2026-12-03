@@ -195,6 +195,8 @@ Sub-headings like `### Patch Changes` or `### Bug Fixes` stay inside. Patch
 releases that standard-version writes one level deeper are handled as well.
 
 Headings in fenced code blocks and HTML comments are content, not headings.
+Fences and comments count only at the start of a line, not inside list items or
+block quotes.
 
 ## Token and Permissions
 
@@ -225,6 +227,8 @@ The action makes no API requests and takes no token. The job needs
 
 - Markdown only, with ATX headings (`## 1.2.3`); setext headings (underlined
   with `===` or `---`) are not recognized.
+- Fenced code blocks and HTML comments inside list items or block quotes, such
+  as `- <!--`, are not recognized; a version heading in them still counts.
 - The version must be the first word of the heading, after an optional prefix or
   link; headings like `## 2026-01-01 – 1.2.3` or `## my-package@1.2.3` are not
   recognized.
