@@ -371,6 +371,147 @@ jobs:
           [[ "$CHANGESETS_FILE" != "$KEEP_A_CHANGELOG_FILE" ]] || { echo '::error::Two steps wrote the same body file.'; failed=1; }
           exit "$failed"
 
+  changesets-required:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # Two pnpm monorepos with the package "smoke-pkg": "docs-repo" changes
+      # only a root file after the base commit, "package-repo" changes the
+      # package. Later steps commit changesets to "package-repo", so its base
+      # is the first commit: HEAD~1, then HEAD~2, then HEAD~3.
+      - name: 🧪 Create Test Repositories
+        run: |
+          set -euo pipefail
+
+          for repo in docs-repo package-repo; do
+            git init --quiet --initial-branch=main "$repo"
+            git -C "$repo" config user.name 'Smoke Test'
+            git -C "$repo" config user.email 'smoke-test@example.com'
+            mkdir -p "$repo/.changeset" "$repo/packages/smoke-pkg"
+            printf '%s\n' '{ "name": "smoke-root", "private": true }' > "$repo/package.json"
+            printf '%s\n' 'packages:' '  - packages/*' > "$repo/pnpm-workspace.yaml"
+            printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.0" }' > "$repo/packages/smoke-pkg/package.json"
+            printf '%s\n' '{ "changelog": false, "commit": false, "access": "restricted", "baseBranch": "main" }' \
+              > "$repo/.changeset/config.json"
+            git -C "$repo" add .
+            git -C "$repo" commit --quiet --message 'test: add package'
+          done
+
+          printf '%s\n' '# Docs' > docs-repo/README.md
+          git -C docs-repo add .
+          git -C docs-repo commit --quiet --message 'docs: add readme'
+
+          printf '%s\n' 'export {};' > package-repo/packages/smoke-pkg/index.ts
+          git -C package-repo add .
+          git -C package-repo commit --quiet --message 'feat: add index'
+
+      # No author is exempt, so that the results do not depend on who opened
+      # the pull request that runs this test.
+      - name: 📝 Check a Change of Root Files
+        id: docs
+        uses: ./smoke/actions/changesets-required
+        with:
+          working-directory: docs-repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+
+      - name: 📝 Check a Change of Root Files With "always"
+        id: docs-always
+        uses: ./smoke/actions/changesets-required
+        with:
+          working-directory: docs-repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+          require: always
+          fail-on-unsatisfied: false
+
+      - name: 📝 Check a Changed Package Without a Changeset
+        id: missing
+        continue-on-error: true
+        uses: ./smoke/actions/changesets-required
+        with:
+          working-directory: package-repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+
+      - name: 🧪 Add an Empty Changeset
+        run: |
+          set -euo pipefail
+          printf '%s\n' '---' '---' '' 'Nothing to release.' > package-repo/.changeset/empty.md
+          git -C package-repo add .
+          git -C package-repo commit --quiet --message 'test: add empty changeset'
+
+      - name: 📝 Check an Empty Changeset
+        id: empty
+        uses: ./smoke/actions/changesets-required
+        with:
+          working-directory: package-repo
+          base: HEAD~2
+          exempt-authors: smoke-test-nobody
+          fail-on-unsatisfied: false
+
+      - name: 📝 Check an Empty Changeset With "allow-empty"
+        id: allow-empty
+        uses: ./smoke/actions/changesets-required
+        with:
+          working-directory: package-repo
+          base: HEAD~2
+          exempt-authors: smoke-test-nobody
+          allow-empty: true
+
+      - name: 🧪 Add a Changeset
+        run: |
+          set -euo pipefail
+          printf '%s\n' '---' "'smoke-pkg': minor" '---' '' 'Add an index.' > package-repo/.changeset/add-index.md
+          git -C package-repo add .
+          git -C package-repo commit --quiet --message 'test: add changeset'
+
+      - name: 📝 Check a Changed Package With a Changeset
+        id: added
+        uses: ./smoke/actions/changesets-required
+        with:
+          working-directory: package-repo
+          base: HEAD~3
+          exempt-authors: smoke-test-nobody
+
+      - name: 🔍 Verify Results
+        env:
+          DOCS: ${{ steps.docs.outputs.required }} ${{ steps.docs.outputs.satisfied }} ${{ steps.docs.outputs.reason }} ${{ steps.docs.outputs.packages }}
+          DOCS_ALWAYS: ${{ steps.docs-always.outcome }} ${{ steps.docs-always.outputs.required }} ${{ steps.docs-always.outputs.satisfied }} ${{ steps.docs-always.outputs.reason }}
+          MISSING: ${{ steps.missing.outcome }} ${{ steps.missing.outputs.required }} ${{ steps.missing.outputs.satisfied }} ${{ steps.missing.outputs.reason }}
+          TRIGGERING_FILES: ${{ steps.missing.outputs.triggering-files }}
+          EMPTY: ${{ steps.empty.outcome }} ${{ steps.empty.outputs.satisfied }} ${{ steps.empty.outputs.added-files }}
+          ALLOW_EMPTY: ${{ steps.allow-empty.outputs.satisfied }}
+          ADDED: ${{ steps.added.outputs.satisfied }} ${{ steps.added.outputs.added-files }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'root files' "$DOCS" 'false true no-changed-packages []'
+          expect 'root files, always' "$DOCS_ALWAYS" 'success true false always'
+          expect 'changed package without changeset' "$MISSING" 'failure true false changed-packages'
+          expect 'triggering files' "$TRIGGERING_FILES" '{"smoke-pkg":["packages/smoke-pkg/index.ts"]}'
+          expect 'empty changeset' "$EMPTY" 'success false [".changeset/empty.md"]'
+          expect 'empty changeset, allow-empty' "$ALLOW_EMPTY" 'true'
+          expect 'changed package with changeset' "$ADDED" 'true [".changeset/add-index.md",".changeset/empty.md"]'
+          exit "$failed"
+
   changesets-status:
     needs: build
     runs-on: ubuntu-latest
