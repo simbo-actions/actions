@@ -85,6 +85,7 @@ Root scripts (run with `pnpm run <script>`):
 | `each:check`             | Type check and lint all workspaces                                                            |
 | `check`                  | Format, boundaries, spelling, licenses, license files                                         |
 | `check:licenses`         | Check the licenses of the production dependencies of every action                             |
+| `check:platform`         | Check whether the Node.js and ECMAScript targets are current (on demand, not in `preflight`)  |
 | `check:vulnerabilities`  | Scan all dependencies with osv-scanner (needs a local installation)                           |
 | `check:secrets`          | Scan the Git history with Gitleaks (needs a local installation)                               |
 | `check:workflows`        | Lint all workflows with actionlint and ShellCheck (needs local installations)                 |

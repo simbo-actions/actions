@@ -20,6 +20,7 @@ Commands are run from the repository root unless noted otherwise.
 | [Security fixes as overrides](#security-fixes-as-overrides)                   | monthly                                                                   |
 | [npm dependency updates](#npm-dependency-updates)                             | monthly                                                                   |
 | [Major updates](#major-updates)                                               | monthly                                                                   |
+| [Platform targets](#platform-targets)                                         | monthly                                                                   |
 | [Marketplace listing](#marketplace-listing)                                   | after a release                                                           |
 | [Failed release](#failed-release)                                             | when release or publish fails                                             |
 | [Broken action in the release process](#broken-action-in-the-release-process) | a merged update of an own action breaks release or publish                |
@@ -188,6 +189,21 @@ changes to code or configuration and are planned work.
    [npm dependency updates](#npm-dependency-updates).
 4. Run `pnpm run preflight` and fix what breaks.
 5. Add a changeset for the affected actions if bundled code changes.
+
+## Platform Targets
+
+`pnpm run check:platform` checks with
+[`@simbo/platform-check-cli`](https://npmjs.com/package/@simbo/platform-check-cli)
+whether `engines`, `@types/node`, and the `lib` and `target` of the TypeScript
+configurations are still current. It fetches data from GitHub and npm, so it is
+not part of `preflight` or CI.
+
+1. Run `pnpm run check:platform`.
+2. For a finding about `lib` or `target`, change the workspace configurations or
+   update `@simbo/tsconfig`, then run `pnpm run preflight`.
+3. Node.js release lines follow the runtime of the runner, see
+   [Node.js runtime](#nodejs-runtime); lines the runner does not offer are
+   listed under `droppedNodeLines` in `platform-check.config.yml`.
 
 ## Security Fixes as Overrides
 
@@ -382,8 +398,10 @@ When the GitHub Actions runner offers a new Node.js runtime:
 1. Change `using:` in every `action.yml`.
 2. Update `.nvmrc`, `engines` in all `package.json` files, and `@types/node` to
    the same major version.
-3. Run `pnpm run preflight`.
-4. Add a major changeset for every action.
+3. Update `droppedNodeLines` in `platform-check.config.yml` and run
+   `pnpm run check:platform`.
+4. Run `pnpm run preflight`.
+5. Add a major changeset for every action.
 
 ## New Major Version
 
