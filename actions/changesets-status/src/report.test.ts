@@ -2,7 +2,7 @@ import { error, warning } from '@actions/core';
 import type { ChangesetStatus } from '@simbo/changesets-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { annotateProblems, writeSummary } from './report.js';
+import { annotateProblems, annotationPath, writeSummary } from './report.js';
 
 const summary = vi.hoisted(() => {
   const fake = { addHeading: vi.fn(), addRaw: vi.fn(), addTable: vi.fn(), write: vi.fn() };
@@ -72,6 +72,23 @@ describe('annotateProblems', () => {
       { title: 'Changeset Problem', file: '.changeset/broken.md' },
     ]);
     expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe('annotationPath', () => {
+  it('returns the path relative to the workspace', () => {
+    expect(annotationPath('/work', '/work/repo', '.changeset/a.md')).toBe('repo/.changeset/a.md');
+  });
+
+  it('returns no path for files outside of the workspace', () => {
+    expect(annotationPath('/work', '/elsewhere', '.changeset/a.md')).toBeUndefined();
+  });
+});
+
+describe('annotateProblems outside of the workspace', () => {
+  it('annotates without a file', () => {
+    annotateProblems({ ...broken, rootDir: '/elsewhere' }, { workspace: '/work', failing: true });
+    expect(vi.mocked(error).mock.calls[0]).toEqual(['Invalid <front matter>', { title: 'Changeset Problem' }]);
   });
 });
 

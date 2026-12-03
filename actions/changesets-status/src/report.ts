@@ -1,4 +1,4 @@
-import { relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 
 import { error, summary, warning } from '@actions/core';
 import type { ChangesetStatus } from '@simbo/changesets-utils';
@@ -6,20 +6,31 @@ import { plural } from '@simbo/plural';
 import escapeHtml from 'escape-html';
 
 /**
- * Annotates every problem, on its file if it has one.
+ * Returns the path of a file relative to the workspace, for an annotation.
+ *
+ * @param workspace - The absolute directory of the checkout.
+ * @param rootDir - The absolute root the file is relative to.
+ * @param file - The file, relative to the root.
+ * @returns The path, or `undefined` if the file is outside of the workspace.
+ */
+export function annotationPath(workspace: string, rootDir: string, file: string): string | undefined {
+  const path = relative(workspace, resolve(rootDir, file));
+  return path.startsWith('..') || isAbsolute(path) ? undefined : path;
+}
+
+/**
+ * Annotates every problem, on its file if it has one inside the workspace.
  *
  * @param status - The changeset status.
  * @param params - The workspace the annotation paths are relative to, and whether problems fail the action.
- * @param params.workspace - The absolute directory of the checkout.
+ * @param params.workspace - The absolute directory of the checkout, with symbolic links resolved.
  * @param params.failing - Whether problems fail the action.
  */
 export function annotateProblems(status: ChangesetStatus, params: { workspace: string; failing: boolean }): void {
   const annotate = params.failing ? error : warning;
   for (const { file, message } of status.problems) {
-    annotate(message, {
-      title: 'Changeset Problem',
-      ...(file && { file: relative(params.workspace, resolve(status.rootDir, file)) }),
-    });
+    const path = file && annotationPath(params.workspace, status.rootDir, file);
+    annotate(message, { title: 'Changeset Problem', ...(path && { file: path }) });
   }
 }
 

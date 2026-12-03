@@ -12,9 +12,6 @@ It needs no installed dependencies and no Changesets CLI: the rules of
 Changesets are bundled, and only the files and the Git history of the repository
 are read.
 
-To check whether a pull request needs a changeset and has one, use
-[`simbo-actions/changesets-required`](https://github.com/simbo-actions/changesets-required).
-
 ## Contents
 
 - [How It Works](#how-it-works)
@@ -84,20 +81,14 @@ changeset:
 - name: 🦋 Check Changesets
   uses: simbo-actions/changesets-status@<SHA> # vX.Y.Z
   with:
-    since: ${{ github.event.pull_request.base.sha }}
+    since: origin/${{ github.base_ref }}
 ```
 
-Together with `changesets-required`, a pull request check needs no script:
-
-```yaml
-- name: 🦋 Check Changesets
-  uses: simbo-actions/changesets-status@<SHA> # vX.Y.Z
-  with:
-    since: ${{ github.event.pull_request.base.sha }}
-
-- name: 📝 Require Changeset
-  uses: simbo-actions/changesets-required@<SHA> # vX.Y.Z
-```
+Compare with the base branch as checked out, `origin/<base branch>`, not with
+`github.event.pull_request.base.sha`: that is the base at the time of the event.
+If the base branch moved since then, for example when a workflow is re-run, the
+changesets merged to it in the meantime would count as added by the pull
+request.
 
 ### Pending Changesets Before a Release
 
@@ -159,7 +150,8 @@ Without a valid `.changeset/config.json`, nothing is planned.
 
 The rules are those of the libraries of `@changesets/cli` 3, bundled through
 [`@simbo/changesets-utils`](https://www.npmjs.com/package/@simbo/changesets-utils).
-They read the configuration of Changesets 3 and of Changesets 2.
+They read the configuration of Changesets 3, and of Changesets 2 with the
+`$schema` of `@changesets/config` 3.
 
 - **Changesets** are Markdown files in `.changeset/` and `.changeset/pre/`,
   except dotfiles, `README.md` in any case, `AGENTS.md`, `CLAUDE.md`, and

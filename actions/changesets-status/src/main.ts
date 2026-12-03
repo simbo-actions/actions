@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises';
 import { cwd, env } from 'node:process';
 
 import { info, setOutput } from '@actions/core';
@@ -36,7 +37,7 @@ export async function main(): Promise<void> {
     `${plural(status.files.length, 'changeset')}${since ? ` since "${since}"` : ''}, ` +
       `${plural(status.releases.length, 'package')} to release, ${plural(status.problems.length, 'problem')}.`,
   );
-  annotateProblems(status, { workspace: env.GITHUB_WORKSPACE ?? cwd(), failing: failOnProblems });
+  annotateProblems(status, { workspace: await realpath(env.GITHUB_WORKSPACE ?? cwd()), failing: failOnProblems });
   await writeSummary(status, { since, failing: failOnProblems });
 
   if (failOnProblems && status.problems.length > 0) {

@@ -317,7 +317,7 @@ jobs:
           PENDING: ${{ steps.all.outputs.pending }}
           BROKEN: ${{ steps.broken.outcome }} ${{ steps.broken.outputs.valid }} ${{ steps.broken.outputs.releasing }}
           BROKEN_REPORT: ${{ steps.broken-report.outcome }} ${{ steps.broken-report.outputs.present }} ${{ steps.broken-report.outputs.valid }}
-          PROBLEM_FILE: ${{ fromJSON(steps.broken-report.outputs.problems)[0].file }}
+          PROBLEMS: ${{ steps.broken-report.outputs.problems }}
         run: |
           set -euo pipefail
 
@@ -337,7 +337,7 @@ jobs:
           expect 'pending, without the README' "$PENDING" '[".changeset/brave-cats.md"]'
           expect 'invalid changeset' "$BROKEN" 'failure false false'
           expect 'invalid changeset, report only' "$BROKEN_REPORT" 'success true false'
-          expect 'problem file' "$PROBLEM_FILE" '.changeset/broken.md'
+          expect 'problem file' "$(jq -r '.[0].file' <<< "${PROBLEMS:-[]}")" '.changeset/broken.md'
           exit "$failed"
 
   floating-version-tags:
