@@ -6,9 +6,9 @@ import type { PlatformCheckResult } from '@simbo/platform-check';
 export type CheckStatus = 'current' | 'findings' | 'error';
 
 /**
- * What the action did with the issue.
+ * What the action did with the issue; `failed` if an API request failed.
  */
-export type IssueAction = 'created' | 'updated' | 'closed' | 'none';
+export type IssueAction = 'created' | 'updated' | 'closed' | 'failed' | 'none';
 
 /**
  * What the action did with the issue, and the URL of the issue it changed;

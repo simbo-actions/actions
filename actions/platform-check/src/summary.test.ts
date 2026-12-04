@@ -51,6 +51,22 @@ describe('writeSummary', () => {
     expect(summary.addRaw).toHaveBeenNthCalledWith(1, '⚠️ 3 findings · default configuration', true);
   });
 
+  it('reports an issue that could not be updated', async () => {
+    await writeSummary({
+      status: 'findings',
+      findings: 2,
+      configPath: undefined,
+      issue: { action: 'failed', url: '' },
+      report: 'Report',
+    });
+
+    expect(summary.addRaw).toHaveBeenNthCalledWith(
+      1,
+      '⚠️ 2 findings · default configuration · ❌ the issue could not be updated',
+      true,
+    );
+  });
+
   it('counts a single finding', async () => {
     await writeSummary({ status: 'findings', findings: 1, configPath: undefined, issue: none, report: 'Report' });
 

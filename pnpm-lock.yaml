@@ -617,6 +617,9 @@ importers:
       '@simbo/platform-check':
         specifier: ^2.0.0
         version: 2.0.0(@mdn/browser-compat-data@8.1.11)(typescript@6.0.3)(web-features@3.48.0)(zod-validation-error@5.0.0(zod@4.6.7))
+      '@simbo/plural':
+        specifier: ^3.1.0
+        version: 3.1.0
       '@simbo/stringify-error':
         specifier: ^3.0.0
         version: 3.1.0

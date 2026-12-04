@@ -99,4 +99,10 @@ describe('parseActionInputs', () => {
 
     expect(() => parseActionInputs()).toThrow('Invalid input "issue-author": "not a login"');
   });
+
+  it('rejects a label with a comma', () => {
+    setInput('issue-label', 'deps, platform');
+
+    expect(() => parseActionInputs()).toThrow('Invalid input "issue-label": "deps, platform"');
+  });
 });

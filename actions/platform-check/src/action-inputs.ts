@@ -81,6 +81,10 @@ export function parseActionInputs(): ParsedActionInputs {
     );
   }
   const issueLabel = getInput('issue-label');
+  if (issueLabel.includes(',')) {
+    // The issues API reads a comma as a separator of several labels.
+    throw new Error(`Invalid input "issue-label": "${issueLabel}" (a label with a comma cannot be searched for).`);
+  }
   const issueNote = getInput('issue-note');
   return {
     workingDirectory,

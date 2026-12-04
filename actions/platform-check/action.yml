@@ -41,7 +41,7 @@ inputs:
     required: false
     default: github-actions[bot]
   issue-label:
-    description: A label for a new issue and for finding it. It must exist; the action does not create it.
+    description: A label for a new issue and for finding it. It must exist and contain no comma; the action does not create it.
     required: false
     default: ''
   issue-note:

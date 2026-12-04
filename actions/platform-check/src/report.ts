@@ -9,6 +9,7 @@ import {
   type PlatformCheckResult,
   type PresetOption,
 } from '@simbo/platform-check';
+import { plural } from '@simbo/plural';
 
 /**
  * Escapes text for Markdown that GitHub renders: HTML special characters and
@@ -134,7 +135,7 @@ function formatFindings(findings: Finding[]): string[] {
     return ['**Everything is current.**'];
   }
   return [
-    `**${findings.length} finding${findings.length === 1 ? '' : 's'}:**`,
+    `**${plural(findings.length, 'finding')}:**`,
     '',
     ...groupFindings(findings).flatMap(({ change, message, subjects }) => [
       `- **${change}** ${escapeMarkdown(message)}`,

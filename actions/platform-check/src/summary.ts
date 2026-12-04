@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import { plural } from '@simbo/plural';
 
 import type { CheckStatus, IssueResult } from './platform-check.types.js';
 
@@ -24,7 +25,17 @@ export function escapeHtml(text: string): string {
  * @returns The text, or an empty string if nothing happened.
  */
 function formatIssue(issue: IssueResult): string {
-  return issue.action === 'none' ? '' : ` · <a href="${issue.url}">issue</a> ${issue.action}`;
+  switch (issue.action) {
+    case 'none': {
+      return '';
+    }
+    case 'failed': {
+      return ' · ❌ the issue could not be updated';
+    }
+    default: {
+      return ` · <a href="${issue.url}">issue</a> ${issue.action}`;
+    }
+  }
 }
 
 /**
@@ -54,10 +65,7 @@ export async function writeSummary(params: {
     return;
   }
   const config = params.configPath ? `<code>${escapeHtml(params.configPath)}</code>` : 'default configuration';
-  const status =
-    params.status === 'current'
-      ? '✅ Everything is current'
-      : `⚠️ ${params.findings} finding${params.findings === 1 ? '' : 's'}`;
+  const status = params.status === 'current' ? '✅ Everything is current' : `⚠️ ${plural(params.findings, 'finding')}`;
   summary.addRaw(`${status} · ${config}${formatIssue(params.issue)}`, true).addRaw(`\n${params.report}\n`, true);
   await summary.write();
 }

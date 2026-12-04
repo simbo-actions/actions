@@ -110,6 +110,11 @@ on:
 
 permissions: {}
 
+# One run at a time, so that two runs never create two issues.
+concurrency:
+  group: platform-check
+  cancel-in-progress: false
+
 jobs:
   platform-check:
     runs-on: ubuntu-latest
@@ -219,7 +224,7 @@ it:
 | `issue`             | Whether to track the findings in an issue                                                               | false    | `true`                    |
 | `issue-title`       | The title of the issue; the action finds its open issue by this title                                   | false    | `Platform check findings` |
 | `issue-author`      | The login that creates the issue with `token`: `github-actions[bot]`, or `<app-slug>[bot]` for an app   | false    | `github-actions[bot]`     |
-| `issue-label`       | A label for a new issue and for finding it; it must exist                                               | false    |                           |
+| `issue-label`       | A label for a new issue and for finding it; it must exist and contain no comma                          | false    |                           |
 | `issue-note`        | A note at the top of the issue, for example a link to a runbook                                         | false    |                           |
 | `fail-on-findings`  | Whether findings fail the action; errors always fail it                                                 | false    | `false`                   |
 
@@ -255,6 +260,10 @@ The action always works on the issues of the repository of the workflow run.
   another one.
 - If the check fails, the issue stays unchanged, so a failed run never closes
   it.
+- If the issue cannot be updated, for example without `issues: write`, the step
+  fails after the report is in the job summary and the outputs.
+- Runs at the same time can create two issues; a `concurrency` group for the
+  workflow, as in [Usage](#usage), prevents that.
 - An issue body has at most 65,536 characters; a longer report is truncated, and
   the job summary has all of it.
 - API requests that hit a rate limit wait as long as GitHub asks for and are

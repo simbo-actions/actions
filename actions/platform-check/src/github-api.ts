@@ -24,6 +24,7 @@ export interface IssueQuery {
 /**
  * Finds the open issue of the action: an issue, not a pull request, with
  * exactly the title, created by the author, and with the label if one is set.
+ * It stops listing at the first page with a match.
  *
  * @param octokit - The Octokit client.
  * @param repository - The repository.
@@ -35,21 +36,31 @@ export async function findOpenIssue(
   repository: RepositoryRef,
   query: IssueQuery,
 ): Promise<Issue | undefined> {
-  const issues = (await octokit.paginate(octokit.rest.issues.listForRepo, {
-    ...repository,
-    state: 'open',
-    creator: query.author,
-    ...(query.label && { labels: query.label }),
-    sort: 'created',
-    direction: 'asc',
-    per_page: ISSUES_PER_PAGE,
-  })) as Issue[];
-  return issues.find(
-    issue =>
-      issue.pull_request === undefined &&
-      issue.title === query.title &&
-      issue.user?.login.toLowerCase() === query.author.toLowerCase(),
+  const isMatch = (issue: Issue): boolean =>
+    issue.pull_request === undefined &&
+    issue.title === query.title &&
+    issue.user?.login.toLowerCase() === query.author.toLowerCase();
+  const [match] = await octokit.paginate(
+    octokit.rest.issues.listForRepo,
+    {
+      ...repository,
+      state: 'open',
+      creator: query.author,
+      ...(query.label && { labels: query.label }),
+      sort: 'created',
+      direction: 'asc',
+      per_page: ISSUES_PER_PAGE,
+    },
+    (response, done) => {
+      const found = (response.data as Issue[]).find(issue => isMatch(issue));
+      if (found) {
+        done();
+        return [found];
+      }
+      return [];
+    },
   );
+  return match;
 }
 
 /**

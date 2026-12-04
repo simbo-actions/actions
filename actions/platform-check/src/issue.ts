@@ -1,3 +1,5 @@
+import { plural } from '@simbo/plural';
+
 import {
   addComment,
   closeIssue,
@@ -12,13 +14,21 @@ import { MAX_ISSUE_BODY_LENGTH } from './platform-check-constants.js';
 import type { IssueResult, RunInfo } from './platform-check.types.js';
 
 /**
- * Formats a number of findings.
+ * Shortens text to at most a length, at the end of a line if there is one, so
+ * that no table row, code span, or character is cut in half.
  *
- * @param findings - The number of findings.
- * @returns For example `1 finding` or `3 findings`.
+ * @param text - The text.
+ * @param maxLength - The maximum length.
+ * @returns The shortened text.
  */
-function formatCount(findings: number): string {
-  return `${findings} finding${findings === 1 ? '' : 's'}`;
+function truncate(text: string, maxLength: number): string {
+  const cut = text.slice(0, Math.max(0, maxLength));
+  const lineEnd = cut.lastIndexOf('\n');
+  if (lineEnd > 0) {
+    return cut.slice(0, lineEnd);
+  }
+  // A single long line: do not split a surrogate pair.
+  return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
 }
 
 /**
@@ -37,14 +47,15 @@ export function createIssueBody(params: { findings: number; report: string; note
   const { run } = params;
   const head = [
     ...(params.note ? [params.note] : []),
-    `The platform check of ${run.date} has ${formatCount(params.findings)}: [workflow run](${run.url}).`,
+    `The platform check of ${run.date} has ${plural(params.findings, 'finding')}: [workflow run](${run.url}).`,
   ].join('\n\n');
   const body = `${head}\n\n${params.report}`;
   if (body.length <= MAX_ISSUE_BODY_LENGTH) {
     return body;
   }
   const hint = `\n\n… The report is truncated; the job summary of the [workflow run](${run.url}) has all of it.`;
-  return `${body.slice(0, MAX_ISSUE_BODY_LENGTH - hint.length)}${hint}`;
+  const report = truncate(params.report, MAX_ISSUE_BODY_LENGTH - head.length - 2 - hint.length);
+  return `${head}\n\n${report}${hint}`;
 }
 
 /**
@@ -96,7 +107,7 @@ export async function syncIssue(
     octokit,
     repository,
     issue.number,
-    `The platform check of ${run.date} has ${formatCount(findings)}; the description shows the current report: [workflow run](${run.url}).`,
+    `The platform check of ${run.date} has ${plural(findings, 'finding')}; the description shows the current report: [workflow run](${run.url}).`,
   );
   return { action: 'updated', url: issue.html_url };
 }

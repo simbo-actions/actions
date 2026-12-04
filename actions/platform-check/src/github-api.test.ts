@@ -26,17 +26,37 @@ function issue(number: number, overrides: Partial<Issue> = {}): Issue {
 /**
  * Creates a fake Octokit client.
  *
- * @param pages - The result of `paginate`.
+ * @param pages - The pages that `paginate` lists, as one page or several.
  * @returns The fake client and its mocked methods.
  */
-function fakeOctokit(pages: Issue[] = []): {
+function fakeOctokit(pages: Issue[] | Issue[][] = []): {
   octokit: Octokit;
   paginate: ReturnType<typeof vi.fn>;
   create: ReturnType<typeof vi.fn>;
   update: ReturnType<typeof vi.fn>;
   createComment: ReturnType<typeof vi.fn>;
+  listed: Issue[][];
 } {
-  const paginate = vi.fn().mockResolvedValue(pages);
+  const listed: Issue[][] = [];
+  const pageList = (pages.length > 0 && Array.isArray(pages[0]) ? pages : [pages]) as Issue[][];
+  const paginate = vi.fn(
+    async (_route: unknown, _params: unknown, map: (response: { data: Issue[] }, done: () => void) => Issue[]) => {
+      const results: Issue[] = [];
+      for (const data of pageList) {
+        const state = { stop: false };
+        listed.push(data);
+        results.push(
+          ...map({ data }, () => {
+            state.stop = true;
+          }),
+        );
+        if (state.stop) {
+          break;
+        }
+      }
+      return results;
+    },
+  );
   const create = vi.fn().mockResolvedValue({ data: issue(7) });
   const update = vi.fn();
   const createComment = vi.fn();
@@ -44,7 +64,7 @@ function fakeOctokit(pages: Issue[] = []): {
     paginate,
     rest: { issues: { listForRepo: vi.fn(), create, update, createComment } },
   } as unknown as Octokit;
-  return { octokit, paginate, create, update, createComment };
+  return { octokit, paginate, create, update, createComment, listed };
 }
 
 describe('findOpenIssue', () => {
@@ -53,14 +73,18 @@ describe('findOpenIssue', () => {
 
     await findOpenIssue(octokit, repository, query);
 
-    expect(paginate).toHaveBeenCalledWith(octokit.rest.issues.listForRepo, {
-      ...repository,
-      state: 'open',
-      creator: 'github-actions[bot]',
-      sort: 'created',
-      direction: 'asc',
-      per_page: 100,
-    });
+    expect(paginate).toHaveBeenCalledWith(
+      octokit.rest.issues.listForRepo,
+      {
+        ...repository,
+        state: 'open',
+        creator: 'github-actions[bot]',
+        sort: 'created',
+        direction: 'asc',
+        per_page: 100,
+      },
+      expect.any(Function),
+    );
   });
 
   it('filters by the label if one is set', async () => {
@@ -71,6 +95,7 @@ describe('findOpenIssue', () => {
     expect(paginate).toHaveBeenCalledWith(
       octokit.rest.issues.listForRepo,
       expect.objectContaining({ labels: 'maintenance' }),
+      expect.any(Function),
     );
   });
 
@@ -85,6 +110,13 @@ describe('findOpenIssue', () => {
     ]);
 
     expect((await findOpenIssue(octokit, repository, query))?.number).toBe(5);
+  });
+
+  it('stops listing at the first page with a match', async () => {
+    const { octokit, listed } = fakeOctokit([[issue(1, { title: 'Other' })], [issue(2), issue(3)], [issue(4)]]);
+
+    expect((await findOpenIssue(octokit, repository, query))?.number).toBe(2);
+    expect(listed).toHaveLength(2);
   });
 
   it('returns undefined without a matching issue', async () => {

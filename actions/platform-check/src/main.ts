@@ -1,6 +1,7 @@
 import { env } from 'node:process';
 
 import { info, setOutput } from '@actions/core';
+import { plural } from '@simbo/plural';
 import { stringifyError } from '@simbo/stringify-error';
 
 import { parseActionInputs } from './action-inputs.js';
@@ -50,13 +51,53 @@ async function runCheckOrReport(inputs: ParsedActionInputs): Promise<CheckOutcom
 }
 
 /**
+ * Brings the issue up to date, and catches an error so that the result can
+ * still be reported before the error is passed on.
+ *
+ * @param inputs - The action inputs.
+ * @param params - The issue parameters.
+ * @param params.findings - The number of findings.
+ * @param params.report - The report as Markdown.
+ * @param params.date - The date of the check.
+ * @returns What the action did with the issue, and the error if it failed.
+ */
+async function updateIssue(
+  inputs: ParsedActionInputs,
+  params: { findings: number; report: string; date: string },
+): Promise<{ issue: IssueResult; error?: Error }> {
+  try {
+    const issue = await syncIssue(
+      createOctokit(inputs.token),
+      { owner: inputs.owner, repo: inputs.repo },
+      {
+        query: { title: inputs.issueTitle, author: inputs.issueAuthor, label: inputs.issueLabel },
+        findings: params.findings,
+        report: params.report,
+        note: inputs.issueNote,
+        run: { date: params.date, url: getRunUrl() },
+      },
+    );
+    if (issue.action !== 'none') {
+      info(`Issue ${issue.action}: ${issue.url}`);
+    }
+    return { issue };
+  } catch (error) {
+    return {
+      issue: { action: 'failed', url: '' },
+      error: error instanceof Error ? error : new Error(stringifyError(error)),
+    };
+  }
+}
+
+/**
  * Main entry point for the platform-check action.
  *
  * Checks the Node.js and ECMAScript targets of the repository, reports the
  * result, and tracks findings in an issue.
  *
  * @throws {Error} if an input is invalid, the check fails, an API request
- * fails, or there are findings with `fail-on-findings`.
+ * fails, or there are findings with `fail-on-findings`; the result is reported
+ * in the outputs and the job summary before an API error is passed on.
  */
 export async function main(): Promise<void> {
   const inputs = parseActionInputs();
@@ -64,25 +105,11 @@ export async function main(): Promise<void> {
   const findings = result.findings.length;
   const status = findings === 0 ? 'current' : 'findings';
   const report = formatReport(result, root);
-  info(`Platform check: ${findings === 0 ? 'everything is current' : `${findings} findings`}.`);
+  info(`Platform check: ${findings === 0 ? 'everything is current' : plural(findings, 'finding')}.`);
 
-  let issue: IssueResult = { action: 'none', url: '' };
-  if (inputs.issue) {
-    issue = await syncIssue(
-      createOctokit(inputs.token),
-      { owner: inputs.owner, repo: inputs.repo },
-      {
-        query: { title: inputs.issueTitle, author: inputs.issueAuthor, label: inputs.issueLabel },
-        findings,
-        report,
-        note: inputs.issueNote,
-        run: { date: result.date, url: getRunUrl() },
-      },
-    );
-    if (issue.action !== 'none') {
-      info(`Issue ${issue.action}: ${issue.url}`);
-    }
-  }
+  const { issue, error } = inputs.issue
+    ? await updateIssue(inputs, { findings, report, date: result.date })
+    : { issue: { action: 'none', url: '' } satisfies IssueResult };
 
   setOutput('status', status);
   setOutput('findings', String(findings));
@@ -90,7 +117,10 @@ export async function main(): Promise<void> {
   setOutput('issue-url', issue.url);
   await writeSummary({ status, findings, configPath, issue, report });
 
+  if (error !== undefined) {
+    throw error;
+  }
   if (inputs.failOnFindings && findings > 0) {
-    throw new Error(`The platform check has ${findings} finding${findings === 1 ? '' : 's'} (fail-on-findings).`);
+    throw new Error(`The platform check has ${plural(findings, 'finding')} (fail-on-findings).`);
   }
 }

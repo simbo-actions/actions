@@ -31,6 +31,24 @@ describe('createIssueBody', () => {
     );
   });
 
+  it('truncates a long report at the end of a line', () => {
+    const line = `| ${'x'.repeat(98)} |`;
+    const report = Array.from({ length: 1000 }, () => line).join('\n');
+    const body = createIssueBody({ findings: 1, report, note: '', run });
+
+    expect(body.length).toBeLessThanOrEqual(MAX_ISSUE_BODY_LENGTH);
+    expect(body).toMatch(new RegExp(`\\| x+ \\|\\n\\n… The report is truncated`));
+  });
+
+  it('does not split a character when truncating a single line', () => {
+    const head = 'The platform check of 2026-12-02 has 1 finding: [workflow run](https://run).\n\n';
+    const hint = '\n\n… The report is truncated; the job summary of the [workflow run](https://run) has all of it.';
+    const fill = 'x'.repeat(MAX_ISSUE_BODY_LENGTH - hint.length - head.length - 1);
+    const body = createIssueBody({ findings: 1, report: `${fill}${'😀'.repeat(hint.length)}`, note: '', run });
+
+    expect(body).toBe(`${head}${fill}${hint}`);
+  });
+
   it('truncates a report that does not fit into an issue', () => {
     const body = createIssueBody({ findings: 1, report: 'x'.repeat(MAX_ISSUE_BODY_LENGTH), note: '', run });
 

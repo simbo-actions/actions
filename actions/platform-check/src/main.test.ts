@@ -152,6 +152,29 @@ describe('main', () => {
     await expect(main()).resolves.toBeUndefined();
   });
 
+  it('reports the result before passing on an error of the issue', async () => {
+    vi.mocked(runCheck).mockResolvedValue({ root: '/repo', configPath: undefined, result: result(1) });
+    vi.mocked(syncIssue).mockRejectedValue(new Error('Resource not accessible by integration'));
+
+    await expect(main()).rejects.toThrow('Resource not accessible by integration');
+    expect(vi.mocked(setOutput).mock.calls).toEqual([
+      ['status', 'findings'],
+      ['findings', '1'],
+      ['report', 'Report'],
+      ['issue-url', ''],
+    ]);
+    expect(writeSummary).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'findings', issue: { action: 'failed', url: '' } }),
+    );
+    expect(info).toHaveBeenCalledWith('Platform check: 1 finding.');
+  });
+
+  it('passes on a non-error value of the issue as an error', async () => {
+    vi.mocked(syncIssue).mockRejectedValue('rate limit');
+
+    await expect(main()).rejects.toThrow('rate limit');
+  });
+
   it('reports an error and leaves the issue unchanged', async () => {
     vi.mocked(runCheck).mockRejectedValue(new Error('Failed to fetch the Node.js release schedule'));
 
