@@ -1,10 +1,11 @@
 import type { Stats } from 'node:fs';
 import { lstat, readFile, realpath } from 'node:fs/promises';
-import { isAbsolute, join, posix, sep } from 'node:path';
+import { isAbsolute, join, posix } from 'node:path';
 
 import { info, warning } from '@actions/core';
 import { getGitChanges, GitChangeStatus } from '@simbo/git-changes';
 import { gitBuffer, gitSucceeds } from '@simbo/git-exec';
+import isPathInside from 'is-path-inside';
 import pMap from 'p-map';
 
 import { matchesFilePatterns } from './file-pattern.js';
@@ -99,7 +100,7 @@ async function addWorkingTreeFile(collection: Collection, path: string, explicit
   }
   // A symbolic link in a parent directory must not lead outside of the working directory.
   const root = await realpath(collection.workingDirectory);
-  if (!(await realpath(absPath)).startsWith(root + sep)) {
+  if (!isPathInside(await realpath(absPath), root)) {
     throw new Error(`Invalid path "${path}": it leads outside of the working directory.`);
   }
   if (stats.mode & EXECUTABLE_PERMISSION_BITS) {
