@@ -2,6 +2,7 @@ import { relative, resolve } from 'node:path';
 
 import { error, summary, warning } from '@actions/core';
 import escapeHtml from 'escape-html';
+import isPathInside from 'is-path-inside';
 
 import { SHORT_SHA_LENGTH } from './gitleaks-scan-constants.js';
 import type { Finding } from './gitleaks-scan.types.js';
@@ -58,7 +59,8 @@ export function potentialSecrets(count: number): string {
 
 /**
  * Reports every finding as annotation at its file and line, so that it shows
- * in the pull request diff.
+ * in the pull request diff. A finding in a file outside of the workspace is
+ * annotated without a location.
  *
  * @param findings - The findings.
  * @param params - The report parameters.
@@ -72,10 +74,10 @@ export function annotateFindings(
 ): void {
   const annotate = params.failing ? error : warning;
   for (const { rule, file, line, commit } of findings) {
+    const path = resolve(params.workingDirectory, file);
     annotate(`Potential secret (rule "${rule}") ${commit ? `added in commit ${commit}` : 'in the working tree'}.`, {
       title: 'Gitleaks',
-      file: relative(params.workspace, resolve(params.workingDirectory, file)),
-      startLine: line,
+      ...(isPathInside(path, params.workspace) && { file: relative(params.workspace, path), startLine: line }),
     });
   }
 }

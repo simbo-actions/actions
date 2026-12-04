@@ -82,6 +82,20 @@ describe('annotateFindings', () => {
       startLine: 12,
     });
   });
+
+  it('annotates findings in directories whose names start with two dots', () => {
+    annotateFindings([{ ...finding, file: '..config/a.ts' }], {
+      workingDirectory: '/w',
+      workspace: '/w',
+      failing: true,
+    });
+    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: '..config/a.ts', startLine: 12 });
+  });
+
+  it('annotates findings outside of the workspace without a location', () => {
+    annotateFindings([finding], { workingDirectory: '/elsewhere', workspace: '/workspace', failing: true });
+    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks' });
+  });
 });
 
 describe('writeSummary', () => {
