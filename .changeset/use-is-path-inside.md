@@ -2,9 +2,8 @@
 'signed-commit': patch
 ---
 
-Check with `is-path-inside` whether a file leads outside of the working
-directory.
+Check with the bundled `is-path-inside` whether a file leads outside of the
+working directory.
 
-- It replaces the hand-written prefix comparison of the resolved paths; the
-  behavior stays the same.
-- `is-path-inside` is bundled.
+- It replaces a prefix comparison of the resolved paths.
+- A working directory at the file system root no longer rejects every file.
