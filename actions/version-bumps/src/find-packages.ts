@@ -1,8 +1,10 @@
-import { realpath, stat } from 'node:fs/promises';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { realpath } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
+import { isDirectory } from '@simbo/accessible';
 import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { findPackageRoot, getWorkspaceMetadata, readWorkspaces, type WorkspaceMetadata } from '@simbo/monorepo-utils';
+import isPathInside from 'is-path-inside';
 
 import type { FoundPackage, FoundPackages } from './version-bumps.types.js';
 
@@ -44,7 +46,7 @@ export async function findPackages(
 
   // The Git root has symbolic links resolved, so the package root needs them resolved, too.
   const root = await realpath(packageRoot.path);
-  if (!isInside(gitRoot, root)) {
+  if (root !== gitRoot && !isPathInside(root, gitRoot)) {
     throw new Error(
       `The package at "${root}" is outside the Git repository at "${gitRoot}". Set "working-directory" to a directory inside the checked out package.`,
     );
@@ -56,32 +58,6 @@ export async function findPackages(
     packages.unshift(toPackage(await getWorkspaceMetadata('.', { workingDir: root }), true));
   }
   return { root, monorepo: packageRoot.monorepo, packages };
-}
-
-/**
- * Checks whether a path is an existing directory.
- *
- * @param path - The path.
- * @returns Whether the path is a directory.
- */
-async function isDirectory(path: string): Promise<boolean> {
-  try {
-    return (await stat(path)).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Checks whether a path is the directory or inside it.
- *
- * @param directory - The absolute directory.
- * @param path - The absolute path.
- * @returns Whether the path is the directory or inside it.
- */
-function isInside(directory: string, path: string): boolean {
-  const relativePath = relative(directory, path);
-  return relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath);
 }
 
 /**
