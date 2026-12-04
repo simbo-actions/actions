@@ -698,6 +698,70 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
 
+  actions/version-bumps:
+    dependencies:
+      '@actions/core':
+        specifier: ^3.0.1
+        version: 3.0.1
+      '@simbo/accessible':
+        specifier: ^3.0.1
+        version: 3.0.1
+      '@simbo/git-exec':
+        specifier: ^1.1.1
+        version: 1.1.1
+      '@simbo/git-repository':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@simbo/github-actions-utils':
+        specifier: ^1.2.0
+        version: 1.2.0
+      '@simbo/monorepo-utils':
+        specifier: ^4.1.0
+        version: 4.1.0
+      '@simbo/plural':
+        specifier: ^3.1.0
+        version: 3.1.0
+      '@simbo/release-tag':
+        specifier: ^1.1.0
+        version: 1.1.0
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
+      is-path-inside:
+        specifier: ^4.0.0
+        version: 4.0.0
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: ^7.0.1
+        version: 7.0.1(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/git-fixture':
+        specifier: ^1.0.5
+        version: 1.0.5
+      '@simbo/rollup-github-actions-config':
+        specifier: ^3.0.2
+        version: 3.0.2(rollup@4.69.2)(typescript@6.0.3)
+      '@simbo/tsconfig':
+        specifier: ^5.0.1
+        version: 5.0.1(typescript@6.0.3)
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.6.1)
+      rollup:
+        specifier: ^4.69.2
+        version: 4.69.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+
   changelog: {}
 
   tooling:
@@ -1752,6 +1816,10 @@ packages:
     resolution: {integrity: sha512-4bYUTvnEYLJIK0Q4sGrPetbo+6zysWdPgWxJFVW/hffX0O5kqTGUwkXn8nkCXpiIbzvd0mykg/um0oiUQkx5XA==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/find-up-package@4.0.0':
+    resolution: {integrity: sha512-E0Ox6YpGUaVhicrD8IsQmu7Fu0el7MJbFG6WwwUKUlnJZhrmnVQY2Af7xtfQt8tiQX/R0wRphOd+TMDxx35G7g==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/git-changes@4.1.7':
     resolution: {integrity: sha512-124ksgHEtBAICSbqaPz/wpScurQJ4OOCDPYmiC8K0xKOHD2i4wAiSggK4BC4hM7IMt8kfw3HuU4qEfOekV3hMA==}
     engines: {node: ^24.15.0 || >=26.0.0}
@@ -1780,6 +1848,10 @@ packages:
     resolution: {integrity: sha512-9PwmzG/Opa/z6gIPIBrz/O5jZ+SQW6XTQjbICU6mBnsaE6t7LRHYevfdyxr61+eEKYf1thPo/zBTV9oBJZ5dzw==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/github-actions-utils@1.2.0':
+    resolution: {integrity: sha512-CQXcuhLRovCr65HjpLEzq7D3jDjzI4/7m12RnBmhMc+C5gWYOdJN+nViovLuqYJcyiwgG6Z7Q+htOPMzqD6vag==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/github-repository@1.0.1':
     resolution: {integrity: sha512-Jz+EgpAhfEok+Ewzn2Uh/uFOjqfEHx67wPIRy9ROWe5gLcui9GiKt/6RyL0jVfY5e9tkKuQNNuZeMzTh1zgrSA==}
     engines: {node: ^24.15.0 || >=26.0.0}
@@ -1805,8 +1877,16 @@ packages:
     resolution: {integrity: sha512-GQPv5c6ylGW+Osoj4XkXcLie2mBJuvT9HiWEPomJ+t24xZLgdg7vsz0vHZTsN3YZCxrUKJAbfbhryHUcNmODnQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/monorepo-utils@4.1.0':
+    resolution: {integrity: sha512-M8X8g2yuypaEGRTf9eHHlnZADVtWhe4/4DsxJapzuNMG8sgn8Dl9L17lDQ183ZHy/wPfdISVLTTeW3CoukUQ2A==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/package-json@2.3.0':
     resolution: {integrity: sha512-E7UEMKE4C7SE+n4zttW6SZeOMnyVJYbIY/Gyd3YBj8SuQbzMap/MOiCzEn7zlpi2+y24Je1LlIgsbblbbzRWZw==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/package-json@2.3.1':
+    resolution: {integrity: sha512-IA5JoQlg+6XJvioGa6kTyn6LxQaEqDIMXVEzt2kewEQGp4RbX9f+gWQn3fNkW+gz2nlf/+FvYpSs9J7MyuFiew==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/platform-check-cli@1.1.7':
@@ -1844,6 +1924,10 @@ packages:
 
   '@simbo/release-tag@1.0.1':
     resolution: {integrity: sha512-rK0YJIxMOhdObIQXfHi2EChgRLM9+oA5HxhYwmRLATYUpu7ErYM5t+p0MUpZ+7EJbbNjhnj3YdizmbWf7MDICQ==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/release-tag@1.1.0':
+    resolution: {integrity: sha512-qeTBUvD9CGCIxkbQ2jw+eArJaSZXxzC3ytOSSiCFIdtxwUPr+r1x9qANz7nIGSN/BzPpVQwH3mjZJPdLlwOpHg==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/rollup-github-actions-config@3.0.2':
@@ -2707,6 +2791,10 @@ packages:
 
   is-module@1.0.0:
     resolution: {integrity: sha512-51ypPSPCoTEIN9dy5Oy+h4pShgJmPCygKfyRCISBI+JoWT/2oJvK8QPxmwv7b/p239jXrm9M1mlQbyKJ5A152g==}
+
+  is-path-inside@4.0.0:
+    resolution: {integrity: sha512-lJJV/5dYS+RcL8uQdBDW9c9uWFLLBNRyFhnAKXw5tVqLlKZ4RMGZKv+YQ/IA3OhD+RpbJa1LLFM1FQPGyIXvOA==}
+    engines: {node: '>=12'}
 
   is-plain-obj@4.1.0:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
@@ -4528,6 +4616,13 @@ snapshots:
       normalize-package-data: 9.0.0
       type-fest: 5.10.0
 
+  '@simbo/find-up-package@4.0.0':
+    dependencies:
+      '@simbo/accessible': 3.0.1
+      '@simbo/package-json': 2.3.1
+      find-up: 8.0.0
+      type-fest: 5.10.0
+
   '@simbo/git-changes@4.1.7':
     dependencies:
       '@simbo/git-exec': 1.1.1
@@ -4557,6 +4652,12 @@ snapshots:
       - '@octokit/core'
 
   '@simbo/github-actions-utils@1.1.3':
+    dependencies:
+      '@actions/core': 3.0.1
+      '@simbo/github-repository': 1.0.1
+      '@simbo/stringify-error': 3.1.0
+
+  '@simbo/github-actions-utils@1.2.0':
     dependencies:
       '@actions/core': 3.0.1
       '@simbo/github-repository': 1.0.1
@@ -4611,6 +4712,15 @@ snapshots:
       p-map: 7.1.1
       type-fest: 5.10.0
 
+  '@simbo/monorepo-utils@4.1.0':
+    dependencies:
+      '@manypkg/get-packages': 3.1.0
+      '@simbo/find-up-package': 4.0.0
+      '@simbo/package-json': 2.3.1
+      '@simbo/stringify-error': 3.1.0
+      p-map: 7.1.1
+      type-fest: 5.10.0
+
   '@simbo/package-json@2.3.0':
     dependencies:
       '@simbo/stringify-error': 3.1.0
@@ -4618,6 +4728,13 @@ snapshots:
       sort-package-json: 4.1.0
       type-fest: 5.10.0
       write-package: 8.0.0
+
+  '@simbo/package-json@2.3.1':
+    dependencies:
+      '@simbo/stringify-error': 3.1.0
+      sort-package-json: 4.1.0
+      type-fest: 5.10.0
+      write-json-file: 7.0.0
 
   '@simbo/platform-check-cli@1.1.7(typescript@6.0.3)(zod-validation-error@5.0.0(zod@4.6.7))':
     dependencies:
@@ -4681,6 +4798,10 @@ snapshots:
       prettier: 3.10.1
 
   '@simbo/release-tag@1.0.1':
+    dependencies:
+      '@simbo/git-refs': 1.0.1
+
+  '@simbo/release-tag@1.1.0':
     dependencies:
       '@simbo/git-refs': 1.0.1
 
@@ -5558,6 +5679,8 @@ snapshots:
       is-extglob: 2.1.1
 
   is-module@1.0.0: {}
+
+  is-path-inside@4.0.0: {}
 
   is-plain-obj@4.1.0: {}
 
