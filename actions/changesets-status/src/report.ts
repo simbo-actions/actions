@@ -1,9 +1,10 @@
-import { isAbsolute, relative, resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 import { error, summary, warning } from '@actions/core';
 import type { ChangesetStatus } from '@simbo/changesets-utils';
 import { plural } from '@simbo/plural';
 import escapeHtml from 'escape-html';
+import isPathInside from 'is-path-inside';
 
 /**
  * Returns the path of a file relative to the workspace, for an annotation.
@@ -14,8 +15,8 @@ import escapeHtml from 'escape-html';
  * @returns The path, or `undefined` if the file is outside of the workspace.
  */
 export function annotationPath(workspace: string, rootDir: string, file: string): string | undefined {
-  const path = relative(workspace, resolve(rootDir, file));
-  return path.startsWith('..') || isAbsolute(path) ? undefined : path;
+  const path = resolve(rootDir, file);
+  return isPathInside(path, workspace) ? relative(workspace, path) : undefined;
 }
 
 /**
