@@ -1,11 +1,10 @@
 import { env } from 'node:process';
 
 import { info, setOutput } from '@actions/core';
+import { createOctokit } from '@simbo/github-actions-octokit';
 import { plural } from '@simbo/plural';
-import { stringifyError } from '@simbo/stringify-error';
 
 import { parseActionInputs } from './action-inputs.js';
-import { createOctokit } from './create-octokit.js';
 import { syncIssue } from './issue.js';
 import type { CheckOutcome, IssueResult, ParsedActionInputs } from './platform-check.types.js';
 import { formatReport } from './report.js';
@@ -34,7 +33,7 @@ async function runCheckOrReport(inputs: ParsedActionInputs): Promise<CheckOutcom
   try {
     return await runCheck(inputs.workingDirectory, inputs.config);
   } catch (error) {
-    const message = stringifyError(error);
+    const message = error instanceof Error ? error.message : String(error);
     setOutput('status', 'error');
     setOutput('findings', '0');
     setOutput('report', message);
@@ -84,7 +83,7 @@ async function updateIssue(
   } catch (error) {
     return {
       issue: { action: 'failed', url: '' },
-      error: error instanceof Error ? error : new Error(stringifyError(error)),
+      error: error instanceof Error ? error : new Error(String(error)),
     };
   }
 }

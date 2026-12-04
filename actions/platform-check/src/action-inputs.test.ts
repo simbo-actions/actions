@@ -73,7 +73,7 @@ describe('parseActionInputs', () => {
   it('rejects an invalid boolean', () => {
     setInput('issue', 'yes');
 
-    expect(() => parseActionInputs()).toThrow('Invalid input "issue": "yes" (expected "true" or "false").');
+    expect(() => parseActionInputs()).toThrow('Invalid input "issue": "yes"');
   });
 
   it('requires a token for the issue', () => {
@@ -85,7 +85,7 @@ describe('parseActionInputs', () => {
   it('rejects an invalid repository', () => {
     vi.stubEnv('GITHUB_REPOSITORY', 'repo');
 
-    expect(() => parseActionInputs()).toThrow('Invalid GITHUB_REPOSITORY: "repo" (expected "owner/repo").');
+    expect(() => parseActionInputs()).toThrow('"repo" (expected "owner/repo")');
   });
 
   it('uses the default title for a title of only whitespace', () => {

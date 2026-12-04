@@ -1,22 +1,8 @@
 import { summary } from '@actions/core';
 import { plural } from '@simbo/plural';
+import escapeHtml from 'escape-html';
 
 import type { CheckStatus, IssueResult } from './platform-check.types.js';
-
-/**
- * Escapes text for the HTML of the job summary.
- *
- * @param text - The text.
- * @returns The escaped text.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 /**
  * Formats what happened to the issue for the status line.
@@ -33,7 +19,7 @@ function formatIssue(issue: IssueResult): string {
       return ' · ❌ the issue could not be updated';
     }
     default: {
-      return ` · <a href="${issue.url}">issue</a> ${issue.action}`;
+      return ` · <a href="${escapeHtml(issue.url)}">issue</a> ${issue.action}`;
     }
   }
 }

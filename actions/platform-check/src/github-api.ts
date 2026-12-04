@@ -1,8 +1,9 @@
-import type { Octokit } from './create-octokit.js';
+import type { Octokit } from '@simbo/github-actions-octokit';
+
 import { ISSUES_PER_PAGE } from './platform-check-constants.js';
 import type { Issue } from './platform-check.types.js';
 
-export type { Octokit } from './create-octokit.js';
+export type { Octokit } from '@simbo/github-actions-octokit';
 
 /**
  * Identifies a repository on GitHub.

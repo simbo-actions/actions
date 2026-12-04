@@ -1,9 +1,9 @@
 import { info, setOutput } from '@actions/core';
+import { createOctokit } from '@simbo/github-actions-octokit';
 import type { PlatformCheckResult } from '@simbo/platform-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseActionInputs } from './action-inputs.js';
-import { createOctokit } from './create-octokit.js';
 import { syncIssue } from './issue.js';
 import { main } from './main.js';
 import type { ParsedActionInputs } from './platform-check.types.js';
@@ -12,7 +12,7 @@ import { runCheck } from './run-check.js';
 import { writeSummary } from './summary.js';
 
 vi.mock('@actions/core', () => ({ info: vi.fn(), setOutput: vi.fn() }));
-vi.mock('./create-octokit.js', () => ({ createOctokit: vi.fn(() => ({})) }));
+vi.mock('@simbo/github-actions-octokit', () => ({ createOctokit: vi.fn(() => ({})) }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./run-check.js', () => ({ runCheck: vi.fn() }));
 vi.mock('./report.js', () => ({ formatReport: vi.fn(() => 'Report') }));

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { escapeHtml, writeSummary } from './summary.js';
+import { writeSummary } from './summary.js';
 
 const summary = vi.hoisted(() => {
   const fake = { addHeading: vi.fn(), addRaw: vi.fn(), write: vi.fn() };
@@ -13,12 +13,6 @@ const summary = vi.hoisted(() => {
 vi.mock('@actions/core', () => ({ summary }));
 
 const none = { action: 'none' as const, url: '' };
-
-describe('escapeHtml', () => {
-  it('escapes HTML special characters', () => {
-    expect(escapeHtml(`<a href="x">it's & more</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;it&#39;s &amp; more&lt;/a&gt;');
-  });
-});
 
 describe('writeSummary', () => {
   beforeEach(() => {
