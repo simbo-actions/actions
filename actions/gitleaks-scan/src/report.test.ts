@@ -1,3 +1,5 @@
+import { cwd } from 'node:process';
+
 import { error, warning } from '@actions/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -92,9 +94,17 @@ describe('annotateFindings', () => {
     expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: '..config/a.ts', startLine: 12 });
   });
 
-  it('annotates findings outside of the workspace without a location', () => {
+  it('annotates findings relative to a relative working directory', () => {
+    annotateFindings([finding], { workingDirectory: '.', workspace: cwd(), failing: true });
+    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: 'src/config.ts', startLine: 12 });
+  });
+
+  it('names file and line of findings outside of the workspace in the message instead', () => {
     annotateFindings([finding], { workingDirectory: '/elsewhere', workspace: '/workspace', failing: true });
-    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks' });
+    expect(error).toHaveBeenCalledWith(
+      'Potential secret (rule "github-pat") added in commit 0123456789abcdef, at /elsewhere/src/config.ts:12.',
+      { title: 'Gitleaks' },
+    );
   });
 });
 

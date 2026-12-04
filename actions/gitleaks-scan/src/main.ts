@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { arch, cwd, env, platform } from 'node:process';
@@ -55,8 +55,8 @@ export async function main(): Promise<void> {
   const findings = parseSarifReport(await readFile(reportPath, 'utf8'));
   const failing = inputs.failOnFindings;
   annotateFindings(findings, {
-    workingDirectory: inputs.workingDirectory,
-    workspace: env.GITHUB_WORKSPACE ?? cwd(),
+    workingDirectory: await realpath(inputs.workingDirectory),
+    workspace: await realpath(env.GITHUB_WORKSPACE ?? cwd()),
     failing,
   });
   await writeSummary(findings, { scanned: target.description, version: GITLEAKS_VERSION, failing });

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
@@ -18,6 +18,7 @@ import { readWorkflowEvent, resolveScanTarget } from './scan-target.js';
 vi.mock('node:fs/promises', async importOriginal => ({
   ...(await importOriginal<typeof import('node:fs/promises')>()),
   readFile: vi.fn(),
+  realpath: vi.fn(),
 }));
 vi.mock('@actions/core', () => ({ info: vi.fn(), setOutput: vi.fn(), warning: vi.fn() }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
@@ -56,6 +57,7 @@ describe('main', () => {
     vi.mocked(isShallowRepository).mockResolvedValue(false);
     vi.mocked(runGitleaks).mockResolvedValue(false);
     vi.mocked(readFile).mockResolvedValue('{}');
+    vi.mocked(realpath).mockImplementation(async path => join('/real', String(path)));
     vi.mocked(parseSarifReport).mockReturnValue([]);
   });
 
@@ -72,8 +74,8 @@ describe('main', () => {
     expect(info).toHaveBeenCalledWith('Scanning changes a..b (1 commit) with Gitleaks 8.30.1.');
     expect(readFile).toHaveBeenCalledWith('/runner/temp/gitleaks.sarif', 'utf8');
     expect(annotateFindings).toHaveBeenCalledWith([], {
-      workingDirectory: '.',
-      workspace: '/workspace',
+      workingDirectory: '/real',
+      workspace: '/real/workspace',
       failing: true,
     });
     expect(writeSummary).toHaveBeenCalledWith([], {
@@ -178,6 +180,6 @@ describe('main', () => {
     vi.stubEnv('GITHUB_WORKSPACE', undefined);
     await main();
     expect(vi.mocked(runGitleaks).mock.calls[0][2].reportPath).toMatch(/gitleaks\.sarif$/);
-    expect(vi.mocked(annotateFindings).mock.calls[0][1].workspace).toBe(cwd());
+    expect(vi.mocked(annotateFindings).mock.calls[0][1].workspace).toBe(join('/real', cwd()));
   });
 });
