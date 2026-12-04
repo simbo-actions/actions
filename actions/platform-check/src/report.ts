@@ -23,6 +23,21 @@ export function escapeMarkdown(value: string): string {
 }
 
 /**
+ * Formats free text for Markdown: escapes it, and sets words that start with
+ * `@`, such as scoped package names, as code spans, so that GitHub does not
+ * render them as mentions of users or teams.
+ *
+ * @param value - The text.
+ * @returns The formatted text.
+ */
+export function formatText(value: string): string {
+  return value
+    .split(/(@[\w-]+(?:[./][\w-]+)*)/)
+    .map((part, index) => (index % 2 === 1 ? codeSpan(part) : escapeMarkdown(part)))
+    .join('');
+}
+
+/**
  * Formats text as a Markdown code span, also if it contains backticks.
  *
  * @param value - The text.
@@ -73,11 +88,11 @@ function formatTargets(result: PlatformCheckResult): string[] {
  */
 function formatDataRow(data: DataPackage): string {
   return tableRow([
-    escapeMarkdown(data.name),
+    codeSpan(data.name),
     escapeMarkdown(data.installed),
     escapeMarkdown(data.latestInRange),
     escapeMarkdown(data.latest),
-    `${codeSpan(data.range)} of ${escapeMarkdown(data.dependent)}`,
+    `${codeSpan(data.range)} of ${codeSpan(data.dependent)}`,
   ]);
 }
 
@@ -138,7 +153,7 @@ function formatFindings(findings: Finding[]): string[] {
     `**${plural(findings.length, 'finding')}:**`,
     '',
     ...groupFindings(findings).flatMap(({ change, message, subjects }) => [
-      `- **${change}** ${escapeMarkdown(message)}`,
+      `- **${change}** ${formatText(message)}`,
       ...subjects.map(subject => `  - ${codeSpan(subject)}`),
     ]),
   ];

@@ -1,6 +1,8 @@
 import { getInput } from '@actions/core';
-import { parseBoolean, parseRepository } from '@simbo/github-actions-utils';
+import { parseBoolean } from '@simbo/github-actions-utils';
+import { getWorkflowRepository } from '@simbo/github-repository';
 
+import { MAX_ISSUE_NOTE_LENGTH } from './platform-check-constants.js';
 import type { ParsedActionInputs } from './platform-check.types.js';
 
 /**
@@ -37,7 +39,9 @@ export function parseActionInputs(): ParsedActionInputs {
   }
 
   const token = getInput('token', { required: true });
-  const { owner, repo } = parseRepository();
+  // Always the repository of the workflow run: the action declares no input
+  // for another repository.
+  const { owner, name: repo } = getWorkflowRepository();
   const issueTitle = getInput('issue-title') || 'Platform check findings';
   const issueAuthor = getInput('issue-author') || 'github-actions[bot]';
   if (!LOGIN_PATTERN.test(issueAuthor)) {
@@ -51,6 +55,11 @@ export function parseActionInputs(): ParsedActionInputs {
     throw new Error(`Invalid input "issue-label": "${issueLabel}" (a label with a comma cannot be searched for).`);
   }
   const issueNote = getInput('issue-note');
+  if (issueNote.length > MAX_ISSUE_NOTE_LENGTH) {
+    throw new Error(
+      `Invalid input "issue-note": ${issueNote.length} characters (at most ${MAX_ISSUE_NOTE_LENGTH}, so that the report fits into the issue).`,
+    );
+  }
   return {
     workingDirectory,
     config,

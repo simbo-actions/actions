@@ -225,7 +225,7 @@ it:
 | `issue-title`       | The title of the issue; the action finds its open issue by this title                                   | false    | `Platform check findings` |
 | `issue-author`      | The login that creates the issue with `token`: `github-actions[bot]`, or `<app-slug>[bot]` for an app   | false    | `github-actions[bot]`     |
 | `issue-label`       | A label for a new issue and for finding it; it must exist and contain no comma                          | false    |                           |
-| `issue-note`        | A note at the top of the issue, for example a link to a runbook                                         | false    |                           |
+| `issue-note`        | A note at the top of the issue, for example a link to a runbook; at most 10,000 characters              | false    |                           |
 | `fail-on-findings`  | Whether findings fail the action; errors always fail it                                                 | false    | `false`                   |
 
 The configuration file is described in the
@@ -233,12 +233,12 @@ The configuration file is described in the
 
 ## Outputs
 
-| Output      | Description                                                                     | Example                                   |
-| ----------- | ------------------------------------------------------------------------------- | ----------------------------------------- |
-| `status`    | The result: `current`, `findings`, or `error`                                   | `findings`                                |
-| `findings`  | The number of findings                                                          | `2`                                       |
-| `report`    | The report as Markdown, or the error message                                    |                                           |
-| `issue-url` | The URL of the issue that the action created, updated, or closed; empty if none | `https://github.com/owner/repo/issues/12` |
+| Output      | Description                                                                                          | Example                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `status`    | The result: `current`, `findings`, or `error`                                                        | `findings`                                |
+| `findings`  | The number of findings                                                                               | `2`                                       |
+| `report`    | The report as Markdown, or the error message                                                         |                                           |
+| `issue-url` | The URL of the issue that the action created, updated, or closed, or failed to update; empty if none | `https://github.com/owner/repo/issues/12` |
 
 None of the outputs is secret.
 
@@ -261,7 +261,12 @@ The action always works on the issues of the repository of the workflow run.
 - If the check fails, the issue stays unchanged, so a failed run never closes
   it.
 - If the issue cannot be updated, for example without `issues: write`, the step
-  fails after the report is in the job summary and the outputs.
+  fails after the report is in the job summary and the outputs; `issue-url`
+  names the issue if it was found.  
+  An issue that is closed but not yet commented is not commented again by a
+  later run.
+- The report sets scoped package names such as `@types/node` as code, so they
+  never mention users or teams in the issue.
 - Runs at the same time can create two issues; a `concurrency` group for the
   workflow, as in [Usage](#usage), prevents that.
 - An issue body has at most 65,536 characters; a longer report is truncated, and

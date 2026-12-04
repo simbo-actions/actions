@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { addComment, closeIssue, createIssue, findOpenIssue, updateIssueBody, type Octokit } from './github-api.js';
-import { createIssueBody, syncIssue } from './issue.js';
+import { createIssueBody, IssueUpdateError, syncIssue } from './issue.js';
 import { MAX_ISSUE_BODY_LENGTH } from './platform-check-constants.js';
 
 vi.mock('./github-api.js', () => ({
@@ -126,5 +126,29 @@ describe('syncIssue', () => {
     );
     expect(createIssue).not.toHaveBeenCalled();
     expect(closeIssue).not.toHaveBeenCalled();
+  });
+
+  it('closes the issue before it comments, so that a failed comment is not repeated', async () => {
+    vi.mocked(findOpenIssue).mockResolvedValue(open);
+
+    await syncIssue(octokit, repository, { query, findings: 0, report: 'Report', note: '', run });
+
+    expect(vi.mocked(closeIssue).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(addComment).mock.invocationCallOrder[0],
+    );
+  });
+
+  it('names the issue if a request on it fails', async () => {
+    vi.mocked(findOpenIssue).mockResolvedValue(open);
+    vi.mocked(addComment).mockRejectedValueOnce(new Error('Server Error'));
+
+    const result = syncIssue(octokit, repository, { query, findings: 1, report: 'Report', note: '', run });
+
+    await expect(result).rejects.toBeInstanceOf(IssueUpdateError);
+    await expect(result).rejects.toMatchObject({
+      url: 'https://issue/7',
+      message: 'Failed to update the issue https://issue/7.',
+      cause: new Error('Server Error'),
+    });
   });
 });

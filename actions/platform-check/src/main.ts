@@ -5,7 +5,7 @@ import { createOctokit } from '@simbo/github-actions-octokit';
 import { plural } from '@simbo/plural';
 
 import { parseActionInputs } from './action-inputs.js';
-import { syncIssue } from './issue.js';
+import { IssueUpdateError, syncIssue } from './issue.js';
 import type { CheckOutcome, IssueResult, ParsedActionInputs } from './platform-check.types.js';
 import { formatReport } from './report.js';
 import { runCheck } from './run-check.js';
@@ -22,6 +22,26 @@ function getRunUrl(): string {
 }
 
 /**
+ * Describes an error with the messages of all its causes, as the step log does.
+ *
+ * @param error - The error, of any type.
+ * @returns The message, with one "Caused by:" line per cause.
+ */
+function describeError(error: unknown): string {
+  const messages: string[] = [];
+  const seen = new Set<unknown>();
+  let current = error;
+  while (current !== undefined && !seen.has(current)) {
+    seen.add(current);
+    messages.push(
+      current instanceof Error ? current.message : typeof current === 'string' ? current : JSON.stringify(current),
+    );
+    current = current instanceof Error ? current.cause : undefined;
+  }
+  return messages.join('\nCaused by: ');
+}
+
+/**
  * Runs the check, and reports an error in the outputs and the job summary
  * before passing it on.
  *
@@ -33,7 +53,7 @@ async function runCheckOrReport(inputs: ParsedActionInputs): Promise<CheckOutcom
   try {
     return await runCheck(inputs.workingDirectory, inputs.config);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = describeError(error);
     setOutput('status', 'error');
     setOutput('findings', '0');
     setOutput('report', message);
@@ -82,7 +102,7 @@ async function updateIssue(
     return { issue };
   } catch (error) {
     return {
-      issue: { action: 'failed', url: '' },
+      issue: { action: 'failed', url: error instanceof IssueUpdateError ? error.url : '' },
       error: error instanceof Error ? error : new Error(String(error)),
     };
   }

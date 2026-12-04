@@ -4,7 +4,7 @@ import type { PlatformCheckResult } from '@simbo/platform-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseActionInputs } from './action-inputs.js';
-import { syncIssue } from './issue.js';
+import { IssueUpdateError, syncIssue } from './issue.js';
 import { main } from './main.js';
 import type { ParsedActionInputs } from './platform-check.types.js';
 import { formatReport } from './report.js';
@@ -16,7 +16,10 @@ vi.mock('@simbo/github-actions-octokit', () => ({ createOctokit: vi.fn(() => ({}
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./run-check.js', () => ({ runCheck: vi.fn() }));
 vi.mock('./report.js', () => ({ formatReport: vi.fn(() => 'Report') }));
-vi.mock('./issue.js', () => ({ syncIssue: vi.fn() }));
+vi.mock('./issue.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('./issue.js')>()),
+  syncIssue: vi.fn(),
+}));
 vi.mock('./summary.js', () => ({ writeSummary: vi.fn() }));
 
 const inputs: ParsedActionInputs = {
@@ -167,6 +170,44 @@ describe('main', () => {
       expect.objectContaining({ status: 'findings', issue: { action: 'failed', url: '' } }),
     );
     expect(info).toHaveBeenCalledWith('Platform check: 1 finding.');
+  });
+
+  it('names the issue that was changed in part before an error', async () => {
+    vi.mocked(syncIssue).mockRejectedValue(new IssueUpdateError('https://issue/7', new Error('Server Error')));
+
+    await expect(main()).rejects.toThrow('Failed to update the issue https://issue/7.');
+    expect(setOutput).toHaveBeenCalledWith('issue-url', 'https://issue/7');
+    expect(writeSummary).toHaveBeenCalledWith(
+      expect.objectContaining({ issue: { action: 'failed', url: 'https://issue/7' } }),
+    );
+  });
+
+  it('reports the causes of an error of the check', async () => {
+    vi.mocked(runCheck).mockRejectedValue(
+      new Error('Failed to parse the config file: ./platform-check.config.yml', {
+        cause: new Error('Unexpected token at line 3'),
+      }),
+    );
+
+    await expect(main()).rejects.toThrow('Failed to parse the config file');
+    expect(setOutput).toHaveBeenCalledWith(
+      'report',
+      'Failed to parse the config file: ./platform-check.config.yml\nCaused by: Unexpected token at line 3',
+    );
+  });
+
+  it('reports a check error that is not an Error', async () => {
+    vi.mocked(runCheck).mockRejectedValue({ code: 42 });
+
+    await expect(main()).rejects.toEqual({ code: 42 });
+    expect(setOutput).toHaveBeenCalledWith('report', '{"code":42}');
+  });
+
+  it('reports a check error that is a string', async () => {
+    vi.mocked(runCheck).mockRejectedValue('offline');
+
+    await expect(main()).rejects.toBe('offline');
+    expect(setOutput).toHaveBeenCalledWith('report', 'offline');
   });
 
   it('passes on a non-error value of the issue as an error', async () => {

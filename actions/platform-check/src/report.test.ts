@@ -1,7 +1,7 @@
 import type { PlatformCheckResult } from '@simbo/platform-check';
 import { describe, expect, it } from 'vitest';
 
-import { codeSpan, escapeMarkdown, formatReport } from './report.js';
+import { codeSpan, escapeMarkdown, formatReport, formatText } from './report.js';
 
 const result: PlatformCheckResult = {
   date: '2026-12-02',
@@ -46,6 +46,18 @@ describe('codeSpan', () => {
   });
 });
 
+describe('formatText', () => {
+  it('sets words with @ as code spans and escapes the rest', () => {
+    expect(formatText('@types/node ^24 does not follow <22> for @mdn/browser-compat-data.')).toBe(
+      '`@types/node` ^24 does not follow &lt;22&gt; for `@mdn/browser-compat-data`.',
+    );
+  });
+
+  it('leaves text without @ as escaped text', () => {
+    expect(formatText('a | b')).toBe('a \\| b');
+  });
+});
+
 describe('formatReport', () => {
   it('reports a current repository', () => {
     expect(formatReport(result, '/repo')).toBe(
@@ -59,7 +71,7 @@ describe('formatReport', () => {
         '',
         '| Data | Installed | Latest in range | Latest | Required as |',
         '| --- | --- | --- | --- | --- |',
-        '| web-features | 3.48.0 | 3.49.0 | 3.49.0 | `^3.48.0` of @simbo/platform-check |',
+        '| `web-features` | 3.48.0 | 3.49.0 | 3.49.0 | `^3.48.0` of `@simbo/platform-check` |',
         '',
         '**Everything is current.**',
       ].join('\n'),

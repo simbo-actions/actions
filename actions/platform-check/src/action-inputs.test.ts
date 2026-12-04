@@ -85,7 +85,7 @@ describe('parseActionInputs', () => {
   it('rejects an invalid repository', () => {
     vi.stubEnv('GITHUB_REPOSITORY', 'repo');
 
-    expect(() => parseActionInputs()).toThrow('"repo" (expected "owner/repo")');
+    expect(() => parseActionInputs()).toThrow('Invalid GITHUB_REPOSITORY "repo"');
   });
 
   it('uses the default title for a title of only whitespace', () => {
@@ -104,5 +104,11 @@ describe('parseActionInputs', () => {
     setInput('issue-label', 'deps, platform');
 
     expect(() => parseActionInputs()).toThrow('Invalid input "issue-label": "deps, platform"');
+  });
+
+  it('rejects a note that leaves too little room for the report', () => {
+    setInput('issue-note', 'x'.repeat(10_001));
+
+    expect(() => parseActionInputs()).toThrow('Invalid input "issue-note": 10001 characters (at most 10000');
   });
 });
