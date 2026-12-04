@@ -1,9 +1,10 @@
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { arch, cwd, env, platform } from 'node:process';
 
 import { info, setOutput, warning } from '@actions/core';
+import { isReadableFile } from '@simbo/accessible';
 
 import { parseActionInputs } from './action-inputs.js';
 import { isShallowRepository } from './git.js';
@@ -14,21 +15,16 @@ import { runGitleaks } from './run-gitleaks.js';
 import { readWorkflowEvent, resolveScanTarget } from './scan-target.js';
 
 /**
- * Checks that a file given as input exists.
+ * Checks that a file given as input is a readable file.
  *
  * @param input - The input name, for the message.
  * @param workingDirectory - The directory the path is relative to.
  * @param path - The path, or an empty string if the input is not set.
- * @throws {Error} if the input is set and the file does not exist.
+ * @throws {Error} if the input is set and the path is not a readable file.
  */
 async function assertFileInput(input: string, workingDirectory: string, path: string): Promise<void> {
-  if (!path) {
-    return;
-  }
-  try {
-    await access(join(workingDirectory, path));
-  } catch {
-    throw new Error(`Invalid input "${input}": "${path}" does not exist in "${workingDirectory}".`);
+  if (path && !(await isReadableFile(join(workingDirectory, path)))) {
+    throw new Error(`Invalid input "${input}": "${path}" is not a readable file in "${workingDirectory}".`);
   }
 }
 

@@ -1,4 +1,6 @@
-import { access, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { cwd } from 'node:process';
 
 import { info, setOutput, warning } from '@actions/core';
@@ -13,7 +15,10 @@ import { annotateFindings, parseSarifReport, writeSummary } from './report.js';
 import { runGitleaks } from './run-gitleaks.js';
 import { readWorkflowEvent, resolveScanTarget } from './scan-target.js';
 
-vi.mock('node:fs/promises', () => ({ access: vi.fn(), readFile: vi.fn() }));
+vi.mock('node:fs/promises', async importOriginal => ({
+  ...(await importOriginal<typeof import('node:fs/promises')>()),
+  readFile: vi.fn(),
+}));
 vi.mock('@actions/core', () => ({ info: vi.fn(), setOutput: vi.fn(), warning: vi.fn() }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./git.js', () => ({ isShallowRepository: vi.fn() }));
@@ -122,18 +127,50 @@ describe('main', () => {
     expect(isShallowRepository).not.toHaveBeenCalled();
   });
 
-  it('checks that the configuration and the baseline exist', async () => {
-    vi.mocked(parseActionInputs).mockReturnValue({ ...inputs, config: 'gitleaks.toml', baselinePath: 'baseline.json' });
-    await main();
-    expect(access).toHaveBeenCalledWith('gitleaks.toml');
-    expect(access).toHaveBeenCalledWith('baseline.json');
-  });
+  describe('file inputs', () => {
+    let directory: string;
 
-  it('fails for a missing baseline before installing Gitleaks', async () => {
-    vi.mocked(parseActionInputs).mockReturnValue({ ...inputs, baselinePath: 'baseline.json' });
-    vi.mocked(access).mockRejectedValue(new Error('ENOENT'));
-    await expect(main()).rejects.toThrow('Invalid input "baseline-path": "baseline.json" does not exist in ".".');
-    expect(installGitleaks).not.toHaveBeenCalled();
+    beforeEach(async () => {
+      directory = await mkdtemp(join(tmpdir(), 'gitleaks-scan-'));
+      await writeFile(join(directory, 'gitleaks.toml'), '');
+      await writeFile(join(directory, 'baseline.json'), '[]');
+      await mkdir(join(directory, 'config'));
+    });
+
+    afterEach(async () => {
+      await rm(directory, { recursive: true, force: true });
+    });
+
+    it('accepts a readable configuration and baseline', async () => {
+      vi.mocked(parseActionInputs).mockReturnValue({
+        ...inputs,
+        workingDirectory: directory,
+        config: 'gitleaks.toml',
+        baselinePath: 'baseline.json',
+      });
+      await main();
+      expect(installGitleaks).toHaveBeenCalled();
+    });
+
+    it('fails for a missing baseline before installing Gitleaks', async () => {
+      vi.mocked(parseActionInputs).mockReturnValue({
+        ...inputs,
+        workingDirectory: directory,
+        baselinePath: 'missing.json',
+      });
+      await expect(main()).rejects.toThrow(
+        `Invalid input "baseline-path": "missing.json" is not a readable file in "${directory}".`,
+      );
+      expect(installGitleaks).not.toHaveBeenCalled();
+    });
+
+    it('fails for a directory as configuration before installing Gitleaks', async () => {
+      vi.mocked(parseActionInputs).mockReturnValue({ ...inputs, workingDirectory: directory, config: 'config' });
+      await expect(main()).rejects.toThrow(
+        `Invalid input "config": "config" is not a readable file in "${directory}".`,
+      );
+      expect(installGitleaks).not.toHaveBeenCalled();
+    });
   });
 
   it('falls back to the temporary directory and the current directory', async () => {
