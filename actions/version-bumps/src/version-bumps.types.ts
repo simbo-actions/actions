@@ -95,6 +95,21 @@ export interface FoundPackages {
 }
 
 /**
+ * The version of a package at the base.
+ */
+export interface BaseVersion {
+  /**
+   * Whether the package has a manifest at the base.
+   */
+  exists: boolean;
+
+  /**
+   * The version at the base, or `undefined` if there is no manifest or no valid version.
+   */
+  version: string | undefined;
+}
+
+/**
  * A package whose version differs from the base, as written to the output `packages`.
  */
 export interface VersionBump {

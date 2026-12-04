@@ -29,7 +29,12 @@ export async function main(): Promise<void> {
 
   const { root, packages } = await findPackages(inputs.workingDirectory, { includeRoot: inputs.includeRoot });
   const sha = await resolveBase(inputs.base, root);
-  const result = await findBumps(packages, { sha, template, ...inputs });
+  const result = await findBumps(packages, {
+    sha,
+    template,
+    includePrivate: inputs.includePrivate,
+    allowPrerelease: inputs.allowPrerelease,
+  });
 
   setOutput('packages', JSON.stringify(result.bumps));
   setOutput('tags', result.bumps.map(({ tag }) => tag).join(' '));

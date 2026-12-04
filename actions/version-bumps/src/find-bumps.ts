@@ -1,7 +1,16 @@
-import { compareVersions, formatTag, parseVersion, ReleaseTagError, type TagTemplate } from '@simbo/release-tag';
+import { warning } from '@actions/core';
+import {
+  compareVersions,
+  formatTag,
+  parseVersion,
+  ReleaseTagError,
+  type ParsedVersion,
+  type TagTemplate,
+} from '@simbo/release-tag';
 
 import { readBaseVersion } from './read-base-version.js';
-import type { FoundPackage, VersionBump, VersionBumps } from './version-bumps.types.js';
+import { BASE_READ_CONCURRENCY } from './version-bumps-constants.js';
+import type { BaseVersion, FoundPackage, VersionBump, VersionBumps } from './version-bumps.types.js';
 
 /**
  * Options for finding the version bumps.
@@ -34,7 +43,8 @@ export interface FindBumpsOptions {
  *
  * A package without a manifest or a valid version at the commit is new and
  * counts as bumped. Build metadata does not count, as SemVer gives versions
- * that differ only in it the same precedence.
+ * that differ only in it the same precedence. Private packages that do not
+ * count are only listed if their version went up; they are not checked.
  *
  * @param packages - The packages, sorted by path.
  * @param options - The commit, the template, and the filters.
@@ -45,44 +55,84 @@ export async function findBumps(packages: FoundPackage[], options: FindBumpsOpti
   const bumps: VersionBump[] = [];
   const excludedPrivate: string[] = [];
 
-  for (const pkg of packages) {
-    const current = parseCurrentVersion(pkg);
-    const previousVersion = await readBaseVersion(pkg, options.sha);
-    if (previousVersion !== undefined) {
-      const order = compareVersions(current.version, previousVersion);
-      if (order === 0) continue;
-      if (order < 0) {
-        throw new Error(
-          `${pkg.name} in ${pkg.path} went from ${previousVersion} down to ${current.version}. Release tools do not lower versions; check the bump.`,
-        );
-      }
-    }
+  const parsed = packages.map(pkg => ({ pkg, current: parseCurrentVersion(pkg) }));
 
+  const entries = await readBaseVersions(parsed, options.sha);
+  for (const { pkg, current, base } of entries) {
+    const order = base.version === undefined ? 1 : compareVersions(current.version, base.version);
+    if (order === 0) continue;
     if (pkg.private && !options.includePrivate) {
-      excludedPrivate.push(pkg.name);
+      if (order > 0) excludedPrivate.push(pkg.name);
       continue;
     }
-    if (current.isPrerelease && !options.allowPrerelease) {
-      throw new Error(
-        `${pkg.name} was bumped to the prerelease ${current.version}. Set "allow-prerelease: true" to release prereleases.`,
-      );
-    }
-
-    bumps.push({
-      name: pkg.name,
-      path: pkg.path,
-      dir: pkg.dir ?? '',
-      // eslint-disable-next-line unicorn/no-null -- JSON output: a new package has no previous version
-      previousVersion: previousVersion ?? null,
-      version: current.version,
-      prerelease: current.isPrerelease,
-      private: pkg.private,
-      tag: buildTag(pkg, current.version, options.template),
-    });
+    bumps.push(toBump(pkg, current, base, options));
   }
 
   assertUniqueTags(bumps, options.template);
   return { bumps, excludedPrivate };
+}
+
+/**
+ * Checks a package whose version differs from the base, and builds its bump.
+ *
+ * @param pkg - The package.
+ * @param current - The parsed version in the working tree.
+ * @param base - The version at the base.
+ * @param options - The commit, the template, and the filters.
+ * @returns The bump.
+ * @throws {Error} if the version went down, a prerelease is not allowed, or the tag cannot be built.
+ */
+function toBump(pkg: FoundPackage, current: ParsedVersion, base: BaseVersion, options: FindBumpsOptions): VersionBump {
+  const previousVersion = base.version;
+  if (previousVersion === undefined) {
+    if (base.exists) {
+      warning(`${pkg.name} in ${pkg.path} has no valid version at ${options.sha}; it counts as new.`, {
+        title: 'No Previous Version',
+      });
+    }
+  } else if (compareVersions(current.version, previousVersion) < 0) {
+    throw new Error(
+      `${pkg.name} in ${pkg.path} went from ${previousVersion} down to ${current.version}. Release tools do not lower versions; check the bump.`,
+    );
+  }
+  if (!options.allowPrerelease && current.isPrerelease) {
+    throw new Error(
+      `${pkg.name} was bumped to the prerelease ${current.version}. Set "allow-prerelease: true" to release prereleases.`,
+    );
+  }
+
+  return {
+    name: pkg.name,
+    path: pkg.path,
+    dir: pkg.dir ?? '',
+    // eslint-disable-next-line unicorn/no-null -- JSON output: a new package has no previous version
+    previousVersion: previousVersion ?? null,
+    version: current.version,
+    prerelease: current.isPrerelease,
+    private: pkg.private,
+    tag: buildTag(pkg, current.version, options.template),
+  };
+}
+
+/**
+ * Reads the versions of the packages at a commit, a few packages at a time.
+ *
+ * @param entries - The packages with their parsed versions.
+ * @param sha - The commit to read from.
+ * @returns The entries with their versions at the commit, in the same order.
+ */
+async function readBaseVersions<T extends { pkg: FoundPackage }>(
+  entries: T[],
+  sha: string,
+): Promise<(T & { base: BaseVersion })[]> {
+  const result: (T & { base: BaseVersion })[] = [];
+  for (let start = 0; start < entries.length; start += BASE_READ_CONCURRENCY) {
+    const batch = entries.slice(start, start + BASE_READ_CONCURRENCY);
+    result.push(
+      ...(await Promise.all(batch.map(async entry => ({ ...entry, base: await readBaseVersion(entry.pkg, sha) })))),
+    );
+  }
+  return result;
 }
 
 /**
@@ -92,7 +142,7 @@ export async function findBumps(packages: FoundPackage[], options: FindBumpsOpti
  * @returns The parsed version.
  * @throws {Error} if the version is not a SemVer version.
  */
-function parseCurrentVersion(pkg: FoundPackage): ReturnType<typeof parseVersion> {
+function parseCurrentVersion(pkg: FoundPackage): ParsedVersion {
   try {
     return parseVersion(pkg.version);
   } catch (error) {

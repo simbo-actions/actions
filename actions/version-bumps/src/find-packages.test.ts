@@ -93,6 +93,19 @@ describe('findPackages', () => {
     expect(result.packages.map(({ path }) => path)).toEqual(['packages/a']);
   });
 
+  it('finds a package in a folder whose name starts with two dots', async () => {
+    const { dir } = await createRepo(packageFiles('..config', { name: 'config', version: '1.0.0' }));
+    const result = await findPackages(join(dir, '..config'), { includeRoot: false });
+    expect(result.root).toBe(join(dir, '..config'));
+  });
+
+  it('fails for a working directory that does not exist', async () => {
+    const { dir } = await createRepo(packageFiles('.', { name: 'single', version: '1.0.0' }));
+    await expect(findPackages(join(dir, 'missing'), { includeRoot: false })).rejects.toThrow(
+      `The working directory "${join(dir, 'missing')}" does not exist. Set "working-directory"`,
+    );
+  });
+
   it('fails for a workspace without a README', async () => {
     const { dir } = await createRepo(monorepoFiles({ 'packages/a': { name: 'a', version: '1.0.0' } }));
     await rm(join(dir, 'packages/a/README.md'));

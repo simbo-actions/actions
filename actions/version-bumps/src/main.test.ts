@@ -1,5 +1,6 @@
 import { info, setOutput } from '@actions/core';
 import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
+import { parseTagTemplate } from '@simbo/release-tag';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { monorepoFiles, packageFiles } from '../tests/fixtures.js';
@@ -10,6 +11,10 @@ import { writeSummary } from './summary.js';
 import type { ParsedActionInputs } from './version-bumps.types.js';
 
 vi.mock('@actions/core', () => ({ info: vi.fn(), setOutput: vi.fn(), warning: vi.fn() }));
+vi.mock('@simbo/release-tag', async importOriginal => {
+  const original = await importOriginal<typeof import('@simbo/release-tag')>();
+  return { ...original, parseTagTemplate: vi.fn(original.parseTagTemplate) };
+});
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./summary.js', () => ({ writeSummary: vi.fn() }));
 
@@ -143,5 +148,13 @@ describe('main', () => {
   it('fails for an invalid tag template before reading the repository', async () => {
     inputs({ tagFormat: '{name}/v', workingDirectory: '/nonexistent' });
     await expect(main()).rejects.toThrow('Invalid input "tag-format":');
+  });
+
+  it('passes on unexpected errors while parsing the tag template', async () => {
+    vi.mocked(parseTagTemplate).mockImplementationOnce(() => {
+      throw new TypeError('unexpected');
+    });
+    inputs();
+    await expect(main()).rejects.toThrow(new TypeError('unexpected'));
   });
 });

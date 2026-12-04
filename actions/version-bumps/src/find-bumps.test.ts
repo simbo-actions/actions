@@ -1,10 +1,16 @@
-import { parseTagTemplate } from '@simbo/release-tag';
+import { warning } from '@actions/core';
+import { formatTag, parseTagTemplate } from '@simbo/release-tag';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findBumps, type FindBumpsOptions } from './find-bumps.js';
 import { readBaseVersion } from './read-base-version.js';
 import type { FoundPackage } from './version-bumps.types.js';
 
+vi.mock('@actions/core', () => ({ warning: vi.fn() }));
+vi.mock('@simbo/release-tag', async importOriginal => {
+  const original = await importOriginal<typeof import('@simbo/release-tag')>();
+  return { ...original, formatTag: vi.fn(original.formatTag) };
+});
 vi.mock('./read-base-version.js', () => ({ readBaseVersion: vi.fn() }));
 
 const SHA = 'a'.repeat(40);
@@ -33,10 +39,14 @@ function pkg(name: string, version: string, fields: Partial<FoundPackage> = {}):
 /**
  * Sets the versions at the base, by package name.
  *
- * @param versions - The versions; a missing name has no manifest at the base.
+ * @param versions - The versions; a missing name has no manifest at the base, `null` one without a valid version.
  */
-function base(versions: Record<string, string>): void {
-  vi.mocked(readBaseVersion).mockImplementation(async ({ name }) => versions[name]);
+function base(versions: Record<string, string | null>): void {
+  vi.mocked(readBaseVersion).mockImplementation(async ({ name }) => {
+    return name in versions
+      ? { exists: true, version: versions[name] ?? undefined }
+      : { exists: false, version: undefined };
+  });
 }
 
 /**
@@ -90,6 +100,27 @@ describe('findBumps', () => {
     base({});
     const { bumps } = await findBumps([pkg('a', '0.1.0')], options());
     expect(bumps).toMatchObject([{ previousVersion: null, version: '0.1.0', tag: 'a/v0.1.0' }]);
+    expect(warning).not.toHaveBeenCalled();
+  });
+
+  it('counts a package without a valid version at the base as new, with a warning', async () => {
+    base({ a: null });
+    const { bumps } = await findBumps([pkg('a', '1.0.0')], options());
+    expect(bumps).toMatchObject([{ previousVersion: null, version: '1.0.0' }]);
+    expect(warning).toHaveBeenCalledWith(`a in packages/a has no valid version at ${SHA}; it counts as new.`, {
+      title: 'No Previous Version',
+    });
+  });
+
+  it('reads the base versions in batches and keeps the order', async () => {
+    base({});
+    const names = Array.from({ length: 20 }, (_, index) => `p${String(index).padStart(2, '0')}`);
+    const { bumps } = await findBumps(
+      names.map(name => pkg(name, '1.0.0')),
+      options(),
+    );
+    expect(bumps.map(({ name }) => name)).toEqual(names);
+    expect(readBaseVersion).toHaveBeenCalledTimes(names.length);
   });
 
   it('builds tags with every placeholder', async () => {
@@ -154,13 +185,19 @@ describe('findBumps', () => {
     ]);
   });
 
-  it('leaves out private packages if they do not count', async () => {
-    base({ b: '1.0.0' });
+  it('leaves out private packages if they do not count, without checking them', async () => {
+    base({ b: '1.0.0', c: '2.0.0', d: null });
     const result = await findBumps(
-      [pkg('a', '1.0.0', { private: true }), pkg('b', '1.0.0', { private: true })],
+      [
+        pkg('a', '1.0.0', { private: true }),
+        pkg('b', '1.0.0', { private: true }),
+        pkg('c', '1.0.0', { private: true }),
+        pkg('d', '2.0.0-beta.1', { private: true }),
+      ],
       options({ includePrivate: false }),
     );
-    expect(result).toEqual({ bumps: [], excludedPrivate: ['a'] });
+    expect(result).toEqual({ bumps: [], excludedPrivate: ['a', 'd'] });
+    expect(warning).not.toHaveBeenCalled();
   });
 
   it('fails for a prerelease unless allowed', async () => {
@@ -185,5 +222,13 @@ describe('findBumps', () => {
     await expect(
       findBumps([pkg('@one/a', '1.0.0'), pkg('@two/a', '1.0.0')], options({ format: '{slug}/v{version}' })),
     ).rejects.toThrow(/^The tag "a\/v1\.0\.0" would be created for @one\/a and @two\/a\.$/);
+  });
+
+  it('passes on unexpected errors while building a tag', async () => {
+    base({});
+    vi.mocked(formatTag).mockImplementationOnce(() => {
+      throw new TypeError('unexpected');
+    });
+    await expect(findBumps([pkg('a', '1.0.0')], options())).rejects.toThrow(new TypeError('unexpected'));
   });
 });

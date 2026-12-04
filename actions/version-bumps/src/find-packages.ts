@@ -1,5 +1,5 @@
-import { realpath } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { realpath, stat } from 'node:fs/promises';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { findPackageRoot, getWorkspaceMetadata, readWorkspaces, type WorkspaceMetadata } from '@simbo/monorepo-utils';
@@ -15,13 +15,19 @@ import type { FoundPackage, FoundPackages } from './version-bumps.types.js';
  * @param options - Whether the root package of a monorepo counts.
  * @param options.includeRoot - Whether the root package of a monorepo counts.
  * @returns The root and the packages, sorted by path.
- * @throws {Error} if the directory is not inside a Git repository, no package contains it, the package is outside the Git repository, or a package cannot be read.
+ * @throws {Error} if the directory does not exist or is not inside a Git repository, no package contains it, the package is outside the Git repository, or a package cannot be read.
  */
 export async function findPackages(
   workingDirectory: string,
   options: { includeRoot: boolean },
 ): Promise<FoundPackages> {
   const workingDir = resolve(workingDirectory);
+  if (!(await isDirectory(workingDir))) {
+    throw new Error(
+      `The working directory "${workingDirectory}" does not exist. Set "working-directory" to a directory inside the checked out repository.`,
+    );
+  }
+
   const gitRoot = await findGitRepositoryRoot(workingDir);
   if (gitRoot === undefined) {
     throw new Error(
@@ -53,6 +59,20 @@ export async function findPackages(
 }
 
 /**
+ * Checks whether a path is an existing directory.
+ *
+ * @param path - The path.
+ * @returns Whether the path is a directory.
+ */
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Checks whether a path is the directory or inside it.
  *
  * @param directory - The absolute directory.
@@ -61,7 +81,7 @@ export async function findPackages(
  */
 function isInside(directory: string, path: string): boolean {
   const relativePath = relative(directory, path);
-  return !relativePath.startsWith('..') && !isAbsolute(relativePath);
+  return relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath);
 }
 
 /**
