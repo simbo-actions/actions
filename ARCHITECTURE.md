@@ -593,6 +593,9 @@ with the reason as comment:
 
 Accepted findings of osv-scanner are listed in
 [`osv-scanner.toml`](osv-scanner.toml), each with a reason and an expiry date.  
+The own `@simbo` packages have permanent license overrides there instead: all
+are MIT, and deps.dev, where osv-scanner takes licenses from, lists new versions
+only hours to days after their release.  
 Security fixes of indirect dependencies are set as `overrides` in
 [`pnpm-workspace.yaml`](pnpm-workspace.yaml).
 
