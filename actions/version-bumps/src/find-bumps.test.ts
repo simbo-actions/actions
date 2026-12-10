@@ -198,6 +198,16 @@ describe('findBumps', () => {
     expect(warning).not.toHaveBeenCalled();
   });
 
+  it('does not fail for an invalid private package that does not count', async () => {
+    base({ b: '1.0.0' });
+    vi.mocked(readBaseVersion).mockRejectedValueOnce(new Error('broken manifest'));
+    const result = await findBumps(
+      [pkg('a', '1.0.0', { private: true }), pkg('b', '1.0', { private: true })],
+      options({ includePrivate: false }),
+    );
+    expect(result).toEqual({ bumps: [], excludedPrivate: [] });
+  });
+
   it('fails for a prerelease unless allowed', async () => {
     base({ a: '1.0.0' });
     await expect(findBumps([pkg('a', '2.0.0-beta.1')], options())).rejects.toThrow(

@@ -4,7 +4,7 @@ import { parseTagTemplate, TagTemplateError } from '@simbo/release-tag';
 
 import { parseActionInputs } from './action-inputs.js';
 import { findBumps } from './find-bumps.js';
-import { findPackages } from './find-packages.js';
+import { findPackages, findRepository } from './find-packages.js';
 import { resolveBase } from './resolve-base.js';
 import { writeSummary } from './summary.js';
 import { SHORT_SHA_LENGTH } from './version-bumps-constants.js';
@@ -27,8 +27,9 @@ export async function main(): Promise<void> {
     throw new Error(`Invalid input "tag-format": ${error.message}`, { cause: error });
   }
 
-  const { root, packages } = await findPackages(inputs.workingDirectory, { includeRoot: inputs.includeRoot });
-  const sha = await resolveBase(inputs.base, root);
+  const repository = await findRepository(inputs.workingDirectory);
+  const sha = await resolveBase(inputs.base, repository.workingDir);
+  const { packages } = await findPackages(repository, { includeRoot: inputs.includeRoot });
   const result = await findBumps(packages, {
     sha,
     template,

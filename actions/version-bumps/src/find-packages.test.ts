@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { monorepoFiles, packageFiles } from '../tests/fixtures.js';
 
-import { findPackages } from './find-packages.js';
+import { findPackages, findRepository } from './find-packages.js';
+import type { FoundPackages } from './version-bumps.types.js';
 
 let repo: GitFixture | undefined;
 
@@ -25,6 +26,18 @@ async function createRepo(files: Record<string, string>): Promise<GitFixture> {
   return repo;
 }
 
+/**
+ * Finds the repository from a working directory and its packages.
+ *
+ * @param workingDirectory - The working directory.
+ * @param options - Whether the root package of a monorepo counts.
+ * @param options.includeRoot - Whether the root package of a monorepo counts.
+ * @returns The root and the packages.
+ */
+async function find(workingDirectory: string, options: { includeRoot: boolean }): Promise<FoundPackages> {
+  return findPackages(await findRepository(workingDirectory), options);
+}
+
 afterEach(async () => {
   vi.unstubAllEnvs();
   await repo?.cleanup();
@@ -39,7 +52,7 @@ describe('findPackages', () => {
         'packages/a': { name: '@scope/a', version: '2.0.0' },
       }),
     );
-    expect(await findPackages(join(dir, 'packages/a'), { includeRoot: false })).toEqual({
+    expect(await find(join(dir, 'packages/a'), { includeRoot: false })).toEqual({
       root: dir,
       monorepo: true,
       packages: [
@@ -67,7 +80,7 @@ describe('findPackages', () => {
     const { dir } = await createRepo(
       monorepoFiles({ 'packages/a': { name: 'a', version: '1.0.0' } }, { name: 'root', version: '3.0.0' }),
     );
-    const { packages } = await findPackages(dir, { includeRoot: true });
+    const { packages } = await find(dir, { includeRoot: true });
     expect(packages.map(({ name, path, dir: folder }) => ({ name, path, dir: folder }))).toEqual([
       { name: 'root', path: '.', dir: undefined },
       { name: 'a', path: 'packages/a', dir: 'a' },
@@ -76,7 +89,7 @@ describe('findPackages', () => {
 
   it('finds the single package outside a monorepo', async () => {
     const { dir } = await createRepo({ ...packageFiles('.', { name: 'single', version: '1.0.0' }), 'src/a.ts': '' });
-    expect(await findPackages(join(dir, 'src'), { includeRoot: false })).toEqual({
+    expect(await find(join(dir, 'src'), { includeRoot: false })).toEqual({
       root: dir,
       monorepo: false,
       packages: [{ name: 'single', version: '1.0.0', private: false, path: '.', dir: undefined, absolutePath: dir }],
@@ -88,20 +101,20 @@ describe('findPackages', () => {
     const { dir } = await createRepo(
       Object.fromEntries(Object.entries(files).map(([path, content]) => [`js/${path}`, content])),
     );
-    const result = await findPackages(join(dir, 'js'), { includeRoot: false });
+    const result = await find(join(dir, 'js'), { includeRoot: false });
     expect(result.root).toBe(join(dir, 'js'));
     expect(result.packages.map(({ path }) => path)).toEqual(['packages/a']);
   });
 
   it('finds a package in a folder whose name starts with two dots', async () => {
     const { dir } = await createRepo(packageFiles('..config', { name: 'config', version: '1.0.0' }));
-    const result = await findPackages(join(dir, '..config'), { includeRoot: false });
+    const result = await find(join(dir, '..config'), { includeRoot: false });
     expect(result.root).toBe(join(dir, '..config'));
   });
 
   it('fails for a working directory that does not exist', async () => {
     const { dir } = await createRepo(packageFiles('.', { name: 'single', version: '1.0.0' }));
-    await expect(findPackages(join(dir, 'missing'), { includeRoot: false })).rejects.toThrow(
+    await expect(find(join(dir, 'missing'), { includeRoot: false })).rejects.toThrow(
       `The working directory "${join(dir, 'missing')}" does not exist. Set "working-directory"`,
     );
   });
@@ -109,13 +122,13 @@ describe('findPackages', () => {
   it('fails for a workspace without a README', async () => {
     const { dir } = await createRepo(monorepoFiles({ 'packages/a': { name: 'a', version: '1.0.0' } }));
     await rm(join(dir, 'packages/a/README.md'));
-    await expect(findPackages(dir, { includeRoot: false })).rejects.toThrow('packages/a');
+    await expect(find(dir, { includeRoot: false })).rejects.toThrow('packages/a');
   });
 
   it('fails outside a Git repository', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'version-bumps-'));
     try {
-      await expect(findPackages(dir, { includeRoot: false })).rejects.toThrow(
+      await expect(find(dir, { includeRoot: false })).rejects.toThrow(
         `"${dir}" is not inside a Git repository. Check out the repository first`,
       );
     } finally {
@@ -125,7 +138,7 @@ describe('findPackages', () => {
 
   it('fails without a package', async () => {
     const { dir } = await createRepo({ 'README.md': '# Test\n' });
-    await expect(findPackages(dir, { includeRoot: false })).rejects.toThrow(
+    await expect(find(dir, { includeRoot: false })).rejects.toThrow(
       `No package.json found from "${dir}". Set "working-directory"`,
     );
   });
@@ -144,7 +157,7 @@ describe('findPackages', () => {
       // The fixture lives in its own temporary folder; nest a repository in the package instead.
       const nested = join(parent, 'repo');
       await repo.git(['clone', '--quiet', repo.dir, nested]);
-      await expect(findPackages(nested, { includeRoot: false })).rejects.toThrow('is outside the Git repository at');
+      await expect(find(nested, { includeRoot: false })).rejects.toThrow('is outside the Git repository at');
     } finally {
       await rm(parent, { recursive: true, force: true });
     }

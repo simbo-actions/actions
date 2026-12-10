@@ -6,23 +6,16 @@ import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { findPackageRoot, getWorkspaceMetadata, readWorkspaces, type WorkspaceMetadata } from '@simbo/monorepo-utils';
 import isPathInside from 'is-path-inside';
 
-import type { FoundPackage, FoundPackages } from './version-bumps.types.js';
+import type { FoundPackage, FoundPackages, Repository } from './version-bumps.types.js';
 
 /**
- * Finds the packages of the repository that contains the working directory:
- * the workspaces of a monorepo, optionally with its root package, or else the
- * nearest package.
+ * Finds the Git repository that contains the working directory.
  *
- * @param workingDirectory - A directory inside the repository.
- * @param options - Whether the root package of a monorepo counts.
- * @param options.includeRoot - Whether the root package of a monorepo counts.
- * @returns The root and the packages, sorted by path.
- * @throws {Error} if the directory does not exist or is not inside a Git repository, no package contains it, the package is outside the Git repository, or a package cannot be read.
+ * @param workingDirectory - A directory inside the repository, as given.
+ * @returns The working directory as given and as absolute path, and the root of the Git repository.
+ * @throws {Error} if the directory does not exist or is not inside a Git repository.
  */
-export async function findPackages(
-  workingDirectory: string,
-  options: { includeRoot: boolean },
-): Promise<FoundPackages> {
+export async function findRepository(workingDirectory: string): Promise<Repository> {
   const workingDir = resolve(workingDirectory);
   if (!(await isDirectory(workingDir))) {
     throw new Error(
@@ -36,7 +29,22 @@ export async function findPackages(
       `"${workingDirectory}" is not inside a Git repository. Check out the repository first, for example with actions/checkout.`,
     );
   }
+  return { workingDirectory, workingDir, gitRoot };
+}
 
+/**
+ * Finds the packages of the repository that contains the working directory:
+ * the workspaces of a monorepo, optionally with its root package, or else the
+ * nearest package.
+ *
+ * @param repository - The repository, as found by `findRepository()`.
+ * @param options - Whether the root package of a monorepo counts.
+ * @param options.includeRoot - Whether the root package of a monorepo counts.
+ * @returns The root and the packages, sorted by path.
+ * @throws {Error} if no package contains the working directory, the package is outside the Git repository, or a package cannot be read.
+ */
+export async function findPackages(repository: Repository, options: { includeRoot: boolean }): Promise<FoundPackages> {
+  const { workingDirectory, workingDir, gitRoot } = repository;
   const packageRoot = await findPackageRoot({ workingDir });
   if (packageRoot === undefined) {
     throw new Error(

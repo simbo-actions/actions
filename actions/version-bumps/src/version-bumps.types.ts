@@ -39,6 +39,26 @@ export interface ParsedActionInputs {
 }
 
 /**
+ * The Git repository that contains the working directory.
+ */
+export interface Repository {
+  /**
+   * The working directory, as given.
+   */
+  workingDirectory: string;
+
+  /**
+   * The absolute path of the working directory.
+   */
+  workingDir: string;
+
+  /**
+   * The absolute path of the root of the Git repository, with symbolic links resolved.
+   */
+  gitRoot: string;
+}
+
+/**
  * A package of the repository, as found in the working tree.
  */
 export interface FoundPackage {

@@ -33,20 +33,22 @@ so the publish workflow can split every tag again.
 ## How It Works
 
 1. Parses the template in `tag-format`.
-2. Finds the packages from `working-directory`:
+2. Resolves `base` to a commit in the Git repository of `working-directory`.
+3. Finds the packages from `working-directory`:
    - in a monorepo (npm, pnpm, Yarn, Bun, Lerna, or Rush workspaces), its
      workspaces, and with `include-root` also its root package;
    - otherwise the nearest package.
-3. Resolves `base` to a commit and reads the `package.json` of every package at
-   that commit.
+
+   It reads the `package.json` of every package at the base commit.
+
 4. Compares the versions by [SemVer 2.0.0](https://semver.org/) precedence:
    - a higher version is a bump;
    - a package without a manifest or a valid version at the base is new and
      counts as a bump;
    - a version that differs only in build metadata, like `1.2.3+sha.5`, is not;
    - a lower version fails the action.
-5. Leaves out private packages if `include-private` is `false`, and fails on a
-   prerelease unless `allow-prerelease` is `true`.
+5. Leaves out private packages if `include-private` is `false`, without checking
+   them, and fails on a prerelease unless `allow-prerelease` is `true`.
 6. Builds a tag for every bump and fails if two bumps get the same tag.
 7. Sets the outputs and shows the bumps in the job summary.  
    Fails if no package is bumped, unless `fail-on-none` is `false`.
@@ -241,9 +243,11 @@ The job needs `contents: read` for the checkout.
   and the Git history, and has no network access.
 - **No code from the repository:** it runs no package manager and no script of
   the checked-out repository.
-- **Safe values:** tags are valid Git tag names, and `dir` contains only
-  lowercase letters, digits, `.`, `_`, and `-`. Still pass outputs to scripts
-  via `env`, never via `${{ }}` inside a script.
+- **Safe values:** tags are valid Git tag names, and the parts the template uses
+  are checked: `{dir}` and `{slug}` contain only lowercase letters, digits, `.`,
+  `_`, and `-`. The fields `name`, `path`, and `dir` of `packages` come from the
+  repository as they are when the template does not use them. Pass outputs to
+  scripts via `env`, never via `${{ }}` inside a script.
 - **Output:** names and versions in the job summary are escaped.
 - **Verifying a release:** pin the action by the commit SHA of a release tag.  
   Every release has an archive with a `SHA256SUMS` file and build provenance:

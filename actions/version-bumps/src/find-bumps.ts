@@ -7,6 +7,7 @@ import {
   type ParsedVersion,
   type TagTemplate,
 } from '@simbo/release-tag';
+import pMap from 'p-map';
 
 import { readBaseVersion } from './read-base-version.js';
 import { BASE_READ_CONCURRENCY } from './version-bumps-constants.js';
@@ -52,23 +53,26 @@ export interface FindBumpsOptions {
  * @throws {Error} if a version is invalid or went down, a prerelease is not allowed, or a tag cannot be built or is not unique.
  */
 export async function findBumps(packages: FoundPackage[], options: FindBumpsOptions): Promise<VersionBumps> {
+  const isExcluded = (pkg: FoundPackage): boolean => pkg.private && !options.includePrivate;
+  const counted = packages.filter(pkg => !isExcluded(pkg)).map(pkg => ({ pkg, current: parseCurrentVersion(pkg) }));
+  const excluded = packages.filter(pkg => isExcluded(pkg));
+
+  const entries = await pMap(
+    counted,
+    async entry => ({ ...entry, base: await readBaseVersion(entry.pkg, options.sha) }),
+    {
+      concurrency: BASE_READ_CONCURRENCY,
+    },
+  );
   const bumps: VersionBump[] = [];
-  const excludedPrivate: string[] = [];
-
-  const parsed = packages.map(pkg => ({ pkg, current: parseCurrentVersion(pkg) }));
-
-  const entries = await readBaseVersions(parsed, options.sha);
   for (const { pkg, current, base } of entries) {
     const order = base.version === undefined ? 1 : compareVersions(current.version, base.version);
-    if (order === 0) continue;
-    if (pkg.private && !options.includePrivate) {
-      if (order > 0) excludedPrivate.push(pkg.name);
-      continue;
-    }
-    bumps.push(toBump(pkg, current, base, options));
+    if (order !== 0) bumps.push(toBump(pkg, current, base, order, options));
   }
-
   assertUniqueTags(bumps, options.template);
+
+  const raised = await pMap(excluded, async pkg => wasRaised(pkg, options.sha), { concurrency: BASE_READ_CONCURRENCY });
+  const excludedPrivate = excluded.filter((_, index) => raised[index]).map(({ name }) => name);
   return { bumps, excludedPrivate };
 }
 
@@ -78,22 +82,28 @@ export async function findBumps(packages: FoundPackage[], options: FindBumpsOpti
  * @param pkg - The package.
  * @param current - The parsed version in the working tree.
  * @param base - The version at the base.
+ * @param order - The order of the version against the base: `1` if higher or new, `-1` if lower.
  * @param options - The commit, the template, and the filters.
  * @returns The bump.
  * @throws {Error} if the version went down, a prerelease is not allowed, or the tag cannot be built.
  */
-function toBump(pkg: FoundPackage, current: ParsedVersion, base: BaseVersion, options: FindBumpsOptions): VersionBump {
+function toBump(
+  pkg: FoundPackage,
+  current: ParsedVersion,
+  base: BaseVersion,
+  order: number,
+  options: FindBumpsOptions,
+): VersionBump {
   const previousVersion = base.version;
-  if (previousVersion === undefined) {
-    if (base.exists) {
-      warning(`${pkg.name} in ${pkg.path} has no valid version at ${options.sha}; it counts as new.`, {
-        title: 'No Previous Version',
-      });
-    }
-  } else if (compareVersions(current.version, previousVersion) < 0) {
+  if (previousVersion !== undefined && order < 0) {
     throw new Error(
       `${pkg.name} in ${pkg.path} went from ${previousVersion} down to ${current.version}. Release tools do not lower versions; check the bump.`,
     );
+  }
+  if (previousVersion === undefined && base.exists) {
+    warning(`${pkg.name} in ${pkg.path} has no valid version at ${options.sha}; it counts as new.`, {
+      title: 'No Previous Version',
+    });
   }
   if (!options.allowPrerelease && current.isPrerelease) {
     throw new Error(
@@ -115,24 +125,21 @@ function toBump(pkg: FoundPackage, current: ParsedVersion, base: BaseVersion, op
 }
 
 /**
- * Reads the versions of the packages at a commit, a few packages at a time.
+ * Checks whether the version of a private package that does not count went
+ * up, for the summary. The package is not checked: an invalid version or
+ * manifest only means that it is not listed.
  *
- * @param entries - The packages with their parsed versions.
- * @param sha - The commit to read from.
- * @returns The entries with their versions at the commit, in the same order.
+ * @param pkg - The package.
+ * @param sha - The commit to compare with.
+ * @returns Whether the version is new or higher than at the commit.
  */
-async function readBaseVersions<T extends { pkg: FoundPackage }>(
-  entries: T[],
-  sha: string,
-): Promise<(T & { base: BaseVersion })[]> {
-  const result: (T & { base: BaseVersion })[] = [];
-  for (let start = 0; start < entries.length; start += BASE_READ_CONCURRENCY) {
-    const batch = entries.slice(start, start + BASE_READ_CONCURRENCY);
-    result.push(
-      ...(await Promise.all(batch.map(async entry => ({ ...entry, base: await readBaseVersion(entry.pkg, sha) })))),
-    );
+async function wasRaised(pkg: FoundPackage, sha: string): Promise<boolean> {
+  try {
+    const { version } = await readBaseVersion(pkg, sha);
+    return version === undefined || compareVersions(pkg.version, version) > 0;
+  } catch {
+    return false;
   }
-  return result;
 }
 
 /**
