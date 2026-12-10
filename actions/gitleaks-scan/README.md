@@ -43,7 +43,8 @@ This action runs it as a single step:
    of the working tree.
 5. Reports every finding as annotation at its file and line, so that it shows in
    the pull request diff, and lists the findings in the job summary, together
-   with what was scanned.  
+   with what was scanned. A finding in a file outside of the workspace is
+   annotated without a location and names its file and line in the message.  
    Secrets are redacted; author names and emails are left out.
 6. Fails if anything was found, unless `fail-on-findings` is `false`.  
    The SARIF report stays available as output.
@@ -205,8 +206,8 @@ jobs:
 | `baseline-path`     | A Gitleaks report, relative to `working-directory`, whose findings are ignored                             | false    |         |
 | `fail-on-findings`  | Whether findings fail the action; with `false`, they are reported as warnings                              | false    | `true`  |
 
-A `config` or `baseline-path` that does not exist fails the action before the
-scan.
+A `config` or `baseline-path` that is not a readable file, for example because
+it does not exist or is a directory, fails the action before the scan.
 
 The Gitleaks version is intentionally not an input: only the pinned and verified
 version runs.  

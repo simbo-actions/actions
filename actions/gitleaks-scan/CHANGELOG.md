@@ -1,5 +1,35 @@
 # gitleaks-scan
 
+## 1.0.7
+
+### Patch Changes
+
+- 3121477: Annotate findings in files outside of the workspace without a
+  location.
+
+  - Such a finding got an annotation with a `../` path that GitHub cannot show.
+    Its annotation now has no file and line; the message names the file and line
+    instead.
+  - The check whether a file is inside the workspace uses `is-path-inside`,
+    which is bundled, so a directory such as `..config` still counts as inside.
+  - Workspace and working directory are compared with symbolic links resolved,
+    so a workspace path with a symbolic link does not put every finding outside.
+  - The README describes annotations of findings outside of the workspace.
+
+- 3121477: Check that the `config` and `baseline-path` inputs are readable
+  files.
+
+  - The check used to accept any existing path, so a directory only failed later
+    inside Gitleaks with a less clear message.
+  - It now uses `isReadableFile` from `@simbo/accessible`, which is bundled.
+  - The README names directories as invalid input.
+  - The error message is now
+    `Invalid input "<input>": "<path>" is not a readable file in "<working-directory>".`
+
+  A workflow that passes a directory to one of these inputs now fails early,
+  before Gitleaks is installed, with the new message. Workflows with valid files
+  are not affected.
+
 ## 1.0.6
 
 ### Patch Changes
