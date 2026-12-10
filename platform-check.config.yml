@@ -7,3 +7,9 @@ droppedNodeLines:
     reason: The runner offers no Node.js 22 runtime to actions.
   - major: 26
     reason: The runner offers no Node.js 26 runtime to actions yet.
+
+# The workspaces use only the Node.js preset. Checking the browser and universal
+# presets would also need `web-features` as a dependency of the root.
+presets:
+  - config: '@simbo/tsconfig/node'
+    platform: node
