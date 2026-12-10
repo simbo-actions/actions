@@ -342,6 +342,15 @@ describe('getFilesToCommit', () => {
       );
     });
 
+    it('accepts files in a directory whose name starts with two dots', async () => {
+      await mkdir(join(fixture.dir, '..config'));
+      await writeFile(join(fixture.dir, '..config', 'file.txt'), 'config');
+      expect(await collect(fixture, 'none', { additionsList: ['..config/file.txt'] })).toEqual({
+        additions: { '..config/file.txt': 'config' },
+        deletions: [],
+      });
+    });
+
     it('rejects paths that are both added and deleted', async () => {
       await expect(
         collect(fixture, 'none', { additionsList: ['keep.txt'], deletionsList: ['keep.txt'] }),
