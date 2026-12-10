@@ -165,7 +165,7 @@ jobs:
           permission-administration: write
 
       - name: ⚙️ Apply Repository Settings
-        uses: simbo-actions/apply-repository-settings@787b65f54a5fc38aa651d8e29b93c8d1f1c05c92 # v1.0.8
+        uses: simbo-actions/apply-repository-settings@1deb6ed97591a653cd79643e0b4b540b9e2dcbf9 # v1.0.9
         with:
           token: ${{ steps.app-token-configure.outputs.token }}
           repository: ${{ env.REPOSITORY }}
@@ -200,7 +200,7 @@ jobs:
           cp -R "${FROM}/." "${TO}/"
 
       - name: 💾 Commit Changes
-        uses: simbo-actions/signed-commit@a5767f234c5a83d87f62312665f6861bec920558 # v2.0.5
+        uses: simbo-actions/signed-commit@1a766a373931ba4c0c000071602bfb3bd5613880 # v2.0.6
         with:
           token: ${{ steps.app-token.outputs.token }}
           repository: ${{ env.REPOSITORY }}
