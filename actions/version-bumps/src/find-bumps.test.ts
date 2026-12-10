@@ -42,11 +42,9 @@ function pkg(name: string, version: string, fields: Partial<FoundPackage> = {}):
  * @param versions - The versions; a missing name has no manifest at the base, `null` one without a valid version.
  */
 function base(versions: Record<string, string | null>): void {
-  vi.mocked(readBaseVersion).mockImplementation(async ({ name }) => {
-    return name in versions
-      ? { exists: true, version: versions[name] ?? undefined }
-      : { exists: false, version: undefined };
-  });
+  vi.mocked(readBaseVersion).mockImplementation(async ({ name }) =>
+    name in versions ? { exists: true, version: versions[name] ?? undefined } : { exists: false, version: undefined },
+  );
 }
 
 /**
