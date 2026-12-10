@@ -20,7 +20,7 @@ How this fits together: [How It Works](#how-it-works).
 
 <!-- PACKAGES -->
 
-There are currently _**10**_ GitHub Actions in this organization.
+There are currently _**11**_ GitHub Actions in this organization.
 
 - ### **Apply Repository Settings (GitHub Action)**
 
@@ -133,6 +133,20 @@ There are currently _**10**_ GitHub Actions in this organization.
   [README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo-actions/parse-release-tag/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/parse-release-tag/releases)
+
+- ### **Platform Check (GitHub Action)**
+
+  > A GitHub Action to check whether Node.js and ECMAScript targets are still
+  > current, with findings tracked in an issue.
+
+  ⚙️ **`simbo-actions/platform-check@<SHA> # v0.0.0`**
+
+  Latest Version: `0.0.0`
+
+  [Repository](https://github.com/simbo-actions/platform-check)  • 
+  [README.md](https://github.com/simbo-actions/platform-check/blob/main/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo-actions/platform-check/blob/main/CHANGELOG.md)  • 
+  [Releases](https://github.com/simbo-actions/platform-check/releases)
 
 - ### **Signed Commit (GitHub Action)**
 

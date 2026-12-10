@@ -52,6 +52,7 @@
     "@changesets/cli": "^3.1.0",
     "@commitlint/cli": "^21.3.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@mdn/browser-compat-data": "^8.1.11",
     "@simbo/commitlint-config": "^3.0.2",
     "@simbo/cspell-config": "^3.1.4",
     "@simbo/monorepo-packages-list-cli": "^3.0.12",
@@ -64,6 +65,7 @@
     "npm-check-updates": "^23.1.1",
     "prettier": "^3.10.1",
     "prettier-plugin-organize-attributes": "^1.0.0",
-    "turbo": "^2.11.13"
+    "turbo": "^2.11.13",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,4 +1,5 @@
-# Configuration of `pnpm run check:platform` (@simbo/platform-check-cli).
+# Configuration of `pnpm run check:platform` (@simbo/platform-check-cli) and of
+# the action `platform-check`.
 
 # The actions run on the `node24` runtime of the GitHub Actions runner, so every
 # workspace targets Node.js 24 only (see ARCHITECTURE.md, "Node.js Runtime").
@@ -7,3 +8,9 @@ droppedNodeLines:
     reason: The runner offers no Node.js 22 runtime to actions.
   - major: 26
     reason: The runner offers no Node.js 26 runtime to actions yet.
+
+# Only the Node.js preset: the workspaces resolve all presets of @simbo/tsconfig,
+# and those for `browser` and `universal` would need `web-features`.
+presets:
+  - config: '@simbo/tsconfig/node'
+    platform: node
