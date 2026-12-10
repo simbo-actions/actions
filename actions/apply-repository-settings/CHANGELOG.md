@@ -1,5 +1,15 @@
 # apply-repository-settings
 
+## 1.0.10
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.2.1
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 1.0.9
 
 ### Patch Changes

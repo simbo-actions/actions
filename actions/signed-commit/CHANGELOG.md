@@ -1,5 +1,17 @@
 # signed-commit
 
+## 2.0.8
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/git-changes` ^4.1.8
+  - `@simbo/github-actions-utils` ^1.2.1
+  - `p-map` ^7.1.2
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 2.0.7
 
 ### Patch Changes

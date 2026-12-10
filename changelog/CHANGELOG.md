@@ -1,5 +1,33 @@
 # changelog
 
+## 0.2.32
+
+### Patch Changes
+
+- 841d8e9: Update development dependencies.
+
+  - `@simbo/eslint-config` ^7.0.2
+  - `@simbo/git-fixture` ^1.0.6
+  - `@simbo/monorepo-packages-list-cli` ^3.0.15
+  - `@simbo/pnpm-license-check-cli` ^1.0.7
+  - `@simbo/rollup-github-actions-config` ^3.0.3
+  - `cspell` ^10.7.0
+  - `prettier` ^3.10.2
+  - `rollup` ^4.70.1
+  - `turbo` ^2.11.14
+  - Indirect dependencies in the lockfile, among them `@simbo/monorepo-utils`
+    5.0.0.
+
+- 841d8e9: Update `@simbo/platform-check-cli` to ^2.0.2.
+
+  - It loads TypeScript and its data from the repository, so `typescript` ^6.0.3
+    and `@mdn/browser-compat-data` ^8.1.12 are devDependencies of the root.
+  - `platform-check.config.yml` limits the check to the Node.js preset of
+    `@simbo/tsconfig`; the browser and universal presets would also need
+    `web-features`.
+
+- 841d8e9: Update pnpm to 12.28.0.
+
 ## 0.2.31
 
 ### Patch Changes
