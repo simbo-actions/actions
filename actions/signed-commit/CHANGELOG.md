@@ -1,5 +1,15 @@
 # signed-commit
 
+## 2.0.7
+
+### Patch Changes
+
+- 0e22934: Check with the bundled `is-path-inside` whether a file leads outside
+  of the working directory.
+
+  - It replaces a prefix comparison of the resolved paths.
+  - A working directory at the file system root no longer rejects every file.
+
 ## 2.0.6
 
 ### Patch Changes

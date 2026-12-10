@@ -69,9 +69,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to check whether changesets are present and valid, and what
   > they release, with the rules of Changesets.
 
-  ⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.1`**
+  ⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.2`**
 
-  Latest Version: `1.0.1`
+  Latest Version: `1.0.2`
 
   [Repository](https://github.com/simbo-actions/changesets-status)  • 
   [README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
@@ -139,9 +139,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to create signed commits and tags via the GitHub API, shown
   > as verified.
 
-  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.6`**
+  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.7`**
 
-  Latest Version: `2.0.6`
+  Latest Version: `2.0.7`
 
   [Repository](https://github.com/simbo-actions/signed-commit)  • 
   [README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
