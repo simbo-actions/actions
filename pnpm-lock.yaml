@@ -396,6 +396,9 @@ importers:
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
+      is-path-inside:
+        specifier: ^4.0.0
+        version: 4.0.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.1
@@ -626,6 +629,9 @@ importers:
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
+      is-path-inside:
+        specifier: ^4.0.0
+        version: 4.0.0
       p-map:
         specifier: ^7.1.1
         version: 7.1.1

@@ -80,8 +80,13 @@ describe('annotationPath', () => {
     expect(annotationPath('/work', '/work/repo', '.changeset/a.md')).toBe('repo/.changeset/a.md');
   });
 
+  it('returns the path in a directory whose name starts with two dots', () => {
+    expect(annotationPath('/work', '/work/..config', 'a.md')).toBe('..config/a.md');
+  });
+
   it('returns no path for files outside of the workspace', () => {
     expect(annotationPath('/work', '/elsewhere', '.changeset/a.md')).toBeUndefined();
+    expect(annotationPath('/work', '/work', '../a.md')).toBeUndefined();
   });
 });
 
