@@ -49,9 +49,10 @@ describe('getBotUser', () => {
 
   it('fails for an unknown app', async () => {
     const getByUsername = vi.fn().mockRejectedValue(httpError(404));
-    await expect(getBotUser(fakeOctokit(getByUsername), 'missing')).rejects.toThrow(
-      'No bot user found for the app slug "missing" (missing[bot]).',
-    );
+    const rejection = await getBotUser(fakeOctokit(getByUsername), 'missing').catch((error: unknown) => error);
+    expect(rejection).toBeInstanceOf(Error);
+    expect((rejection as Error).message).toBe('No bot user found for the app slug "missing" (missing[bot]).');
+    expect((rejection as Error).cause).toBeUndefined();
   });
 
   it('fails if the user is not a bot', async () => {
