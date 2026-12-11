@@ -8,4 +8,5 @@
 Update dependencies.
 
 - `@simbo/github-actions-octokit` ^1.2.0
-- `@simbo/github-actions-utils` ^1.3.0
+- `@simbo/github-actions-utils` ^1.3.2
+- Indirect dependencies in the lockfile.
