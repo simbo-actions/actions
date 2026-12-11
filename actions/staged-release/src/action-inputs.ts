@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { getInput } from '@actions/core';
-import { parseBoolean, parseRepository } from '@simbo/github-actions-utils';
+import { parseBoolean, parseOption, parseRepository } from '@simbo/github-actions-utils';
 
 import { IF_RELEASED_OPTIONS, MAKE_LATEST_OPTIONS } from './staged-release-constants.js';
 import type { IfReleasedOption, MakeLatestOption, ParsedActionInputs } from './staged-release.types.js';
@@ -47,20 +47,10 @@ export async function parseActionInputs(): Promise<ParsedActionInputs> {
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean);
-  const makeLatest = (getInput('make-latest') || 'true').toLowerCase();
-  if (!(MAKE_LATEST_OPTIONS as readonly string[]).includes(makeLatest)) {
-    throw new Error(
-      `Invalid input "make-latest": "${makeLatest}" (expected one of: ${MAKE_LATEST_OPTIONS.join(', ')}).`,
-    );
-  }
+  const makeLatest = parseOption<MakeLatestOption>('make-latest', MAKE_LATEST_OPTIONS, 'true');
   const prerelease = parseBoolean('prerelease', false);
   const publish = parseBoolean('publish', true);
-  const ifReleased = (getInput('if-released') || 'error').toLowerCase();
-  if (!(IF_RELEASED_OPTIONS as readonly string[]).includes(ifReleased)) {
-    throw new Error(
-      `Invalid input "if-released": "${ifReleased}" (expected one of: ${IF_RELEASED_OPTIONS.join(', ')}).`,
-    );
-  }
+  const ifReleased = parseOption<IfReleasedOption>('if-released', IF_RELEASED_OPTIONS, 'error');
 
   const generateReleaseNotes = parseBoolean('generate-release-notes', false);
   const discussionCategory = getInput('discussion-category').trim();
@@ -73,10 +63,10 @@ export async function parseActionInputs(): Promise<ParsedActionInputs> {
     body,
     assetPatterns,
     workingDirectory,
-    makeLatest: makeLatest as MakeLatestOption,
+    makeLatest,
     prerelease,
     publish,
-    ifReleased: ifReleased as IfReleasedOption,
+    ifReleased,
     generateReleaseNotes,
     discussionCategory,
   };

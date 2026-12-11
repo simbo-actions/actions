@@ -1,11 +1,11 @@
 import { parseTag } from '@simbo/release-tag';
 import { describe, expect, it } from 'vitest';
 
-import { getPrereleaseId, toOutputs } from './outputs.js';
+import { toOutputs } from './outputs.js';
 
-describe('getPrereleaseId', () => {
+describe('prerelease-id', () => {
   it.each([
-    [undefined, ''],
+    ['', ''],
     ['beta.1', 'beta'],
     ['rc', 'rc'],
     ['alpha.beta', 'alpha'],
@@ -14,7 +14,8 @@ describe('getPrereleaseId', () => {
     ['1.beta', ''],
     ['0a', '0a'],
   ])('gets "%s" → "%s"', (prerelease, expected) => {
-    expect(getPrereleaseId(prerelease)).toBe(expected);
+    const tag = prerelease ? `v1.2.3-${prerelease}` : 'v1.2.3';
+    expect(toOutputs(parseTag('v{version}', tag, { allowPrerelease: true }))['prerelease-id']).toBe(expected);
   });
 });
 

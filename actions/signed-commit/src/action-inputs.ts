@@ -1,7 +1,8 @@
 import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
-import { parseBoolean, parseOption, parseRepository } from '@simbo/github-actions-utils';
+import { findRefNameProblem, GIT_REFS_TAGS_PREFIX } from '@simbo/git-refs';
+import { isCommitSha, parseBoolean, parseOption, parseRepository } from '@simbo/github-actions-utils';
 
 import { parseCommitMessage } from './parse-commit-message.js';
 import {
@@ -26,27 +27,26 @@ function parseLines(input: string): string[] {
 }
 
 /**
- * Checks a branch or tag name against the rules of `git check-ref-format`,
- * and additionally rejects names starting with "-", which Git would read as an option.
+ * Finds the problem of a branch name, by the rules of `git check-ref-format --branch`.
+ * The name "@" is rejected as well, because Git reads it as `HEAD`.
  *
- * @param name - The name without `refs/heads/` or `refs/tags/`.
- * @returns `true` if the name is valid.
+ * @param name - The name without `refs/heads/`.
+ * @returns The problem, such as `contains ".."`, or `undefined` if the name is valid.
  */
-export function isValidRefName(name: string): boolean {
-  return (
-    name !== '' &&
-    name !== '@' &&
-    !name.startsWith('-') &&
-    !name.startsWith('/') &&
-    !name.endsWith('/') &&
-    !name.endsWith('.') &&
-    !name.includes('..') &&
-    !name.includes('//') &&
-    !name.includes('@{') &&
-    // eslint-disable-next-line no-control-regex -- control characters are forbidden in ref names
-    !/[\u{0}-\u{20}\u{7F}~^:?*[\\]/u.test(name) &&
-    name.split('/').every(part => !part.startsWith('.') && !part.endsWith('.lock'))
-  );
+function branchNameProblem(name: string): string | undefined {
+  return name === '@' ? 'is "@"' : findRefNameProblem(name, { branch: true })?.message;
+}
+
+/**
+ * Finds the problem of a tag name, by the rules of `git check-ref-format`.
+ * A name starting with "-" is rejected as well, because Git would read it as
+ * an option.
+ *
+ * @param name - The name without `refs/tags/`.
+ * @returns The problem, such as `contains ".."`, or `undefined` if the name is valid.
+ */
+function tagNameProblem(name: string): string | undefined {
+  return name.startsWith('-') ? 'starts with "-"' : findRefNameProblem(`${GIT_REFS_TAGS_PREFIX}${name}`)?.message;
 }
 
 /**
@@ -60,8 +60,9 @@ function parseBranch(): string {
   if (!branch) {
     throw new Error('Invalid input "branch": the branch must not be empty.');
   }
-  if (!isValidRefName(branch)) {
-    throw new Error(`Invalid input "branch": "${branch}" is not a valid branch name.`);
+  const problem = branchNameProblem(branch);
+  if (problem !== undefined) {
+    throw new Error(`Invalid input "branch": "${branch}" is not a valid branch name; it ${problem}.`);
   }
   return branch;
 }
@@ -74,9 +75,11 @@ function parseBranch(): string {
  */
 function parseTagInputs(): Pick<ParsedActionInputs, 'tags' | 'tagType' | 'tagMessage'> {
   const tags = getInput('tags').split(/\s+/).filter(Boolean);
-  const invalidTag = tags.find(tag => !isValidRefName(tag));
-  if (invalidTag !== undefined) {
-    throw new Error(`Invalid input "tags": "${invalidTag}" is not a valid tag name.`);
+  for (const tag of tags) {
+    const problem = tagNameProblem(tag);
+    if (problem !== undefined) {
+      throw new Error(`Invalid input "tags": "${tag}" is not a valid tag name; it ${problem}.`);
+    }
   }
   const tagType = parseOption<TagType>('tag-type', TAG_TYPE_OPTIONS, 'annotated');
   const tagMessage = getInput('tag-message');
@@ -109,7 +112,7 @@ export function parseActionInputs(): ParsedActionInputs {
   const base = getInput('base')
     .trim()
     .replace(/^refs\/heads\//, '');
-  if (base && !/^[\da-f]{40}$/.test(base) && !isValidRefName(base)) {
+  if (base && !isCommitSha(base) && branchNameProblem(base) !== undefined) {
     throw new Error(`Invalid input "base": "${base}" (expected a branch name or a full commit SHA).`);
   }
   if (base && !shouldCreateBranch) {
