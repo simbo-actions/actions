@@ -1,5 +1,15 @@
 # github-app-bot-user
 
+## 1.0.12
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
 ## 1.0.11
 
 ### Patch Changes

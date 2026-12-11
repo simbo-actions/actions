@@ -1,5 +1,15 @@
 # signed-commit
 
+## 2.0.13
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
 ## 2.0.12
 
 ### Patch Changes
