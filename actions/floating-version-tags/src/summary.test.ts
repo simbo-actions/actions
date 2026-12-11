@@ -57,4 +57,20 @@ describe('writeSummary', () => {
       ['<code>v1</code>', '🧪 would create', 'at v1.2.0 (lightweight)'],
     ]);
   });
+
+  it('escapes HTML in the repository, the release, and the tags', async () => {
+    await writeSummary([{ name: 'v1<&">', action: 'kept', reason: 'v2<&"> is newer' }], {
+      ...params,
+      repository: 'owner/<&">',
+      release: 'v1.2.0<&">',
+    });
+    expect(summary.addRaw).toHaveBeenCalledWith(
+      '<code>owner/&lt;&amp;&quot;&gt;</code> · release <code>v1.2.0&lt;&amp;&quot;&gt;</code> at <code>0123456</code>',
+      true,
+    );
+    expect(summary.addTable).toHaveBeenCalledWith([
+      expect.any(Array),
+      ['<code>v1&lt;&amp;&quot;&gt;</code>', '⏸️ kept', 'v2&lt;&amp;&quot;&gt; is newer'],
+    ]);
+  });
 });
