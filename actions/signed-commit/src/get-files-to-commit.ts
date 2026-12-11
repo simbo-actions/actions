@@ -1,8 +1,8 @@
-import { lstat, readFile, realpath, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, posix } from 'node:path';
 
 import { info, warning } from '@actions/core';
-import { isFile, isSymbolicLink } from '@simbo/accessible';
+import { getPathType } from '@simbo/accessible';
 import { getGitChanges, GitChangeStatus } from '@simbo/git-changes';
 import { gitBuffer, gitSucceeds } from '@simbo/git-exec';
 import { findGitRepositoryRoot } from '@simbo/git-repository';
@@ -66,25 +66,6 @@ function toBase64(buffer: Buffer): string {
 }
 
 /**
- * Checks whether a path exists, without following a symbolic link.
- *
- * `@simbo/accessible` checks only files, directories, and links, so any other
- * kind of path, such as a named pipe, is found with `lstat`: it must fail the
- * action instead of counting as a deleted file.
- *
- * @param path - The absolute path.
- * @returns `true` for anything at the path, also a broken symbolic link.
- */
-async function exists(path: string): Promise<boolean> {
-  try {
-    await lstat(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Reads a file from the working directory and adds it to the additions.
  *
  * @param collection - The collection to add to.
@@ -94,15 +75,15 @@ async function exists(path: string): Promise<boolean> {
  */
 async function addWorkingTreeFile(collection: Collection, path: string, explicit: boolean): Promise<void> {
   const absPath = join(collection.workingDirectory, path);
-  if (!(await exists(absPath))) {
+  // A path that cannot be read fails with its error.
+  const type = await getPathType(absPath);
+  if (type === undefined) {
     throw new Error(`File not found: ${path}`);
   }
-  if (await isSymbolicLink(absPath)) {
+  if (type === 'symlink') {
     throw new Error(`Symbolic links are not supported: ${path}`);
   }
-  if (!(await isFile(absPath))) {
-    // A path that cannot be read fails with its error instead of "not a file".
-    await stat(absPath);
+  if (type !== 'file') {
     throw new Error(explicit ? `Not a file: ${path}` : `Directories and submodules are not supported: ${path}`);
   }
   // A symbolic link in a parent directory must not lead outside of the working directory.
@@ -194,7 +175,8 @@ async function getCandidatePaths(workingDirectory: string, detectChanges: Detect
  */
 async function resolveWorkingTreePath(collection: Collection, path: string): Promise<void> {
   const root = collection.workingDirectory;
-  const pathExists = await exists(join(root, path));
+  // Anything at the path, such as a named pipe, is not a deletion.
+  const pathExists = (await getPathType(join(root, path))) !== undefined;
   const inHead = await existsInHead(root, path);
 
   if (!pathExists) {

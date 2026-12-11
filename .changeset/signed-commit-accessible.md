@@ -2,4 +2,5 @@
 'signed-commit': patch
 ---
 
-Detect symbolic links and files in the working tree with `@simbo/accessible`.
+Detect missing paths, symbolic links, and files in the working tree with
+`getPathType()` of `@simbo/accessible`.

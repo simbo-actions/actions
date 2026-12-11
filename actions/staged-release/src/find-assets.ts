@@ -1,7 +1,7 @@
 import { glob, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
-import { isFile, isSymbolicLink } from '@simbo/accessible';
+import { getPathType } from '@simbo/accessible';
 
 import type { AssetFile } from './staged-release.types.js';
 import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
@@ -24,12 +24,12 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
     const matches = glob(pattern, { cwd: workingDirectory });
     for await (const match of matches) {
       const path = resolve(workingDirectory, match);
-      if (await isSymbolicLink(path)) {
+      // A path that cannot be read fails with its error.
+      const type = await getPathType(path);
+      if (type === 'symlink') {
         throw new Error(`Symbolic links are not uploaded as assets: ${path}`);
       }
-      if (!(await isFile(path))) {
-        // Directories are skipped; a path that cannot be read fails with its error.
-        await stat(path);
+      if (type !== 'file') {
         continue;
       }
       if (!(await isInAllowedDirectory(path, allowedDirectories))) {
