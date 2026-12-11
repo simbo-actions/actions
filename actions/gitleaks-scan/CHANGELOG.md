@@ -1,5 +1,44 @@
 # gitleaks-scan
 
+## 1.0.10
+
+### Patch Changes
+
+- 5b5c9ed: Resolve the commits of the event with `@simbo/github-event-commits`.
+
+  - Pushes of annotated tags are scanned from the commit the tag points to,
+    instead of failing because the head commit is not in the repository.
+  - The scanned commits are named as resolved in the repository, such as the
+    commit of an annotated tag instead of the tag object.
+  - The commits of a new branch or a force push exclude exactly the pushed
+    branch of every remote (`--exclude=<remote>/<branch>`); a new tag is
+    compared with all remote branches. The options passed to `git log` end with
+    `--end-of-options <sha>`.
+  - A new branch or a force push in a shallow clone warns that only the commits
+    of the clone are scanned, like a scan of the whole history already did.
+  - An event file that cannot be read or is not a JSON object fails with the
+    messages of `@simbo/github-actions-utils`, and a missing commit names the
+    error of `@simbo/git-repository` as its cause.
+  - Add `@simbo/github-event-commits` and `@simbo/git-repository`; remove
+    `@simbo/git-exec`.
+
+- 5b5c9ed: Read the SARIF report and write the findings with `@simbo/sarif` and
+  `@simbo/github-actions-report`.
+
+  - A finding in a file outside of the workspace names its file and line as
+    `… (/path/to/file:12)` at the end of the annotation, instead of
+    `…, at /path/to/file:12.`
+  - An invalid SARIF report fails with the message of `@simbo/sarif`.
+  - Add `@simbo/sarif`, `@simbo/github-actions-report`, and `@simbo/plural`;
+    remove `escape-html` and `is-path-inside`.
+
+- 5b5c9ed: Install Gitleaks with `@simbo/github-actions-tool-install`.
+
+  - An unsupported runner fails with
+    `Unsupported platform linux_x64 (supported: …).` instead of
+    `Unsupported runner: linux x64 (…).`
+  - Add `@simbo/github-actions-tool-install`; remove `@actions/tool-cache`.
+
 ## 1.0.9
 
 ### Patch Changes

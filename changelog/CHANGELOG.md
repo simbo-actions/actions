@@ -1,5 +1,16 @@
 # changelog
 
+## 0.2.34
+
+### Patch Changes
+
+- 5b5c9ed: Add license overrides to `osv-scanner.toml` for the new own packages.
+
+  - `@simbo/github-actions-report`
+  - `@simbo/github-actions-tool-install`
+  - `@simbo/github-event-commits`
+  - `@simbo/sarif`
+
 ## 0.2.33
 
 ### Patch Changes
