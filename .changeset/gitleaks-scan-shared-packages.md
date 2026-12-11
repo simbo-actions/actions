@@ -21,6 +21,5 @@ shared `@simbo` packages.
   `@simbo/sarif` and `@simbo/github-actions-utils`.
 - Add `@simbo/git-repository`, `@simbo/github-event-commits`,
   `@simbo/github-actions-tool-install`, `@simbo/github-actions-report`,
-  `@simbo/sarif`, and `@simbo/plural`; update `@simbo/github-actions-utils` to
-  ^1.3.0; remove `@actions/tool-cache`, `@simbo/git-exec`, `escape-html`, and
-  `is-path-inside`.
+  `@simbo/sarif`, and `@simbo/plural`; remove `@actions/tool-cache`,
+  `@simbo/git-exec`, `escape-html`, and `is-path-inside`.
