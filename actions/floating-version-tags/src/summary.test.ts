@@ -58,14 +58,15 @@ describe('writeSummary', () => {
     ]);
   });
 
-  it('escapes HTML in the repository, the release, and the tags', async () => {
+  it('escapes HTML in the repository, the release, the commit, and the tags', async () => {
     await writeSummary([{ name: 'v1<&">', action: 'kept', reason: 'v2<&"> is newer' }], {
       ...params,
       repository: 'owner/<&">',
       release: 'v1.2.0<&">',
+      commit: '<&">abc',
     });
     expect(summary.addRaw).toHaveBeenCalledWith(
-      '<code>owner/&lt;&amp;&quot;&gt;</code> · release <code>v1.2.0&lt;&amp;&quot;&gt;</code> at <code>0123456</code>',
+      '<code>owner/&lt;&amp;&quot;&gt;</code> · release <code>v1.2.0&lt;&amp;&quot;&gt;</code> at <code>&lt;&amp;&quot;&gt;abc</code>',
       true,
     );
     expect(summary.addTable).toHaveBeenCalledWith([
