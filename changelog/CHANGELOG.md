@@ -1,5 +1,12 @@
 # changelog
 
+## 0.2.37
+
+### Patch Changes
+
+- 1916094: Shorten the file lists in the messages of changesets-required with
+  `truncateList()` of `@simbo/github-actions-report` instead of an own function.
+
 ## 0.2.36
 
 ### Patch Changes

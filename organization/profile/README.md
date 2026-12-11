@@ -55,9 +55,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to check whether a change needs a changeset and has one,
   > with the rules of Changesets.
 
-  ⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.2`**
+  ⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.3`**
 
-  Latest Version: `1.0.2`
+  Latest Version: `1.0.3`
 
   [Repository](https://github.com/simbo-actions/changesets-required)  • 
   [README.md](https://github.com/simbo-actions/changesets-required/blob/main/README.md)  • 
@@ -69,9 +69,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to check whether changesets are present and valid, and what
   > they release, with the rules of Changesets.
 
-  ⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.4`**
+  ⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.5`**
 
-  Latest Version: `1.0.4`
+  Latest Version: `1.0.5`
 
   [Repository](https://github.com/simbo-actions/changesets-status)  • 
   [README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
