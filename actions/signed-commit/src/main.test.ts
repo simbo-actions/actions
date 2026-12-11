@@ -1,11 +1,12 @@
 import { info, setOutput, warning } from '@actions/core';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { createOctokit } from '@simbo/github-actions-octokit';
 import { createTag } from '@simbo/github-tags';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseActionInputs } from './action-inputs.js';
 import { getFilesToCommit } from './get-files-to-commit.js';
-import { getHeadOid, getRepositoryRoot } from './git.js';
+import { getHeadOid } from './git.js';
 import { createBranch, createCommitOnBranch, getBranchHeadOid, getDefaultBranch } from './github-api.js';
 import { main } from './main.js';
 import type { FileChanges, ParsedActionInputs } from './signed-commit.types.js';
@@ -22,7 +23,8 @@ vi.mock('@actions/core', () => ({
 vi.mock('@simbo/github-actions-octokit', () => ({ createOctokit: vi.fn(() => ({})) }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./get-files-to-commit.js', () => ({ getFilesToCommit: vi.fn() }));
-vi.mock('./git.js', () => ({ getHeadOid: vi.fn(), getRepositoryRoot: vi.fn() }));
+vi.mock('./git.js', () => ({ getHeadOid: vi.fn() }));
+vi.mock('@simbo/git-repository', () => ({ findGitRepositoryRoot: vi.fn() }));
 vi.mock('@simbo/github-tags', () => ({ createTag: vi.fn() }));
 vi.mock('./github-api.js', () => ({
   createBranch: vi.fn(),
@@ -73,7 +75,7 @@ const someChanges: FileChanges = {
 function setup(inputs: Partial<ParsedActionInputs>, options: { changes?: FileChanges; localHead?: string } = {}): void {
   vi.mocked(parseActionInputs).mockReturnValue({ ...defaultInputs, ...inputs });
   vi.mocked(getBranchHeadOid).mockResolvedValue(remoteHead);
-  vi.mocked(getRepositoryRoot).mockResolvedValue('localHead' in options ? '/work' : undefined);
+  vi.mocked(findGitRepositoryRoot).mockResolvedValue('localHead' in options ? '/work' : undefined);
   vi.mocked(getHeadOid).mockResolvedValue(options.localHead);
   vi.mocked(getFilesToCommit).mockResolvedValue(options.changes ?? someChanges);
   vi.mocked(createCommitOnBranch).mockResolvedValue(commitOid);

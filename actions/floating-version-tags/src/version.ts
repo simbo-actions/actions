@@ -1,19 +1,6 @@
+import { compareVersions, parseVersion, type ComparableVersion, type ParsedVersion } from '@simbo/release-tag';
+
 import type { FloatingTag, TagNaming, Version } from './floating-version-tags.types.js';
-
-/**
- * Three numbers without leading zeros.
- */
-const VERSION_PATTERN = String.raw`(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)`;
-
-/**
- * Escapes text for a regular expression.
- *
- * @param text - The text.
- * @returns The escaped text.
- */
-function escapeRegExp(text: string): string {
-  return text.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
-}
 
 /**
  * Gets the part of a tag name before the version numbers.
@@ -26,6 +13,25 @@ export function versionPrefix(naming: TagNaming): string {
 }
 
 /**
+ * Parses the version of a tag with the prefix of the naming.
+ *
+ * @param tag - The tag name.
+ * @param naming - How version tags are named.
+ * @returns The version, or `undefined` if the tag is not a version tag of the naming.
+ */
+function parseTagVersion(tag: string, naming: TagNaming): ParsedVersion | undefined {
+  const prefix = versionPrefix(naming);
+  if (!tag.startsWith(prefix)) {
+    return undefined;
+  }
+  try {
+    return parseVersion(tag.slice(prefix.length));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Parses a stable version tag.
  *
  * @param tag - The tag name.
@@ -33,9 +39,10 @@ export function versionPrefix(naming: TagNaming): string {
  * @returns The version, or `undefined` if the tag is not a stable version tag.
  */
 export function parseVersionTag(tag: string, naming: TagNaming): Version | undefined {
-  const pattern = new RegExp(`^${escapeRegExp(versionPrefix(naming))}${VERSION_PATTERN}$`);
-  const match = pattern.exec(tag);
-  return match ? { tag, major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]) } : undefined;
+  const parsed = parseTagVersion(tag, naming);
+  return parsed && !parsed.isPrerelease && parsed.build === undefined
+    ? { tag, major: parsed.major, minor: parsed.minor, patch: parsed.patch }
+    : undefined;
 }
 
 /**
@@ -51,25 +58,12 @@ export function parseReleaseTag(tag: string, naming: TagNaming): Version {
   if (version) {
     return version;
   }
-  const prefix = versionPrefix(naming);
-  const suffixed = new RegExp(`^${escapeRegExp(prefix)}${VERSION_PATTERN}[+-]`);
-  if (suffixed.test(tag)) {
+  if (parseTagVersion(tag, naming)) {
     throw new Error(
       `Invalid input "tag": "${tag}" is a prerelease or has build metadata; floating tags never point to it.`,
     );
   }
-  throw new Error(`Invalid input "tag": "${tag}" (expected a version tag like "${prefix}1.2.3").`);
-}
-
-/**
- * Compares two versions.
- *
- * @param a - The first version.
- * @param b - The second version.
- * @returns A negative number if `a` is lower, a positive number if `a` is higher, `0` if equal.
- */
-export function compareVersions(a: Version, b: Version): number {
-  return a.major - b.major || a.minor - b.minor || a.patch - b.patch;
+  throw new Error(`Invalid input "tag": "${tag}" (expected a version tag like "${versionPrefix(naming)}1.2.3").`);
 }
 
 /**
@@ -80,7 +74,12 @@ export function compareVersions(a: Version, b: Version): number {
  * @returns The highest version.
  */
 export function highestVersion(first: Version, others: Version[]): Version {
-  return others.reduce((highest, version) => (compareVersions(version, highest) > 0 ? version : highest), first);
+  // Version tags are stable, so they have no prerelease to compare.
+  const stable = (version: Version): ComparableVersion => ({ ...version, prerelease: undefined });
+  return others.reduce(
+    (highest, version) => (compareVersions(stable(version), stable(highest)) > 0 ? version : highest),
+    first,
+  );
 }
 
 /**

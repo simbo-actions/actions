@@ -1,20 +1,6 @@
 import { git, gitSucceeds } from '@simbo/git-exec';
 
 /**
- * Returns the root of the Git working tree that contains the directory.
- *
- * @param cwd - The directory.
- * @returns The absolute path of the working tree root, or `undefined` outside of a Git repository.
- */
-export async function getRepositoryRoot(cwd: string): Promise<string | undefined> {
-  try {
-    return await git(['rev-parse', '--show-toplevel'], { cwd });
-  } catch {
-    return undefined;
-  }
-}
-
-/**
  * Returns the object ID of `HEAD`.
  *
  * @param cwd - The directory of the Git repository.

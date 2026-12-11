@@ -5,11 +5,12 @@ import { isAbsolute, join, posix } from 'node:path';
 import { info, warning } from '@actions/core';
 import { getGitChanges, GitChangeStatus } from '@simbo/git-changes';
 import { gitBuffer, gitSucceeds } from '@simbo/git-exec';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 import isPathInside from 'is-path-inside';
 import pMap from 'p-map';
 
 import { matchesFilePatterns } from './file-pattern.js';
-import { existsInHead, getIndexMode, getRepositoryRoot } from './git.js';
+import { existsInHead, getIndexMode } from './git.js';
 import {
   EXECUTABLE_PERMISSION_BITS,
   GIT_MODE_EXECUTABLE,
@@ -143,7 +144,7 @@ async function addExplicitPaths(
  * @throws {Error} if the working directory is not the root of a Git repository.
  */
 async function assertRepositoryRoot(workingDirectory: string): Promise<void> {
-  const root = await getRepositoryRoot(workingDirectory);
+  const root = await findGitRepositoryRoot(workingDirectory);
   if (!root) {
     throw new Error(`Cannot detect changes: "${workingDirectory}" is not a Git repository.`);
   }

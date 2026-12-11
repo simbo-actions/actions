@@ -454,6 +454,9 @@ importers:
       '@simbo/github-tags':
         specifier: ^1.0.1
         version: 1.0.3(@octokit/core@7.0.8)
+      '@simbo/release-tag':
+        specifier: ^1.2.0
+        version: 1.2.1
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -638,15 +641,18 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@simbo/accessible':
-        specifier: ^3.1.0
-        version: 3.1.0
       '@simbo/git-changes':
         specifier: ^4.1.11
         version: 4.1.11
       '@simbo/git-exec':
         specifier: ^1.1.1
         version: 1.1.1
+      '@simbo/git-refs':
+        specifier: ^1.1.0
+        version: 1.1.0
+      '@simbo/git-repository':
+        specifier: ^2.1.0
+        version: 2.1.2
       '@simbo/github-actions-octokit':
         specifier: ^1.2.0
         version: 1.2.0(@octokit/core@7.0.8)

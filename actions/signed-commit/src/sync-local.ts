@@ -1,7 +1,8 @@
 import { info, warning } from '@actions/core';
 import { git, gitSucceeds } from '@simbo/git-exec';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 
-import { getHeadOid, getRepositoryRoot } from './git.js';
+import { getHeadOid } from './git.js';
 import type { TagType } from './signed-commit.types.js';
 
 /**
@@ -36,7 +37,7 @@ export async function syncLocal(params: {
 }): Promise<boolean> {
   const { workingDirectory, branch, parentOid, commitOid, tags, tagType } = params;
 
-  const root = await getRepositoryRoot(workingDirectory);
+  const root = await findGitRepositoryRoot(workingDirectory);
   if (!root) {
     info('Skipping sync: the working directory is not a Git repository.');
     return false;
