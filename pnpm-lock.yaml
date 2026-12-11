@@ -714,9 +714,15 @@ importers:
       '@simbo/github-actions-utils':
         specifier: ^1.3.2
         version: 1.3.2
+      '@simbo/github-tags':
+        specifier: ^1.0.1
+        version: 1.0.3(@octokit/core@7.0.8)
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
+      is-path-inside:
+        specifier: ^4.0.0
+        version: 4.0.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2

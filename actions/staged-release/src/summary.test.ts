@@ -34,6 +34,22 @@ describe('writeSummary', () => {
     vi.clearAllMocks();
   });
 
+  it('escapes the links', async () => {
+    await writeSummary({
+      ...params,
+      url: 'https://release/"x"',
+      assets: [{ ...params.assets[0], url: 'https://download/?a=1&b=2' }],
+    });
+    expect(summary.addRaw).toHaveBeenCalledWith(
+      expect.stringContaining('<a href="https://release/&quot;x&quot;">'),
+      true,
+    );
+    expect(summary.addTable).toHaveBeenCalledWith([
+      expect.any(Array),
+      [expect.stringContaining('<a href="https://download/?a=1&amp;b=2">'), expect.any(String)],
+    ]);
+  });
+
   it('links the published release and lists the assets', async () => {
     await writeSummary(params);
     expect(summary.addHeading).toHaveBeenCalledWith('📦 Staged Release', 2);

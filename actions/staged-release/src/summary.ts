@@ -42,7 +42,7 @@ export async function writeSummary(params: {
   labels: string[];
   assets: UploadedAsset[];
 }): Promise<void> {
-  const link = `<a href="${params.url}">${escapeHtml(params.name)}</a>`;
+  const link = `<a href="${escapeHtml(params.url)}">${escapeHtml(params.name)}</a>`;
   const tag = `<code>${escapeHtml(params.tag)}</code>`;
   const labels = params.labels.length > 0 ? ` · ${params.labels.join(' · ')}` : '';
   const status = {
@@ -57,7 +57,10 @@ export async function writeSummary(params: {
         { data: 'Asset', header: true },
         { data: 'Size', header: true },
       ],
-      ...params.assets.map(({ name, size, url }) => [`<a href="${url}">${escapeHtml(name)}</a>`, formatSize(size)]),
+      ...params.assets.map(({ name, size, url }) => [
+        `<a href="${escapeHtml(url)}">${escapeHtml(name)}</a>`,
+        formatSize(size),
+      ]),
     ]);
   }
   await summary.write();

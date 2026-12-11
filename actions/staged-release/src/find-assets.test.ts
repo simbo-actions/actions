@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findAssets } from './find-assets.js';
 
@@ -11,6 +11,7 @@ describe('findAssets', () => {
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'staged-release-assets-'));
+    vi.stubEnv('GITHUB_WORKSPACE', directory);
     await mkdir(join(directory, 'dist', 'sub'), { recursive: true });
     await writeFile(join(directory, 'dist', 'action-v1.0.0.tar.gz'), 'archive');
     await writeFile(join(directory, 'dist', 'sub', 'other.zip'), 'zip');
@@ -18,6 +19,7 @@ describe('findAssets', () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await rm(directory, { recursive: true, force: true });
   });
 
@@ -35,6 +37,19 @@ describe('findAssets', () => {
 
   it('accepts the same file from several patterns', async () => {
     expect(await findAssets(['SHA256SUMS', '*SUMS'], directory)).toHaveLength(1);
+  });
+
+  it('accepts files in the temporary directory of the runner', async () => {
+    vi.stubEnv('GITHUB_WORKSPACE', join(directory, 'dist'));
+    vi.stubEnv('RUNNER_TEMP', directory);
+    expect(await findAssets(['SHA256SUMS'], directory)).toHaveLength(1);
+  });
+
+  it('fails for files outside of the workspace', async () => {
+    vi.stubEnv('GITHUB_WORKSPACE', join(directory, 'dist'));
+    await expect(findAssets(['SHA256SUMS'], directory)).rejects.toThrow(
+      `Assets must be inside of the workspace or the temporary directory of the runner: ${join(directory, 'SHA256SUMS')}`,
+    );
   });
 
   it('fails if a pattern matches no file', async () => {

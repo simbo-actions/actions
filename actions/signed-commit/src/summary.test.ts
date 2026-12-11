@@ -29,6 +29,14 @@ describe('writeSummary', () => {
     vi.clearAllMocks();
   });
 
+  it('escapes the commit link', async () => {
+    await writeSummary({ ...params, commitOid, commitUrl: 'https://github.com/"x"' });
+    expect(summary.addRaw).toHaveBeenCalledWith(
+      expect.stringContaining('<a href="https://github.com/&quot;x&quot;">'),
+      true,
+    );
+  });
+
   it('links the commit and lists headline, tags, and files', async () => {
     await writeSummary({
       ...params,

@@ -55,7 +55,7 @@ export async function syncLocal(params: {
     }
     if (params.switchBranch) {
       // HEAD is the parent of the commit, so switching changes no files.
-      await git(['switch', '--quiet', '--force-create', branch], { cwd: root });
+      await git(['switch', '--quiet', `--force-create=${branch}`], { cwd: root });
     }
     await git(['reset', '--mixed', '--quiet', commitOid], { cwd: root });
     const missingTags: string[] = [];
@@ -70,7 +70,7 @@ export async function syncLocal(params: {
       });
     } else {
       for (const tag of missingTags) {
-        await git(['tag', tag, commitOid], { cwd: root });
+        await git(['tag', '--end-of-options', tag, commitOid], { cwd: root });
       }
     }
   } catch (error) {

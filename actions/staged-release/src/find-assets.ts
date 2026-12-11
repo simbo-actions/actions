@@ -2,6 +2,7 @@ import { glob, lstat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
 import type { AssetFile } from './staged-release.types.js';
+import { isInWorkspace } from './workspace.js';
 
 /**
  * Resolves asset patterns to files. Each pattern is a path or a glob pattern,
@@ -10,7 +11,7 @@ import type { AssetFile } from './staged-release.types.js';
  * @param patterns - The paths or glob patterns.
  * @param workingDirectory - The directory patterns are resolved against.
  * @returns The files, sorted by name.
- * @throws {Error} if a pattern matches no file, or two files have the same name.
+ * @throws {Error} if a pattern matches no file, a file is outside of the workspace and the temporary directory, or two files have the same name.
  */
 export async function findAssets(patterns: readonly string[], workingDirectory: string): Promise<AssetFile[]> {
   const files = new Map<string, AssetFile>();
@@ -26,6 +27,9 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
       }
       if (!stats.isFile()) {
         continue;
+      }
+      if (!(await isInWorkspace(path))) {
+        throw new Error(`Assets must be inside of the workspace or the temporary directory of the runner: ${path}`);
       }
       matched++;
       const name = basename(path);

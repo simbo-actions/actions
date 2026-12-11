@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -24,6 +24,7 @@ describe('parseActionInputs', () => {
     setInput('token', 'token');
     setInput('tag', 'v1.0.0');
     vi.stubEnv('GITHUB_REPOSITORY', 'owner/repo');
+    vi.stubEnv('GITHUB_WORKSPACE', directory);
   });
 
   afterEach(async () => {
@@ -92,6 +93,23 @@ describe('parseActionInputs', () => {
     setInput('body', 'Notes');
     setInput('body-file', 'notes.md');
     await expect(parseActionInputs()).rejects.toThrow('either "body" or "body-file"');
+  });
+
+  it('rejects a body-file outside of the workspace', async () => {
+    const outside = await mkdtemp(join(tmpdir(), 'staged-release-outside-'));
+    await writeFile(join(outside, 'notes.md'), 'Notes');
+    setInput('body-file', join(outside, 'notes.md'));
+    await expect(parseActionInputs()).rejects.toThrow(
+      `Invalid input "body-file": "${join(outside, 'notes.md')}" is outside of the workspace and the temporary directory of the runner.`,
+    );
+    await rm(outside, { recursive: true, force: true });
+  });
+
+  it('rejects a body-file that cannot be read', async () => {
+    await mkdir(join(directory, 'notes'));
+    setInput('working-directory', directory);
+    setInput('body-file', 'notes');
+    await expect(parseActionInputs()).rejects.toThrow('Cannot read "body-file": notes');
   });
 
   it('rejects a missing body-file', async () => {
