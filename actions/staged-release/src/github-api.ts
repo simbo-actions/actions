@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import { hasStatus, type Octokit } from '@simbo/github-actions-octokit';
-import { readTag } from '@simbo/github-tags';
+import { hasStatus, ignoreNotFound, type Octokit } from '@simbo/github-actions-octokit';
 
 import { HTTP_STATUS_UNPROCESSABLE_ENTITY, RELEASES_PER_PAGE } from './staged-release-constants.js';
 import type { AssetFile, MakeLatestOption, UploadedAsset } from './staged-release.types.js';
@@ -35,10 +34,10 @@ export interface Release {
  * @param octokit - The Octokit client.
  * @param repository - The repository.
  * @param tag - The tag name.
- * @throws {Error} if the tag does not exist or does not point to a commit.
+ * @throws {Error} if the tag does not exist.
  */
 export async function assertTagExists(octokit: Octokit, repository: RepositoryRef, tag: string): Promise<void> {
-  if (!(await readTag(octokit, repository, tag))) {
+  if (!(await ignoreNotFound(octokit.rest.git.getRef({ ...repository, ref: `tags/${tag}` })))) {
     throw new Error(`The tag "${tag}" does not exist in ${repository.owner}/${repository.repo}.`);
   }
 }
