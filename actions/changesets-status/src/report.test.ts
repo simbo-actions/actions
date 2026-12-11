@@ -1,5 +1,5 @@
+import { error, warning } from '@actions/core';
 import type { ChangesetStatus } from '@simbo/changesets-utils';
-import { annotate } from '@simbo/github-actions-report';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { annotateProblems, writeSummary } from './report.js';
@@ -12,8 +12,7 @@ const summary = vi.hoisted(() => {
   return fake;
 });
 
-vi.mock('@actions/core', () => ({ summary }));
-vi.mock('@simbo/github-actions-report', () => ({ annotate: vi.fn() }));
+vi.mock('@actions/core', () => ({ error: vi.fn(), summary, warning: vi.fn() }));
 
 const empty: ChangesetStatus = {
   rootDir: '/work',
@@ -57,17 +56,30 @@ beforeEach(() => {
 });
 
 describe('annotateProblems', () => {
-  it('annotates problems as errors, on their files relative to the root', () => {
+  it('annotates problems as errors on their files, relative to the workspace', () => {
     annotateProblems({ ...broken, rootDir: '/work/repo' }, { workspace: '/work', failing: true });
-    expect(annotate).toHaveBeenCalledWith(
-      [{ message: 'Invalid <front matter>', file: '.changeset/broken.md' }, { message: 'Something without a file' }],
-      { workspace: '/work', rootDir: '/work/repo', failing: true, title: 'Changeset Problem' },
-    );
+    expect(vi.mocked(error).mock.calls).toEqual([
+      ['Invalid <front matter>', { title: 'Changeset Problem', file: 'repo/.changeset/broken.md' }],
+      ['Something without a file', { title: 'Changeset Problem' }],
+    ]);
+    expect(warning).not.toHaveBeenCalled();
   });
 
   it('annotates problems as warnings if they do not fail the action', () => {
     annotateProblems(broken, { workspace: '/work', failing: false });
-    expect(annotate).toHaveBeenCalledWith(expect.any(Array), expect.objectContaining({ failing: false }));
+    expect(vi.mocked(warning).mock.calls[0]).toEqual([
+      'Invalid <front matter>',
+      { title: 'Changeset Problem', file: '.changeset/broken.md' },
+    ]);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('names the file of a problem outside of the workspace in the message', () => {
+    annotateProblems({ ...broken, rootDir: '/elsewhere' }, { workspace: '/work', failing: true });
+    expect(vi.mocked(error).mock.calls[0]).toEqual([
+      'Invalid <front matter> (/elsewhere/.changeset/broken.md)',
+      { title: 'Changeset Problem' },
+    ]);
   });
 });
 
