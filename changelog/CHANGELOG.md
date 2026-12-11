@@ -1,5 +1,14 @@
 # changelog
 
+## 0.2.38
+
+### Patch Changes
+
+- 7e87905: Take the output `prerelease-id` of parse-release-tag from
+  `prereleaseId` of `@simbo/release-tag` instead of an own function.
+- 7e87905: Check commit SHAs in signed-commit with `isCommitSha()` of
+  `@simbo/github-actions-utils` instead of an own pattern.
+
 ## 0.2.37
 
 ### Patch Changes

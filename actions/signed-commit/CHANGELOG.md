@@ -1,5 +1,22 @@
 # signed-commit
 
+## 2.0.11
+
+### Patch Changes
+
+- 7e87905: Check branch and tag names with `@simbo/git-refs`.
+
+  - An invalid name says what is wrong with it, such as
+    `Invalid input "tags": "v1..0" is not a valid tag name; it contains "..".`;
+    so does an invalid `base`.
+  - The branch name `HEAD` and the tag name `HEAD` are rejected, as Git does.
+
+- 7e87905: Remove the unused dependency `@simbo/accessible`.
+- 7e87905: Find the repository root with `@simbo/git-repository`.
+
+  - Without Git on the runner, the action fails instead of skipping the local
+    sync.
+
 ## 2.0.10
 
 ### Patch Changes
