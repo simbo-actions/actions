@@ -1,5 +1,15 @@
 # changesets-required
 
+## 1.0.5
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/changesets-utils` ^1.2.4
+  - `@simbo/github-actions-utils` ^1.3.3
+  - Indirect `@simbo` dependencies in the lockfile.
+
 ## 1.0.4
 
 ### Patch Changes

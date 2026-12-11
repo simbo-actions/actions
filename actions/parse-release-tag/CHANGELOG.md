@@ -1,5 +1,14 @@
 # parse-release-tag
 
+## 1.0.4
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.3.3
+  - Indirect `@simbo` dependencies in the lockfile.
+
 ## 1.0.3
 
 ### Patch Changes
