@@ -1,5 +1,13 @@
 # floating-version-tags
 
+## 1.0.12
+
+### Patch Changes
+
+- 09d987a: Read, list, and move tags with `@simbo/github-tags`.
+
+  - The behavior and the messages stay the same.
+
 ## 1.0.11
 
 ### Patch Changes

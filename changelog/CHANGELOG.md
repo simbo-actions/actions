@@ -1,5 +1,12 @@
 # changelog
 
+## 0.2.35
+
+### Patch Changes
+
+- 09d987a: Add a license override to `osv-scanner.toml` for
+  `@simbo/github-tags`.
+
 ## 0.2.34
 
 ### Patch Changes

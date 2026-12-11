@@ -1,5 +1,15 @@
 # staged-release
 
+## 1.0.11
+
+### Patch Changes
+
+- 09d987a: Check that the tag exists with `ignoreNotFound()` of
+  `@simbo/github-actions-octokit`.
+
+  - A missing tag fails with the same message as before, without the error of
+    the API as cause.
+
 ## 1.0.10
 
 ### Patch Changes
