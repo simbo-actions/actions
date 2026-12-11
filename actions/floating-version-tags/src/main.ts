@@ -1,9 +1,9 @@
 import { info, setOutput } from '@actions/core';
-import { createOctokit } from '@simbo/github-actions-octokit';
+import { createOctokit, type Octokit } from '@simbo/github-actions-octokit';
+import { listTagNames, moveTag, readTag } from '@simbo/github-tags';
 
 import { parseActionInputs } from './action-inputs.js';
 import type { FloatingTag, ParsedActionInputs, TagResult, Version } from './floating-version-tags.types.js';
-import { getTagState, listTagNames, writeTag, type Octokit } from './github-api.js';
 import { writeSummary } from './summary.js';
 import {
   getFloatingTags,
@@ -51,7 +51,7 @@ async function updateFloatingTag(
   if (highest.tag !== release.tag) {
     return { name: floating.name, action: 'kept', reason: `${highest.tag} is newer` };
   }
-  const current = await getTagState(octokit, repository, floating.name);
+  const current = await readTag(octokit, repository, floating.name);
   const message = inputs.annotated ? tagMessage(floating, release) : undefined;
   // An annotated tag is kept only if its message names this release, which
   // differs if two release tags point to the same commit.
@@ -61,9 +61,9 @@ async function updateFloatingTag(
   const action = current === undefined ? 'created' : current.commit === sha ? 'replaced' : 'moved';
   const kind = inputs.annotated ? 'annotated' : 'lightweight';
   if (!inputs.dryRun) {
-    await writeTag(octokit, repository, {
+    await moveTag(octokit, repository, {
       tag: floating.name,
-      sha,
+      commit: sha,
       exists: current !== undefined,
       message,
     });
@@ -93,7 +93,7 @@ export async function main(): Promise<void> {
   const fullName = `${inputs.owner}/${inputs.repo}`;
   const octokit = createOctokit(inputs.token);
 
-  const releaseState = await getTagState(octokit, repository, release.tag);
+  const releaseState = await readTag(octokit, repository, release.tag);
   if (releaseState === undefined) {
     throw new Error(`The tag "${release.tag}" does not exist in ${fullName}. Create it before moving floating tags.`);
   }

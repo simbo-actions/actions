@@ -53,7 +53,7 @@ function httpError(status: number): Error & { status: number } {
 
 describe('assertTagExists', () => {
   it('accepts an existing tag', async () => {
-    const getRef = vi.fn().mockResolvedValue({ data: {} });
+    const getRef = vi.fn().mockResolvedValue({ data: { object: { type: 'commit', sha: 'a'.repeat(40) } } });
     await assertTagExists(fakeOctokit({ getRef }), repository, 'v1.0.0');
     expect(getRef).toHaveBeenCalledWith({ owner: 'owner', repo: 'repo', ref: 'tags/v1.0.0' });
   });
