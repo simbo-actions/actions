@@ -5,6 +5,8 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['{src,tests}/**/*.test.ts'],
+    // Inlined, so that the mock of @actions/core also applies to its annotations.
+    server: { deps: { inline: ['@simbo/github-actions-report'] } },
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'html', 'lcov'],

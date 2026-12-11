@@ -4,16 +4,17 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 
 import { info, setOutput, warning } from '@actions/core';
+import { GitRepositoryError, isShallowRepository } from '@simbo/git-repository';
+import { readEventPayload } from '@simbo/github-actions-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseActionInputs } from './action-inputs.js';
-import { isShallowRepository } from './git.js';
 import type { ParsedActionInputs, ScanTarget } from './gitleaks-scan.types.js';
 import { installGitleaks } from './install-gitleaks.js';
 import { main } from './main.js';
 import { annotateFindings, parseSarifReport, writeSummary } from './report.js';
 import { runGitleaks } from './run-gitleaks.js';
-import { readWorkflowEvent, resolveScanTarget } from './scan-target.js';
+import { resolveScanTarget } from './scan-target.js';
 
 vi.mock('node:fs/promises', async importOriginal => ({
   ...(await importOriginal<typeof import('node:fs/promises')>()),
@@ -22,7 +23,14 @@ vi.mock('node:fs/promises', async importOriginal => ({
 }));
 vi.mock('@actions/core', () => ({ info: vi.fn(), setOutput: vi.fn(), warning: vi.fn() }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
-vi.mock('./git.js', () => ({ isShallowRepository: vi.fn() }));
+vi.mock('@simbo/git-repository', async importOriginal => ({
+  ...(await importOriginal<typeof import('@simbo/git-repository')>()),
+  isShallowRepository: vi.fn(),
+}));
+vi.mock('@simbo/github-actions-utils', async importOriginal => ({
+  ...(await importOriginal<typeof import('@simbo/github-actions-utils')>()),
+  readEventPayload: vi.fn(),
+}));
 vi.mock('./install-gitleaks.js', () => ({ installGitleaks: vi.fn() }));
 vi.mock('./report.js', async importOriginal => ({
   ...(await importOriginal<typeof import('./report.js')>()),
@@ -31,7 +39,10 @@ vi.mock('./report.js', async importOriginal => ({
   writeSummary: vi.fn(),
 }));
 vi.mock('./run-gitleaks.js', () => ({ runGitleaks: vi.fn() }));
-vi.mock('./scan-target.js', () => ({ readWorkflowEvent: vi.fn(), resolveScanTarget: vi.fn() }));
+vi.mock('./scan-target.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('./scan-target.js')>()),
+  resolveScanTarget: vi.fn(),
+}));
 
 const inputs: ParsedActionInputs = {
   workingDirectory: '.',
@@ -51,7 +62,8 @@ describe('main', () => {
     vi.stubEnv('RUNNER_TEMP', '/runner/temp');
     vi.stubEnv('GITHUB_WORKSPACE', '/workspace');
     vi.mocked(parseActionInputs).mockReturnValue(inputs);
-    vi.mocked(readWorkflowEvent).mockResolvedValue({ name: 'push', payload: {} });
+    vi.stubEnv('GITHUB_EVENT_NAME', 'push');
+    vi.mocked(readEventPayload).mockResolvedValue({ after: 'b' });
     vi.mocked(resolveScanTarget).mockResolvedValue(changes);
     vi.mocked(installGitleaks).mockResolvedValue('/bin/gitleaks');
     vi.mocked(isShallowRepository).mockResolvedValue(false);
@@ -67,6 +79,7 @@ describe('main', () => {
 
   it('scans and reports a clean result', async () => {
     await main();
+    expect(resolveScanTarget).toHaveBeenCalledWith(inputs, { name: 'push', payload: { after: 'b' } });
     expect(runGitleaks).toHaveBeenCalledWith('/bin/gitleaks', changes, {
       ...inputs,
       reportPath: '/runner/temp/gitleaks.sarif',
@@ -121,6 +134,28 @@ describe('main', () => {
     vi.mocked(isShallowRepository).mockResolvedValue(true);
     await main();
     expect(warning).toHaveBeenCalledWith(expect.stringContaining('shallow clone'));
+  });
+
+  it('fails for a shallow check outside of a Git repository', async () => {
+    vi.mocked(resolveScanTarget).mockResolvedValue(history);
+    vi.mocked(isShallowRepository).mockRejectedValue(
+      new GitRepositoryError('no repository', 'no-repository', undefined),
+    );
+    await expect(main()).rejects.toThrow('"." is not a Git repository. Check it out first, or use the scope "files".');
+  });
+
+  it('warns about a shallow clone from the commits of the event', async () => {
+    vi.mocked(resolveScanTarget).mockResolvedValue({ ...changes, shallow: true });
+    await main();
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('shallow clone'));
+    expect(isShallowRepository).not.toHaveBeenCalled();
+  });
+
+  it('does not check the repository again for the commits of the event', async () => {
+    vi.mocked(resolveScanTarget).mockResolvedValue({ ...history, shallow: false });
+    await main();
+    expect(warning).not.toHaveBeenCalled();
+    expect(isShallowRepository).not.toHaveBeenCalled();
   });
 
   it('does not check the repository when scanning files', async () => {
@@ -178,7 +213,9 @@ describe('main', () => {
   it('falls back to the temporary directory and the current directory', async () => {
     vi.stubEnv('RUNNER_TEMP', undefined);
     vi.stubEnv('GITHUB_WORKSPACE', undefined);
+    vi.stubEnv('GITHUB_EVENT_NAME', undefined);
     await main();
+    expect(vi.mocked(resolveScanTarget).mock.calls[0][1].name).toBe('');
     expect(vi.mocked(runGitleaks).mock.calls[0][2].reportPath).toMatch(/gitleaks\.sarif$/);
     expect(vi.mocked(annotateFindings).mock.calls[0][1].workspace).toBe(join('/real', cwd()));
   });

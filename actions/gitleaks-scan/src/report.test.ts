@@ -1,6 +1,7 @@
 import { cwd } from 'node:process';
 
 import { error, warning } from '@actions/core';
+import { SarifError } from '@simbo/sarif';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Finding } from './gitleaks-scan.types.js';
@@ -45,12 +46,13 @@ describe('parseSarifReport', () => {
     ]);
   });
 
-  it('returns no findings for an empty report', () => {
-    expect(parseSarifReport('{}')).toEqual([]);
+  it('returns no findings for a report without results', () => {
+    expect(parseSarifReport('{"runs":[]}')).toEqual([]);
   });
 
-  it('fails for invalid JSON', () => {
-    expect(() => parseSarifReport('not json')).toThrow(SyntaxError);
+  it('fails for an invalid report', () => {
+    expect(() => parseSarifReport('not json')).toThrow(SarifError);
+    expect(() => parseSarifReport('{}')).toThrow(SarifError);
   });
 });
 
@@ -102,7 +104,7 @@ describe('annotateFindings', () => {
   it('names file and line of findings outside of the workspace in the message instead', () => {
     annotateFindings([finding], { workingDirectory: '/elsewhere', workspace: '/workspace', failing: true });
     expect(error).toHaveBeenCalledWith(
-      'Potential secret (rule "github-pat") added in commit 0123456789abcdef, at /elsewhere/src/config.ts:12.',
+      'Potential secret (rule "github-pat") added in commit 0123456789abcdef. (/elsewhere/src/config.ts:12)',
       { title: 'Gitleaks' },
     );
   });
@@ -127,7 +129,12 @@ describe('writeSummary', () => {
     await writeSummary([finding, { ...finding, rule: '<b>', commit: '' }], params);
     expect(summary.addRaw).toHaveBeenCalledWith('❌ <strong>2 potential secrets found.</strong>', true);
     expect(summary.addTable).toHaveBeenCalledWith([
-      expect.any(Array),
+      [
+        { data: 'Rule', header: true },
+        { data: 'File', header: true },
+        { data: 'Line', header: true },
+        { data: 'Commit', header: true },
+      ],
       ['<code>github-pat</code>', 'src/config.ts', '12', '<code>0123456</code>'],
       ['<code>&lt;b&gt;</code>', 'src/config.ts', '12', '–'],
     ]);
