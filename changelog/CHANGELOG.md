@@ -1,5 +1,15 @@
 # changelog
 
+## 0.2.36
+
+### Patch Changes
+
+- fe05177: Check HTTP statuses with `HTTP_STATUS` and `hasStatus()` of
+  `@simbo/github-actions-octokit` in apply-repository-settings, signed-commit,
+  and staged-release, instead of own constants.
+- fe05177: Replace the own `RepositoryRef` interfaces of signed-commit and
+  staged-release with the type `Repository` of `@simbo/github-actions-utils`.
+
 ## 0.2.35
 
 ### Patch Changes

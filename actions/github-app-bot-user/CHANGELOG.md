@@ -1,5 +1,15 @@
 # github-app-bot-user
 
+## 1.0.11
+
+### Patch Changes
+
+- fe05177: Detect a missing bot user with `ignoreNotFound()` of
+  `@simbo/github-actions-octokit`.
+
+  - The error for an unknown app slug keeps its message, but no longer names the
+    404 response of the API as its cause.
+
 ## 1.0.10
 
 ### Patch Changes

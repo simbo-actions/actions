@@ -97,9 +97,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to get the bot user of a GitHub App, with user ID, login,
   > name, and email for Git.
 
-  ⚙️ **`simbo-actions/github-app-bot-user@<SHA> # v1.0.10`**
+  ⚙️ **`simbo-actions/github-app-bot-user@<SHA> # v1.0.11`**
 
-  Latest Version: `1.0.10`
+  Latest Version: `1.0.11`
 
   [Repository](https://github.com/simbo-actions/github-app-bot-user)  • 
   [README.md](https://github.com/simbo-actions/github-app-bot-user/blob/main/README.md)  • 
