@@ -1,6 +1,5 @@
-import { cwd } from 'node:process';
-
-import { error, warning } from '@actions/core';
+import { annotate } from '@simbo/github-actions-report';
+import { SarifError } from '@simbo/sarif';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Finding } from './gitleaks-scan.types.js';
@@ -14,7 +13,11 @@ const summary = vi.hoisted(() => {
   return fake;
 });
 
-vi.mock('@actions/core', () => ({ error: vi.fn(), summary, warning: vi.fn() }));
+vi.mock('@actions/core', () => ({ summary }));
+vi.mock('@simbo/github-actions-report', async importOriginal => ({
+  ...(await importOriginal<typeof import('@simbo/github-actions-report')>()),
+  annotate: vi.fn(),
+}));
 
 const finding: Finding = { rule: 'github-pat', file: 'src/config.ts', line: 12, commit: '0123456789abcdef' };
 
@@ -45,12 +48,13 @@ describe('parseSarifReport', () => {
     ]);
   });
 
-  it('returns no findings for an empty report', () => {
-    expect(parseSarifReport('{}')).toEqual([]);
+  it('returns no findings for a report without results', () => {
+    expect(parseSarifReport('{"runs":[]}')).toEqual([]);
   });
 
-  it('fails for invalid JSON', () => {
-    expect(() => parseSarifReport('not json')).toThrow(SyntaxError);
+  it('fails for an invalid report', () => {
+    expect(() => parseSarifReport('not json')).toThrow(SarifError);
+    expect(() => parseSarifReport('{}')).toThrow(SarifError);
   });
 });
 
@@ -66,44 +70,25 @@ describe('annotateFindings', () => {
     vi.clearAllMocks();
   });
 
-  it('annotates every finding as error relative to the workspace', () => {
+  it('annotates every finding at its file and line as error', () => {
     annotateFindings([finding], { workingDirectory: '/workspace/repo', workspace: '/workspace', failing: true });
-    expect(error).toHaveBeenCalledWith('Potential secret (rule "github-pat") added in commit 0123456789abcdef.', {
-      title: 'Gitleaks',
-      file: 'repo/src/config.ts',
-      startLine: 12,
-    });
+    expect(annotate).toHaveBeenCalledWith(
+      [
+        {
+          message: 'Potential secret (rule "github-pat") added in commit 0123456789abcdef.',
+          file: 'src/config.ts',
+          line: 12,
+        },
+      ],
+      { workspace: '/workspace', rootDir: '/workspace/repo', failing: true, title: 'Gitleaks' },
+    );
   });
 
   it('annotates findings in files as warnings if they do not fail', () => {
     annotateFindings([{ ...finding, commit: '' }], { workingDirectory: '/w', workspace: '/w', failing: false });
-    expect(error).not.toHaveBeenCalled();
-    expect(warning).toHaveBeenCalledWith('Potential secret (rule "github-pat") in the working tree.', {
-      title: 'Gitleaks',
-      file: 'src/config.ts',
-      startLine: 12,
-    });
-  });
-
-  it('annotates findings in directories whose names start with two dots', () => {
-    annotateFindings([{ ...finding, file: '..config/a.ts' }], {
-      workingDirectory: '/w',
-      workspace: '/w',
-      failing: true,
-    });
-    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: '..config/a.ts', startLine: 12 });
-  });
-
-  it('annotates findings relative to a relative working directory', () => {
-    annotateFindings([finding], { workingDirectory: '.', workspace: cwd(), failing: true });
-    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: 'src/config.ts', startLine: 12 });
-  });
-
-  it('names file and line of findings outside of the workspace in the message instead', () => {
-    annotateFindings([finding], { workingDirectory: '/elsewhere', workspace: '/workspace', failing: true });
-    expect(error).toHaveBeenCalledWith(
-      'Potential secret (rule "github-pat") added in commit 0123456789abcdef, at /elsewhere/src/config.ts:12.',
-      { title: 'Gitleaks' },
+    expect(annotate).toHaveBeenCalledWith(
+      [{ message: 'Potential secret (rule "github-pat") in the working tree.', file: 'src/config.ts', line: 12 }],
+      expect.objectContaining({ failing: false }),
     );
   });
 });
@@ -127,7 +112,12 @@ describe('writeSummary', () => {
     await writeSummary([finding, { ...finding, rule: '<b>', commit: '' }], params);
     expect(summary.addRaw).toHaveBeenCalledWith('❌ <strong>2 potential secrets found.</strong>', true);
     expect(summary.addTable).toHaveBeenCalledWith([
-      expect.any(Array),
+      [
+        { data: 'Rule', header: true },
+        { data: 'File', header: true },
+        { data: 'Line', header: true },
+        { data: 'Commit', header: true },
+      ],
       ['<code>github-pat</code>', 'src/config.ts', '12', '<code>0123456</code>'],
       ['<code>&lt;b&gt;</code>', 'src/config.ts', '12', '–'],
     ]);

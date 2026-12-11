@@ -30,27 +30,7 @@ export interface WorkflowEvent {
   /**
    * The event payload.
    */
-  payload: Record<string, unknown>;
-}
-
-/**
- * The commits an event introduces.
- */
-export interface EventRange {
-  /**
-   * The commit before the changes; all zeros for a new branch or tag.
-   */
-  base: string;
-
-  /**
-   * The last commit of the changes.
-   */
-  head: string;
-
-  /**
-   * The pushed ref, for example `refs/heads/main`; only for push events.
-   */
-  ref?: string;
+  payload: unknown;
 }
 
 /**

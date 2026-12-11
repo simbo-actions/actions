@@ -244,7 +244,8 @@ The commits of an event are:
 - **merge group:** from the base to the head of the merge group;
 - **push:** the pushed commits (`<before>..<after>`);
 - **new branch or tag, force push:** there is no previous commit to compare
-  with, so the commits that no other remote branch contains are scanned.  
+  with, so the commits that no other remote branch contains are scanned; for an
+  annotated tag, from the commit it points to.  
   If there is no other branch, for example on the first push, the whole history
   is scanned, with a warning.
 

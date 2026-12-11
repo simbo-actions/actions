@@ -142,7 +142,25 @@ license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
 
 [[PackageOverrides]]
+name = "@simbo/github-actions-report"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-actions-tool-install"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
 name = "@simbo/github-actions-utils"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-event-commits"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
@@ -233,6 +251,12 @@ reason = "Own package, licensed under MIT."
 
 [[PackageOverrides]]
 name = "@simbo/rollup-github-actions-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/sarif"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
