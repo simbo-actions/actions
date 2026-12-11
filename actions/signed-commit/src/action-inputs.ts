@@ -28,7 +28,8 @@ function parseLines(input: string): string[] {
 
 /**
  * Finds the problem of a branch name, by the rules of `git check-ref-format --branch`.
- * The name "@" is rejected as well, because Git reads it as `HEAD`.
+ * The name "@" is rejected as well, as in earlier versions: in revisions, it
+ * stands for `HEAD`.
  *
  * @param name - The name without `refs/heads/`.
  * @returns The problem, such as `contains ".."`, or `undefined` if the name is valid.
