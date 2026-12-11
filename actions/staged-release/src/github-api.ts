@@ -1,19 +1,12 @@
 import { readFile } from 'node:fs/promises';
 
-import { hasStatus, ignoreNotFound, type Octokit } from '@simbo/github-actions-octokit';
+import { hasStatus, HTTP_STATUS, ignoreNotFound, type Octokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 
-import { HTTP_STATUS_UNPROCESSABLE_ENTITY, RELEASES_PER_PAGE } from './staged-release-constants.js';
+import { RELEASES_PER_PAGE } from './staged-release-constants.js';
 import type { AssetFile, MakeLatestOption, UploadedAsset } from './staged-release.types.js';
 
 export type { Octokit } from '@simbo/github-actions-octokit';
-
-/**
- * Identifies a repository on GitHub.
- */
-export interface RepositoryRef {
-  owner: string;
-  repo: string;
-}
 
 /**
  * A release as returned by the GitHub API.
@@ -36,7 +29,7 @@ export interface Release {
  * @param tag - The tag name.
  * @throws {Error} if the tag does not exist.
  */
-export async function assertTagExists(octokit: Octokit, repository: RepositoryRef, tag: string): Promise<void> {
+export async function assertTagExists(octokit: Octokit, repository: Repository, tag: string): Promise<void> {
   if (!(await ignoreNotFound(octokit.rest.git.getRef({ ...repository, ref: `tags/${tag}` })))) {
     throw new Error(`The tag "${tag}" does not exist in ${repository.owner}/${repository.repo}.`);
   }
@@ -50,7 +43,7 @@ export async function assertTagExists(octokit: Octokit, repository: RepositoryRe
  * @param tag - The tag name.
  * @returns The releases of the tag, including drafts.
  */
-export async function listReleasesOfTag(octokit: Octokit, repository: RepositoryRef, tag: string): Promise<Release[]> {
+export async function listReleasesOfTag(octokit: Octokit, repository: Repository, tag: string): Promise<Release[]> {
   const releases = (await octokit.paginate(octokit.rest.repos.listReleases, {
     ...repository,
     per_page: RELEASES_PER_PAGE,
@@ -65,7 +58,7 @@ export async function listReleasesOfTag(octokit: Octokit, repository: Repository
  * @param repository - The repository.
  * @param releaseId - The release ID.
  */
-export async function deleteRelease(octokit: Octokit, repository: RepositoryRef, releaseId: number): Promise<void> {
+export async function deleteRelease(octokit: Octokit, repository: Repository, releaseId: number): Promise<void> {
   await octokit.rest.repos.deleteRelease({ ...repository, release_id: releaseId });
 }
 
@@ -87,7 +80,7 @@ export async function deleteRelease(octokit: Octokit, repository: RepositoryRef,
 export async function createDraftRelease(
   octokit: Octokit,
   params: {
-    repository: RepositoryRef;
+    repository: Repository;
     tag: string;
     name: string;
     body: string;
@@ -109,7 +102,7 @@ export async function createDraftRelease(
     });
     return data;
   } catch (error) {
-    if (params.discussionCategory && hasStatus(error, HTTP_STATUS_UNPROCESSABLE_ENTITY)) {
+    if (params.discussionCategory && hasStatus(error, HTTP_STATUS.UNPROCESSABLE_ENTITY)) {
       throw new Error(
         `Cannot create the release of "${params.tag}" with the discussion category "${params.discussionCategory}": check that discussions are enabled and the category exists.`,
         { cause: error },
@@ -130,7 +123,7 @@ export async function createDraftRelease(
  */
 export async function uploadAsset(
   octokit: Octokit,
-  repository: RepositoryRef,
+  repository: Repository,
   release: Release,
   asset: AssetFile,
 ): Promise<UploadedAsset> {
@@ -157,7 +150,7 @@ export async function uploadAsset(
  */
 export async function publishRelease(
   octokit: Octokit,
-  repository: RepositoryRef,
+  repository: Repository,
   release: Release,
   makeLatest: MakeLatestOption,
 ): Promise<Release> {

@@ -1,7 +1,7 @@
 import { info } from '@actions/core';
-import type { Octokit } from '@simbo/github-actions-octokit';
+import { hasStatus, HTTP_STATUS, type Octokit } from '@simbo/github-actions-octokit';
 
-import { HTTP_STATUS_NOT_FOUND, ITEMS_PER_PAGE } from './apply-repository-settings-constants.js';
+import { ITEMS_PER_PAGE } from './apply-repository-settings-constants.js';
 import type { SettingChange } from './apply-repository-settings.types.js';
 
 export type { Octokit } from '@simbo/github-actions-octokit';
@@ -82,7 +82,7 @@ export class SettingsClient {
       await this.read(route);
       return true;
     } catch (error) {
-      if (typeof error === 'object' && error !== null && 'status' in error && error.status === HTTP_STATUS_NOT_FOUND) {
+      if (hasStatus(error, HTTP_STATUS.NOT_FOUND)) {
         return false;
       }
       throw error;

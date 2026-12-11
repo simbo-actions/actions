@@ -1,17 +1,9 @@
-import { hasStatus, type Octokit } from '@simbo/github-actions-octokit';
+import { hasStatus, HTTP_STATUS, type Octokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 
-import { HTTP_STATUS_UNPROCESSABLE_ENTITY } from './signed-commit-constants.js';
 import type { CommitMessage, FileChanges } from './signed-commit.types.js';
 
 export type { Octokit } from '@simbo/github-actions-octokit';
-
-/**
- * Identifies a repository on GitHub.
- */
-export interface RepositoryRef {
-  owner: string;
-  repo: string;
-}
 
 /**
  * Returns the object ID of the head commit of a branch.
@@ -24,7 +16,7 @@ export interface RepositoryRef {
  */
 export async function getBranchHeadOid(
   octokit: Octokit,
-  repository: RepositoryRef,
+  repository: Repository,
   branch: string,
 ): Promise<string | undefined> {
   const query = `
@@ -57,7 +49,7 @@ export async function getBranchHeadOid(
  * @param repository - The repository.
  * @returns The branch name.
  */
-export async function getDefaultBranch(octokit: Octokit, repository: RepositoryRef): Promise<string> {
+export async function getDefaultBranch(octokit: Octokit, repository: Repository): Promise<string> {
   return (await octokit.rest.repos.get({ ...repository })).data.default_branch;
 }
 
@@ -72,14 +64,14 @@ export async function getDefaultBranch(octokit: Octokit, repository: RepositoryR
  */
 export async function createBranch(
   octokit: Octokit,
-  repository: RepositoryRef,
+  repository: Repository,
   branch: string,
   sha: string,
 ): Promise<void> {
   try {
     await octokit.rest.git.createRef({ ...repository, ref: `refs/heads/${branch}`, sha });
   } catch (error) {
-    if (!hasStatus(error, HTTP_STATUS_UNPROCESSABLE_ENTITY)) {
+    if (!hasStatus(error, HTTP_STATUS.UNPROCESSABLE_ENTITY)) {
       throw error;
     }
     throw new Error(
@@ -105,7 +97,7 @@ export async function createBranch(
 export async function createCommitOnBranch(
   octokit: Octokit,
   params: {
-    repository: RepositoryRef;
+    repository: Repository;
     branch: string;
     expectedHeadOid: string;
     message: CommitMessage;
