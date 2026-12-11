@@ -1,7 +1,6 @@
 import { summary } from '@actions/core';
-import { truncateList } from '@simbo/github-actions-report';
+import { code, escapeHtml, headerRow, statusLine, truncateList } from '@simbo/github-actions-report';
 import { plural } from '@simbo/plural';
-import escapeHtml from 'escape-html';
 
 import { MAX_FILES_IN_MESSAGE } from './changesets-required-constants.js';
 import type { Requirement } from './changesets-required.types.js';
@@ -68,26 +67,23 @@ export function unsatisfiedMessage(requirement: Requirement): string {
 export async function writeSummary(requirement: Requirement, failing: boolean): Promise<void> {
   summary.addHeading('📝 Changesets Required', 2);
   if (!requirement.required) {
-    summary.addRaw(`✅ No changeset required: ${REASONS[requirement.reason]}.`, true);
+    summary.addRaw(statusLine('success', `No changeset required: ${REASONS[requirement.reason]}.`), true);
   } else if (requirement.satisfied) {
-    summary.addRaw(`✅ Changeset required (${REASONS[requirement.reason]}) and added.`, true);
+    summary.addRaw(statusLine('success', `Changeset required (${REASONS[requirement.reason]}) and added.`), true);
   } else {
     summary.addRaw(
-      `${failing ? '❌' : '⚠️'} <strong>Changeset required (${REASONS[requirement.reason]}), but missing.</strong>`,
+      statusLine(
+        failing ? 'failure' : 'warning',
+        `<strong>Changeset required (${REASONS[requirement.reason]}), but missing.</strong>`,
+      ),
       true,
     );
   }
 
   if (requirement.packages.length > 0) {
     summary.addTable([
-      [
-        { data: 'Changed Package', header: true },
-        { data: 'Files', header: true },
-      ],
-      ...requirement.packages.map(({ name, files }) => [
-        `<code>${escapeHtml(name)}</code>`,
-        files.map(file => escapeHtml(file)).join('<br>'),
-      ]),
+      headerRow('Changed Package', 'Files'),
+      ...requirement.packages.map(({ name, files }) => [code(name), files.map(file => escapeHtml(file)).join('<br>')]),
     ]);
   }
 

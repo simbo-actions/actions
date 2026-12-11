@@ -1,5 +1,5 @@
 import { summary } from '@actions/core';
-import escapeHtml from 'escape-html';
+import { code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
 
 import type { SettingChange } from './apply-repository-settings.types.js';
 
@@ -25,23 +25,20 @@ export async function writeSummary(
   changes: SettingChange[],
   params: { repository: string; dryRun: boolean },
 ): Promise<void> {
-  const repository = `<code>${escapeHtml(params.repository)}</code>`;
+  const repository = code(params.repository);
   let status: string;
   if (changes.length === 0) {
-    status = `✅ ${repository} already matches the configuration.`;
+    status = statusLine('success', `${repository} already matches the configuration.`);
   } else if (params.dryRun) {
-    status = `🧪 Dry run: ${changesCount(changes.length)} to ${repository} would be applied.`;
+    status = statusLine({ icon: '🧪' }, `Dry run: ${changesCount(changes.length)} to ${repository} would be applied.`);
   } else {
-    status = `✅ Applied ${changesCount(changes.length)} to ${repository}.`;
+    status = statusLine('success', `Applied ${changesCount(changes.length)} to ${repository}.`);
   }
   summary.addHeading('⚙️ Repository Settings', 2).addRaw(status, true);
   if (changes.length > 0) {
     summary.addTable([
-      [
-        { data: 'Setting', header: true },
-        { data: 'Change', header: true },
-      ],
-      ...changes.map(({ setting, change }) => [`<code>${escapeHtml(setting)}</code>`, escapeHtml(change)]),
+      headerRow('Setting', 'Change'),
+      ...changes.map(({ setting, change }) => [code(setting), escapeHtml(change)]),
     ]);
   }
   await summary.write();

@@ -1,5 +1,5 @@
 import { summary } from '@actions/core';
-import escapeHtml from 'escape-html';
+import { code, escapeHtml, statusLine } from '@simbo/github-actions-report';
 
 import type { BranchHead, CommitMessage, FileChanges, TagType } from './signed-commit.types.js';
 
@@ -58,28 +58,26 @@ export async function writeSummary(params: {
   tagType: TagType;
   fileChanges: FileChanges;
 }): Promise<void> {
-  const target = `<code>${escapeHtml(params.repository)}@${escapeHtml(params.branch)}</code>`;
-  const branchOrigin = params.head.createdFrom
-    ? ` (new branch from <code>${escapeHtml(params.head.createdFrom)}</code>)`
-    : '';
+  const target = code(`${params.repository}@${params.branch}`);
+  const branchOrigin = params.head.createdFrom ? ` (new branch from ${code(params.head.createdFrom)})` : '';
   summary.addHeading('✍️ Signed Commit', 2);
   if (params.commitOid) {
+    const shortOid = params.commitOid.slice(0, SHORT_SHA_LENGTH);
     summary
       .addRaw(
-        `✅ Verified commit <a href="${escapeHtml(params.commitUrl)}"><code>${params.commitOid.slice(0, SHORT_SHA_LENGTH)}</code></a> on ${target}${branchOrigin}`,
+        statusLine(
+          'success',
+          `Verified commit <a href="${escapeHtml(params.commitUrl)}">${code(shortOid)}</a> on ${target}${branchOrigin}`,
+        ),
         true,
       )
       .addRaw(`<blockquote>${escapeHtml(params.message.headline)}</blockquote>`, true);
   } else {
-    summary.addRaw(
-      `ℹ️ Nothing to commit on ${target}${branchOrigin} at <code>${params.head.oid.slice(0, SHORT_SHA_LENGTH)}</code>.`,
-      true,
-    );
+    const shortOid = params.head.oid.slice(0, SHORT_SHA_LENGTH);
+    summary.addRaw(statusLine('info', `Nothing to commit on ${target}${branchOrigin} at ${code(shortOid)}.`), true);
   }
   if (params.tags.length > 0) {
-    const tags = params.tags.map(
-      ({ name, created }) => `<code>${escapeHtml(name)}</code>${created ? '' : ' (existed)'}`,
-    );
+    const tags = params.tags.map(({ name, created }) => `${code(name)}${created ? '' : ' (existed)'}`);
     summary.addRaw(`🏷️ ${params.tagType === 'annotated' ? 'Annotated' : 'Lightweight'} tags: ${tags.join(', ')}`, true);
   }
   if (params.commitOid) {
