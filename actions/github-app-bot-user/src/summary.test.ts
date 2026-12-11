@@ -27,4 +27,16 @@ describe('writeSummary', () => {
     );
     expect(summary.write).toHaveBeenCalled();
   });
+
+  it('escapes HTML in the link and the Git author', async () => {
+    await writeSummary(toBotUser(42, 'my-app<&">[bot]'), 'https://example.com/?a=1&b="2"');
+    expect(summary.addRaw).toHaveBeenCalledWith(
+      '✅ <a href="https://example.com/?a=1&amp;b=&quot;2&quot;/apps/my-app&lt;&amp;&quot;&gt;"><code>my-app&lt;&amp;&quot;&gt;[bot]</code></a> (ID 42)',
+      true,
+    );
+    expect(summary.addRaw).toHaveBeenCalledWith(
+      'Git author: <code>my-app&lt;&amp;&quot;&gt;[bot] &lt;42+my-app&lt;&amp;&quot;&gt;[bot]@users.noreply.github.com&gt;</code>',
+      true,
+    );
+  });
 });

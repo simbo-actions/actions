@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import escapeHtml from 'escape-html';
 
 import type { BotUser } from './github-app-bot-user.types.js';
 
@@ -12,9 +13,9 @@ export async function writeSummary(botUser: BotUser, serverUrl: string): Promise
   await summary
     .addHeading('🤖 GitHub App Bot User', 2)
     .addRaw(
-      `✅ <a href="${serverUrl}/apps/${botUser.login.replace(/\[bot\]$/, '')}"><code>${botUser.login}</code></a> (ID ${botUser.id})`,
+      `✅ <a href="${escapeHtml(`${serverUrl}/apps/${botUser.login.replace(/\[bot\]$/, '')}`)}"><code>${escapeHtml(botUser.login)}</code></a> (ID ${botUser.id})`,
       true,
     )
-    .addRaw(`Git author: <code>${botUser.author.replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code>`, true)
+    .addRaw(`Git author: <code>${escapeHtml(botUser.author)}</code>`, true)
     .write();
 }
