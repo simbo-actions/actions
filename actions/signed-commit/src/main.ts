@@ -2,19 +2,13 @@ import { env } from 'node:process';
 
 import { endGroup, info, setOutput, startGroup, warning } from '@actions/core';
 import { createOctokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 import { createTag } from '@simbo/github-tags';
 
 import { parseActionInputs } from './action-inputs.js';
 import { getFilesToCommit } from './get-files-to-commit.js';
 import { getHeadOid, getRepositoryRoot } from './git.js';
-import {
-  createBranch,
-  createCommitOnBranch,
-  getBranchHeadOid,
-  getDefaultBranch,
-  type Octokit,
-  type RepositoryRef,
-} from './github-api.js';
+import { createBranch, createCommitOnBranch, getBranchHeadOid, getDefaultBranch, type Octokit } from './github-api.js';
 import {
   CONTENT_CREATION_REQUESTS_PER_MINUTE,
   EXPECTED_HEAD_OID_REMOTE,
@@ -134,7 +128,7 @@ function logFileChanges(fileChanges: FileChanges): void {
  */
 async function createTags(
   octokit: Octokit,
-  repository: RepositoryRef,
+  repository: Repository,
   inputs: Pick<ParsedActionInputs, 'tags' | 'tagType' | 'tagMessage'>,
   sha: string,
 ): Promise<{ name: string; created: boolean }[]> {
