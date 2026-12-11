@@ -105,6 +105,7 @@ describe('parseActionInputs', () => {
     ['branch', 'HEAD', 'Invalid input "branch": "HEAD" is not a valid branch name; it is "HEAD".'],
     ['tags', 'v1.0.0 -d', 'Invalid input "tags": "-d" is not a valid tag name; it starts with "-".'],
     ['tags', 'v1..0', 'Invalid input "tags": "v1..0" is not a valid tag name; it contains "..".'],
+    ['tags', 'HEAD', 'Invalid input "tags": "HEAD" is not a valid tag name; it is "HEAD".'],
   ])('rejects invalid %s', (name, value, error) => {
     setInput(name, value);
     expect(() => parseActionInputs()).toThrow(error);
@@ -131,7 +132,7 @@ describe('parseActionInputs', () => {
     setInput('create-branch', 'true');
     setInput('base', 'a..b');
     expect(() => parseActionInputs()).toThrow(
-      'Invalid input "base": "a..b" (expected a branch name or a full commit SHA).',
+      'Invalid input "base": "a..b" (expected a branch name or a full commit SHA); as a branch name, it contains "..".',
     );
   });
 

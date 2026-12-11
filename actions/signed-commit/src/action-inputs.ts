@@ -1,7 +1,7 @@
 import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
-import { findRefNameProblem, GIT_REFS_TAGS_PREFIX } from '@simbo/git-refs';
+import { findRefNameProblem } from '@simbo/git-refs';
 import { isCommitSha, parseBoolean, parseOption, parseRepository } from '@simbo/github-actions-utils';
 
 import { parseCommitMessage } from './parse-commit-message.js';
@@ -39,15 +39,13 @@ function branchNameProblem(name: string): string | undefined {
 }
 
 /**
- * Finds the problem of a tag name, by the rules of `git check-ref-format`.
- * A name starting with "-" is rejected as well, because Git would read it as
- * an option.
+ * Finds the problem of a tag name, by the rules of `git tag`.
  *
  * @param name - The name without `refs/tags/`.
  * @returns The problem, such as `contains ".."`, or `undefined` if the name is valid.
  */
 function tagNameProblem(name: string): string | undefined {
-  return name.startsWith('-') ? 'starts with "-"' : findRefNameProblem(`${GIT_REFS_TAGS_PREFIX}${name}`)?.message;
+  return findRefNameProblem(name, { tag: true })?.message;
 }
 
 /**
@@ -113,8 +111,11 @@ export function parseActionInputs(): ParsedActionInputs {
   const base = getInput('base')
     .trim()
     .replace(/^refs\/heads\//, '');
-  if (base && !isCommitSha(base) && branchNameProblem(base) !== undefined) {
-    throw new Error(`Invalid input "base": "${base}" (expected a branch name or a full commit SHA).`);
+  const baseProblem = base && !isCommitSha(base) ? branchNameProblem(base) : undefined;
+  if (baseProblem !== undefined) {
+    throw new Error(
+      `Invalid input "base": "${base}" (expected a branch name or a full commit SHA); as a branch name, it ${baseProblem}.`,
+    );
   }
   if (base && !shouldCreateBranch) {
     throw new Error('Invalid input "base": it is only used with "create-branch: true".');

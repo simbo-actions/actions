@@ -27,7 +27,7 @@
     "@actions/core": "^3.0.1",
     "@simbo/git-changes": "^4.1.11",
     "@simbo/git-exec": "^1.1.1",
-    "@simbo/git-refs": "^1.0.1",
+    "@simbo/git-refs": "^1.1.0",
     "@simbo/git-repository": "^2.1.0",
     "@simbo/github-actions-octokit": "^1.2.0",
     "@simbo/github-actions-utils": "^1.3.2",
