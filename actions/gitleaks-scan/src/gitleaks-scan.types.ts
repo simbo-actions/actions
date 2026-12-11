@@ -51,6 +51,12 @@ export interface ScanTarget {
    * A short description, for example `changes abc1234..def5678 (3 commits)`.
    */
   description: string;
+
+  /**
+   * Whether the scan misses commits because the repository is a shallow
+   * clone; `undefined` if the repository was not checked.
+   */
+  shallow?: boolean;
 }
 
 /**

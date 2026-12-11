@@ -97,6 +97,7 @@ describe('resolveScanTarget', () => {
       mode: 'git',
       logOpts: `--end-of-options ${head} ^${base}`,
       description: 'changes aaaaaaa..bbbbbbb (3 commits)',
+      shallow: false,
     });
     expect(getEventCommits).toHaveBeenCalledWith('pull_request', pullRequest.payload, { cwd: 'repo' });
   });
@@ -117,13 +118,19 @@ describe('resolveScanTarget', () => {
       mode: 'git',
       logOpts: revisionArguments.join(' '),
       description: 'changes bbbbbbb not on other branches (2 commits)',
+      shallow: false,
     });
     expect(warning).not.toHaveBeenCalled();
   });
 
   it('scans the history of a new ref without other branches, with a warning', async () => {
     vi.mocked(getEventCommits).mockResolvedValue(eventCommits({ kind: 'history', reason: 'new-ref' }));
-    expect(await resolveScanTarget(inputs, pullRequest)).toEqual({ mode: 'git', logOpts: '', description: 'history' });
+    expect(await resolveScanTarget(inputs, pullRequest)).toEqual({
+      mode: 'git',
+      logOpts: '',
+      description: 'history',
+      shallow: false,
+    });
     expect(warning).toHaveBeenCalledWith(
       'A new branch or tag has no previous commit and no other remote branch to compare with; scanning the whole history.',
     );
@@ -135,6 +142,27 @@ describe('resolveScanTarget', () => {
     expect(warning).toHaveBeenCalledWith(
       'The previous commit aaaaaaa is gone (force push) and no other remote branch to compare with; scanning the whole history.',
     );
+  });
+
+  it('names the commits as resolved in the repository', async () => {
+    const commit = 'c'.repeat(40);
+    vi.mocked(getEventCommits).mockResolvedValue(
+      eventCommits({ kind: 'unseen', reason: 'new-ref', selection: { include: [commit] } }),
+    );
+    expect(await resolveScanTarget(inputs, pullRequest)).toMatchObject({
+      description: 'changes ccccccc not on other branches (3 commits)',
+    });
+  });
+
+  it.each([
+    ['unseen', true],
+    ['history', true],
+    ['range', false],
+  ] as const)('marks %s commits of a shallow clone as incomplete: %s', async (kind, shallow) => {
+    vi.mocked(getEventCommits).mockResolvedValue(
+      eventCommits({ kind, reason: kind === 'range' ? undefined : 'new-ref', shallow: true }),
+    );
+    expect(await resolveScanTarget(inputs, pullRequest)).toMatchObject({ shallow });
   });
 
   it('fails if the head commit is missing in a shallow clone', async () => {

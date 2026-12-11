@@ -1,4 +1,6 @@
-import { annotate } from '@simbo/github-actions-report';
+import { cwd } from 'node:process';
+
+import { error, warning } from '@actions/core';
 import { SarifError } from '@simbo/sarif';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,11 +15,7 @@ const summary = vi.hoisted(() => {
   return fake;
 });
 
-vi.mock('@actions/core', () => ({ summary }));
-vi.mock('@simbo/github-actions-report', async importOriginal => ({
-  ...(await importOriginal<typeof import('@simbo/github-actions-report')>()),
-  annotate: vi.fn(),
-}));
+vi.mock('@actions/core', () => ({ error: vi.fn(), summary, warning: vi.fn() }));
 
 const finding: Finding = { rule: 'github-pat', file: 'src/config.ts', line: 12, commit: '0123456789abcdef' };
 
@@ -70,25 +68,44 @@ describe('annotateFindings', () => {
     vi.clearAllMocks();
   });
 
-  it('annotates every finding at its file and line as error', () => {
+  it('annotates every finding as error relative to the workspace', () => {
     annotateFindings([finding], { workingDirectory: '/workspace/repo', workspace: '/workspace', failing: true });
-    expect(annotate).toHaveBeenCalledWith(
-      [
-        {
-          message: 'Potential secret (rule "github-pat") added in commit 0123456789abcdef.',
-          file: 'src/config.ts',
-          line: 12,
-        },
-      ],
-      { workspace: '/workspace', rootDir: '/workspace/repo', failing: true, title: 'Gitleaks' },
-    );
+    expect(error).toHaveBeenCalledWith('Potential secret (rule "github-pat") added in commit 0123456789abcdef.', {
+      title: 'Gitleaks',
+      file: 'repo/src/config.ts',
+      startLine: 12,
+    });
   });
 
   it('annotates findings in files as warnings if they do not fail', () => {
     annotateFindings([{ ...finding, commit: '' }], { workingDirectory: '/w', workspace: '/w', failing: false });
-    expect(annotate).toHaveBeenCalledWith(
-      [{ message: 'Potential secret (rule "github-pat") in the working tree.', file: 'src/config.ts', line: 12 }],
-      expect.objectContaining({ failing: false }),
+    expect(error).not.toHaveBeenCalled();
+    expect(warning).toHaveBeenCalledWith('Potential secret (rule "github-pat") in the working tree.', {
+      title: 'Gitleaks',
+      file: 'src/config.ts',
+      startLine: 12,
+    });
+  });
+
+  it('annotates findings in directories whose names start with two dots', () => {
+    annotateFindings([{ ...finding, file: '..config/a.ts' }], {
+      workingDirectory: '/w',
+      workspace: '/w',
+      failing: true,
+    });
+    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: '..config/a.ts', startLine: 12 });
+  });
+
+  it('annotates findings relative to a relative working directory', () => {
+    annotateFindings([finding], { workingDirectory: '.', workspace: cwd(), failing: true });
+    expect(error).toHaveBeenCalledWith(expect.any(String), { title: 'Gitleaks', file: 'src/config.ts', startLine: 12 });
+  });
+
+  it('names file and line of findings outside of the workspace in the message instead', () => {
+    annotateFindings([finding], { workingDirectory: '/elsewhere', workspace: '/workspace', failing: true });
+    expect(error).toHaveBeenCalledWith(
+      'Potential secret (rule "github-pat") added in commit 0123456789abcdef. (/elsewhere/src/config.ts:12)',
+      { title: 'Gitleaks' },
     );
   });
 });

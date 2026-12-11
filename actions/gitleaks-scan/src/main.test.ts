@@ -144,6 +144,20 @@ describe('main', () => {
     await expect(main()).rejects.toThrow('"." is not a Git repository. Check it out first, or use the scope "files".');
   });
 
+  it('warns about a shallow clone from the commits of the event', async () => {
+    vi.mocked(resolveScanTarget).mockResolvedValue({ ...changes, shallow: true });
+    await main();
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('shallow clone'));
+    expect(isShallowRepository).not.toHaveBeenCalled();
+  });
+
+  it('does not check the repository again for the commits of the event', async () => {
+    vi.mocked(resolveScanTarget).mockResolvedValue({ ...history, shallow: false });
+    await main();
+    expect(warning).not.toHaveBeenCalled();
+    expect(isShallowRepository).not.toHaveBeenCalled();
+  });
+
   it('does not check the repository when scanning files', async () => {
     vi.mocked(resolveScanTarget).mockResolvedValue({ mode: 'dir', logOpts: '', description: 'files' });
     await main();

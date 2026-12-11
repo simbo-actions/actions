@@ -59,7 +59,10 @@ export async function main(): Promise<void> {
 
   const event = { name: env.GITHUB_EVENT_NAME ?? '', payload: await readEventPayload(env) };
   const target = await resolveScanTarget(inputs, event);
-  if (target.logOpts === '' && target.mode === 'git' && (await isShallowClone(inputs.workingDirectory))) {
+  const shallow =
+    target.mode === 'git' &&
+    (target.shallow ?? (target.logOpts === '' && (await isShallowClone(inputs.workingDirectory))));
+  if (shallow) {
     warning('The repository is a shallow clone; only its commits are scanned. Check it out with "fetch-depth: 0".');
   }
   setOutput('scanned', target.description);

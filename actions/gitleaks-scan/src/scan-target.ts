@@ -54,24 +54,31 @@ const HISTORY: ScanTarget = { mode: 'git', logOpts: '', description: 'history' }
  * - `history`: the whole history, with a warning, if there is no other remote
  *   branch to compare with.
  *
+ * The description names the commits as resolved in the repository, so that a
+ * pushed annotated tag shows its commit instead of the tag object.
+ *
  * @param eventCommits - The commits of the event.
  * @returns The scan target.
  */
 function toScanTarget(eventCommits: EventCommits): ScanTarget {
-  const { kind, reason, range, revisionArguments, count } = eventCommits;
+  const { kind, reason, range, selection, revisionArguments, count } = eventCommits;
+  // A range starts at a commit of the repository, so only the other kinds can miss commits of a shallow clone.
+  const shallow = kind !== 'range' && eventCommits.shallow;
   if (kind === 'history') {
     const cause =
       reason === 'force-push'
         ? `The previous commit ${short(range.base ?? '')} is gone (force push)`
         : 'A new branch or tag has no previous commit';
     warning(`${cause} and no other remote branch to compare with; scanning the whole history.`);
-    return HISTORY;
+    return { ...HISTORY, shallow };
   }
+  const [head = range.head] = selection.include;
+  const [base = range.base ?? ''] = selection.exclude ?? [];
   const description =
     kind === 'range'
-      ? `changes ${short(range.base ?? '')}..${short(range.head)} (${commits(count)})`
-      : `changes ${short(range.head)} not on other branches (${commits(count)})`;
-  return { mode: 'git', logOpts: revisionArguments.join(' '), description };
+      ? `changes ${short(base)}..${short(head)} (${commits(count)})`
+      : `changes ${short(head)} not on other branches (${commits(count)})`;
+  return { mode: 'git', logOpts: revisionArguments.join(' '), description, shallow };
 }
 
 /**

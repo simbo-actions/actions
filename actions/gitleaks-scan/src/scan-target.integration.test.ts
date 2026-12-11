@@ -16,6 +16,7 @@ let single: GitFixture;
 let first: string;
 let feature: string;
 let tagObject: string;
+let release: string;
 
 /**
  * Creates the inputs for a repository.
@@ -66,6 +67,7 @@ beforeAll(async () => {
   feature = await origin.git(['rev-parse', 'HEAD']);
   await origin.git(['switch', '--quiet', '--detach', first]);
   await origin.git(['commit', '--quiet', '--allow-empty', '-m', 'release']);
+  release = await origin.git(['rev-parse', 'HEAD']);
   await origin.git(['tag', '--annotate', '--message', 'Release v1.0.0', 'v1.0.0']);
   tagObject = await origin.git(['rev-parse', 'refs/tags/v1.0.0']);
   await origin.git(['switch', '--quiet', 'feature']);
@@ -90,6 +92,7 @@ describe('resolveScanTarget in a repository', () => {
       mode: 'git',
       logOpts: `--end-of-options ${feature} ^${first}`,
       description: `changes ${short(first)}..${short(feature)} (2 commits)`,
+      shallow: false,
     });
   });
 
@@ -110,8 +113,8 @@ describe('resolveScanTarget in a repository', () => {
 
   it('scans the commit of a pushed annotated tag', async () => {
     const target = await resolveScanTarget(inputsOf(clone), push(zero, tagObject, 'refs/tags/v1.0.0'));
-    expect(target.logOpts).toMatch(/^--not --remotes --not --end-of-options [\da-f]{40}$/);
-    expect(target.description).toBe(`changes ${short(tagObject)} not on other branches (1 commit)`);
+    expect(target.logOpts).toBe(`--not --remotes --not --end-of-options ${release}`);
+    expect(target.description).toBe(`changes ${short(release)} not on other branches (1 commit)`);
   });
 
   it('scans the history of a new branch without other branches, with a warning', async () => {
@@ -119,6 +122,10 @@ describe('resolveScanTarget in a repository', () => {
     expect(warning).toHaveBeenCalledWith(
       'A new branch or tag has no previous commit and no other remote branch to compare with; scanning the whole history.',
     );
+  });
+
+  it('marks the commits of a new branch in a shallow clone as incomplete', async () => {
+    expect(await resolveScanTarget(inputsOf(shallow), push(zero, feature))).toMatchObject({ shallow: true });
   });
 
   it('fails if the previous commit is missing in a shallow clone', async () => {
