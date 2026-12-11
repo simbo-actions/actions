@@ -1,7 +1,7 @@
 {
   "name": "floating-version-tags",
   "description": "A GitHub Action to move floating version tags like v1 forward to a release, safely: forward only, never to prereleases.",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "private": true,
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
@@ -26,12 +26,14 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@simbo/github-actions-octokit": "^1.0.3",
-    "@simbo/github-actions-utils": "^1.2.1"
+    "@simbo/github-actions-utils": "^1.2.1",
+    "escape-html": "^1.0.3"
   },
   "devDependencies": {
     "@simbo/eslint-config": "^7.0.2",
     "@simbo/rollup-github-actions-config": "^3.0.3",
     "@simbo/tsconfig": "^5.0.1",
+    "@types/escape-html": "^1.0.4",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "rollup": "^4.70.1",
