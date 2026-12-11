@@ -1,23 +1,8 @@
-import { relative, resolve } from 'node:path';
-
-import { error, summary, warning } from '@actions/core';
+import { summary } from '@actions/core';
 import type { ChangesetStatus } from '@simbo/changesets-utils';
+import { annotate } from '@simbo/github-actions-report';
 import { plural } from '@simbo/plural';
 import escapeHtml from 'escape-html';
-import isPathInside from 'is-path-inside';
-
-/**
- * Returns the path of a file relative to the workspace, for an annotation.
- *
- * @param workspace - The absolute directory of the checkout.
- * @param rootDir - The absolute root the file is relative to.
- * @param file - The file, relative to the root.
- * @returns The path, or `undefined` if the file is outside of the workspace.
- */
-export function annotationPath(workspace: string, rootDir: string, file: string): string | undefined {
-  const path = resolve(rootDir, file);
-  return isPathInside(path, workspace) ? relative(workspace, path) : undefined;
-}
 
 /**
  * Annotates every problem, on its file if it has one inside the workspace.
@@ -28,11 +13,10 @@ export function annotationPath(workspace: string, rootDir: string, file: string)
  * @param params.failing - Whether problems fail the action.
  */
 export function annotateProblems(status: ChangesetStatus, params: { workspace: string; failing: boolean }): void {
-  const annotate = params.failing ? error : warning;
-  for (const { file, message } of status.problems) {
-    const path = file && annotationPath(params.workspace, status.rootDir, file);
-    annotate(message, { title: 'Changeset Problem', ...(path && { file: path }) });
-  }
+  annotate(
+    status.problems.map(({ file, message }) => (file ? { message, file } : { message })),
+    { workspace: params.workspace, rootDir: status.rootDir, failing: params.failing, title: 'Changeset Problem' },
+  );
 }
 
 /**
