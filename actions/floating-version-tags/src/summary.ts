@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import escapeHtml from 'escape-html';
 
 import type { TagResult } from './floating-version-tags.types.js';
 
@@ -41,7 +42,7 @@ export async function writeSummary(
     .addHeading('🏷️ Floating Version Tags', 2)
     .addRaw(status, true)
     .addRaw(
-      `<code>${params.repository}</code> · release <code>${params.release}</code> at <code>${params.commit.slice(0, SHORT_SHA_LENGTH)}</code>`,
+      `<code>${escapeHtml(params.repository)}</code> · release <code>${escapeHtml(params.release)}</code> at <code>${escapeHtml(params.commit.slice(0, SHORT_SHA_LENGTH))}</code>`,
       true,
     )
     .addTable([
@@ -51,9 +52,9 @@ export async function writeSummary(
         { data: 'Details', header: true },
       ],
       ...results.map(({ name, action, reason }) => [
-        `<code>${name}</code>`,
+        `<code>${escapeHtml(name)}</code>`,
         LABELS[action][params.dryRun ? 1 : 0],
-        reason,
+        escapeHtml(reason),
       ]),
     ])
     .write();
