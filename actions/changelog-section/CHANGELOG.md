@@ -1,5 +1,14 @@
 # changelog-section
 
+## 1.0.2
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
 ## 1.0.1
 
 ### Patch Changes

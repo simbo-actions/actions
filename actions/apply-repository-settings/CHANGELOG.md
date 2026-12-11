@@ -1,5 +1,15 @@
 # apply-repository-settings
 
+## 1.0.11
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/github-actions-octokit` ^1.2.0
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
 ## 1.0.10
 
 ### Patch Changes
