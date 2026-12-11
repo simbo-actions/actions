@@ -1,8 +1,8 @@
-import { error, warning } from '@actions/core';
 import type { ChangesetStatus } from '@simbo/changesets-utils';
+import { annotate } from '@simbo/github-actions-report';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { annotateProblems, annotationPath, writeSummary } from './report.js';
+import { annotateProblems, writeSummary } from './report.js';
 
 const summary = vi.hoisted(() => {
   const fake = { addHeading: vi.fn(), addRaw: vi.fn(), addTable: vi.fn(), write: vi.fn() };
@@ -12,7 +12,8 @@ const summary = vi.hoisted(() => {
   return fake;
 });
 
-vi.mock('@actions/core', () => ({ error: vi.fn(), summary, warning: vi.fn() }));
+vi.mock('@actions/core', () => ({ summary }));
+vi.mock('@simbo/github-actions-report', () => ({ annotate: vi.fn() }));
 
 const empty: ChangesetStatus = {
   rootDir: '/work',
@@ -56,44 +57,17 @@ beforeEach(() => {
 });
 
 describe('annotateProblems', () => {
-  it('annotates problems as errors on their files, relative to the workspace', () => {
+  it('annotates problems as errors, on their files relative to the root', () => {
     annotateProblems({ ...broken, rootDir: '/work/repo' }, { workspace: '/work', failing: true });
-    expect(vi.mocked(error).mock.calls).toEqual([
-      ['Invalid <front matter>', { title: 'Changeset Problem', file: 'repo/.changeset/broken.md' }],
-      ['Something without a file', { title: 'Changeset Problem' }],
-    ]);
-    expect(warning).not.toHaveBeenCalled();
+    expect(annotate).toHaveBeenCalledWith(
+      [{ message: 'Invalid <front matter>', file: '.changeset/broken.md' }, { message: 'Something without a file' }],
+      { workspace: '/work', rootDir: '/work/repo', failing: true, title: 'Changeset Problem' },
+    );
   });
 
   it('annotates problems as warnings if they do not fail the action', () => {
     annotateProblems(broken, { workspace: '/work', failing: false });
-    expect(vi.mocked(warning).mock.calls[0]).toEqual([
-      'Invalid <front matter>',
-      { title: 'Changeset Problem', file: '.changeset/broken.md' },
-    ]);
-    expect(error).not.toHaveBeenCalled();
-  });
-});
-
-describe('annotationPath', () => {
-  it('returns the path relative to the workspace', () => {
-    expect(annotationPath('/work', '/work/repo', '.changeset/a.md')).toBe('repo/.changeset/a.md');
-  });
-
-  it('returns the path in a directory whose name starts with two dots', () => {
-    expect(annotationPath('/work', '/work/..config', 'a.md')).toBe('..config/a.md');
-  });
-
-  it('returns no path for files outside of the workspace', () => {
-    expect(annotationPath('/work', '/elsewhere', '.changeset/a.md')).toBeUndefined();
-    expect(annotationPath('/work', '/work', '../a.md')).toBeUndefined();
-  });
-});
-
-describe('annotateProblems outside of the workspace', () => {
-  it('annotates without a file', () => {
-    annotateProblems({ ...broken, rootDir: '/elsewhere' }, { workspace: '/work', failing: true });
-    expect(vi.mocked(error).mock.calls[0]).toEqual(['Invalid <front matter>', { title: 'Changeset Problem' }]);
+    expect(annotate).toHaveBeenCalledWith(expect.any(Array), expect.objectContaining({ failing: false }));
   });
 });
 

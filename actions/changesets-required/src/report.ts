@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import { truncateList } from '@simbo/github-actions-report';
 import { plural } from '@simbo/plural';
 import escapeHtml from 'escape-html';
 
@@ -15,18 +16,6 @@ const REASONS: Record<Requirement['reason'], string> = {
   'exempt-author': 'the author is exempt',
   'exempt-label': 'a label exempts it',
 };
-
-/**
- * Formats the files of a package for a message, with at most a few files.
- *
- * @param files - The files.
- * @returns The files, for example "a.ts, b.ts, and 3 more".
- */
-function formatFiles(files: string[]): string {
-  const shown = files.slice(0, MAX_FILES_IN_MESSAGE).join(', ');
-  const more = files.length - MAX_FILES_IN_MESSAGE;
-  return more > 0 ? `${shown}, and ${more} more` : shown;
-}
 
 /**
  * Describes the requirement in one line, for the log.
@@ -56,7 +45,7 @@ export function unsatisfiedMessage(requirement: Requirement): string {
       ? [`A changeset is required for every change, but ${missing}.`]
       : [
           `A changeset is required, but ${missing}. Changed packages:`,
-          ...requirement.packages.map(({ name, files }) => `- ${name}: ${formatFiles(files)}`),
+          ...requirement.packages.map(({ name, files }) => `- ${name}: ${truncateList(files, MAX_FILES_IN_MESSAGE)}`),
         ];
   if (requirement.addedFiles.length > 0) {
     lines.push(
