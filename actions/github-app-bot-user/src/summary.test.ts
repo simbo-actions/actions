@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toBotUser } from './get-bot-user.js';
 import { writeSummary } from './summary.js';
@@ -14,6 +14,10 @@ const summary = vi.hoisted(() => {
 vi.mock('@actions/core', () => ({ summary }));
 
 describe('writeSummary', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('links the app and shows the Git author', async () => {
     await writeSummary(toBotUser(42, 'my-app[bot]'), 'https://github.com');
     expect(summary.addHeading).toHaveBeenCalledWith('🤖 GitHub App Bot User', 2);
