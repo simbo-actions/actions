@@ -28,6 +28,8 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
         throw new Error(`Symbolic links are not uploaded as assets: ${path}`);
       }
       if (!(await isFile(path))) {
+        // Directories are skipped; a path that cannot be read fails with its error.
+        await stat(path);
         continue;
       }
       if (!(await isInAllowedDirectory(path, allowedDirectories))) {

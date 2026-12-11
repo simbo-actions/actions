@@ -101,6 +101,8 @@ async function addWorkingTreeFile(collection: Collection, path: string, explicit
     throw new Error(`Symbolic links are not supported: ${path}`);
   }
   if (!(await isFile(absPath))) {
+    // A path that cannot be read fails with its error instead of "not a file".
+    await stat(absPath);
     throw new Error(explicit ? `Not a file: ${path}` : `Directories and submodules are not supported: ${path}`);
   }
   // A symbolic link in a parent directory must not lead outside of the working directory.
