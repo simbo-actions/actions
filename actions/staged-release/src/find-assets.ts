@@ -1,5 +1,7 @@
-import { glob, lstat } from 'node:fs/promises';
+import { glob, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
+
+import { isFile, isSymbolicLink } from '@simbo/accessible';
 
 import type { AssetFile } from './staged-release.types.js';
 import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
@@ -22,11 +24,10 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
     const matches = glob(pattern, { cwd: workingDirectory });
     for await (const match of matches) {
       const path = resolve(workingDirectory, match);
-      const stats = await lstat(path);
-      if (stats.isSymbolicLink()) {
+      if (await isSymbolicLink(path)) {
         throw new Error(`Symbolic links are not uploaded as assets: ${path}`);
       }
-      if (!stats.isFile()) {
+      if (!(await isFile(path))) {
         continue;
       }
       if (!(await isInAllowedDirectory(path, allowedDirectories))) {
@@ -38,7 +39,7 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
       if (existing && existing.path !== path) {
         throw new Error(`Two assets have the same name "${name}": ${existing.path} and ${path}`);
       }
-      files.set(name, { path, name, size: stats.size });
+      files.set(name, { path, name, size: (await stat(path)).size });
     }
     if (matched === 0) {
       throw new Error(`No file found for asset pattern "${pattern}".`);

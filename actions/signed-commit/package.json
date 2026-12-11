@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
+    "@simbo/accessible": "^3.2.0",
     "@simbo/git-changes": "^4.1.12",
     "@simbo/git-exec": "^1.1.1",
     "@simbo/git-refs": "^1.1.0",
