@@ -6,7 +6,7 @@ import { parseBoolean, parseOption, parseRepository } from '@simbo/github-action
 
 import { IF_RELEASED_OPTIONS, MAKE_LATEST_OPTIONS } from './staged-release-constants.js';
 import type { IfReleasedOption, MakeLatestOption, ParsedActionInputs } from './staged-release.types.js';
-import { isInWorkspace } from './workspace.js';
+import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
 
 /**
  * Reads the release notes from `body` or `body-file`.
@@ -26,13 +26,13 @@ async function parseBody(workingDirectory: string): Promise<string> {
   }
   const path = resolve(workingDirectory, bodyFile);
   const cannotRead = (error: unknown): Error => new Error(`Cannot read "body-file": ${bodyFile}`, { cause: error });
-  let inWorkspace: boolean;
+  let allowed: boolean;
   try {
-    inWorkspace = await isInWorkspace(path);
+    allowed = await isInAllowedDirectory(path, await findAllowedDirectories());
   } catch (error) {
     throw cannotRead(error);
   }
-  if (!inWorkspace) {
+  if (!allowed) {
     throw new Error(
       `Invalid input "body-file": "${bodyFile}" is outside of the workspace and the temporary directory of the runner.`,
     );

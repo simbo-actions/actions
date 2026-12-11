@@ -2,7 +2,7 @@ import { glob, lstat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
 import type { AssetFile } from './staged-release.types.js';
-import { isInWorkspace } from './workspace.js';
+import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
 
 /**
  * Resolves asset patterns to files. Each pattern is a path or a glob pattern,
@@ -15,6 +15,7 @@ import { isInWorkspace } from './workspace.js';
  */
 export async function findAssets(patterns: readonly string[], workingDirectory: string): Promise<AssetFile[]> {
   const files = new Map<string, AssetFile>();
+  const allowedDirectories = await findAllowedDirectories();
 
   for (const pattern of patterns) {
     let matched = 0;
@@ -28,7 +29,7 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
       if (!stats.isFile()) {
         continue;
       }
-      if (!(await isInWorkspace(path))) {
+      if (!(await isInAllowedDirectory(path, allowedDirectories))) {
         throw new Error(`Assets must be inside of the workspace or the temporary directory of the runner: ${path}`);
       }
       matched++;

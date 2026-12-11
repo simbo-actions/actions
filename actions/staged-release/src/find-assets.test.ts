@@ -45,6 +45,11 @@ describe('findAssets', () => {
     expect(await findAssets(['SHA256SUMS'], directory)).toHaveLength(1);
   });
 
+  it('ignores a temporary directory that does not exist', async () => {
+    vi.stubEnv('RUNNER_TEMP', join(directory, 'missing'));
+    expect(await findAssets(['SHA256SUMS'], directory)).toHaveLength(1);
+  });
+
   it('fails for files outside of the workspace', async () => {
     vi.stubEnv('GITHUB_WORKSPACE', join(directory, 'dist'));
     await expect(findAssets(['SHA256SUMS'], directory)).rejects.toThrow(

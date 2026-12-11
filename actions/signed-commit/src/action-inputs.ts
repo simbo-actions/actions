@@ -112,7 +112,8 @@ export function parseActionInputs(): ParsedActionInputs {
     .trim()
     .replace(/^refs\/heads\//, '');
   // A commit SHA is compared and passed on in lowercase, like "expected-head-oid".
-  const base = /^[\da-f]{40}$/i.test(baseInput) ? baseInput.toLowerCase() : baseInput;
+  const lowercaseBase = baseInput.toLowerCase();
+  const base = isCommitSha(lowercaseBase) ? lowercaseBase : baseInput;
   const baseProblem = base && !isCommitSha(base) ? branchNameProblem(base) : undefined;
   if (baseProblem !== undefined) {
     throw new Error(
