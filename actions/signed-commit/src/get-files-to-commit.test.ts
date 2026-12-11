@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process';
 import { chmod, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 
 import { info, warning } from '@actions/core';
 import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
@@ -11,6 +13,8 @@ import { getFilesToCommit, normalizeRepositoryPath } from './get-files-to-commit
 import type { DetectChangesOption } from './signed-commit.types.js';
 
 vi.mock('@actions/core', () => ({ info: vi.fn(), warning: vi.fn() }));
+
+const execFileAsync = promisify(execFile);
 
 /**
  * Decodes base64 contents.
@@ -188,6 +192,12 @@ describe('getFilesToCommit', () => {
       await rm(join(fixture.dir, 'modify.txt'));
       await symlink('keep.txt', join(fixture.dir, 'modify.txt'));
       await expect(collect(fixture, 'all')).rejects.toThrow('Symbolic links are not supported: modify.txt');
+    });
+
+    it('rejects a file replaced by a named pipe instead of deleting it', async () => {
+      await rm(join(fixture.dir, 'modify.txt'));
+      await execFileAsync('mkfifo', [join(fixture.dir, 'modify.txt')]);
+      await expect(collect(fixture, 'all')).rejects.toThrow('Directories and submodules are not supported: modify.txt');
     });
 
     it('rejects paths with merge conflicts', async () => {

@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { getuid } from 'node:process';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -55,6 +56,19 @@ describe('findAssets', () => {
     await expect(findAssets(['SHA256SUMS'], directory)).rejects.toThrow(
       `Assets must be inside of the workspace or the temporary directory of the runner: ${join(directory, 'SHA256SUMS')}`,
     );
+  });
+
+  it.skipIf(getuid?.() === 0)('fails for a file that cannot be read instead of skipping it', async () => {
+    const locked = join(directory, 'locked');
+    await mkdir(locked);
+    await writeFile(join(locked, 'a.txt'), 'a');
+    // Without the search permission, the directory lists its files, but they cannot be stat'ed.
+    await chmod(locked, 0o444);
+    try {
+      await expect(findAssets(['locked/*'], directory)).rejects.toThrow('EACCES');
+    } finally {
+      await chmod(locked, 0o755);
+    }
   });
 
   it('fails if a pattern matches no file', async () => {
