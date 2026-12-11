@@ -1,5 +1,12 @@
 # staged-release
 
+## 1.0.16
+
+### Patch Changes
+
+- c04dc4c: Detect symbolic links and files among the assets with `getPathType()`
+  of `@simbo/accessible`.
+
 ## 1.0.15
 
 ### Patch Changes
