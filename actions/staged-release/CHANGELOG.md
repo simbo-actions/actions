@@ -1,5 +1,19 @@
 # staged-release
 
+## 1.0.13
+
+### Patch Changes
+
+- edba1cd: Escape the URLs of the links in the job summary.
+- edba1cd: Upload assets and read `body-file` only from inside the workspace or
+  the temporary directory of the runner.
+
+  - A file elsewhere, also through a symbolic link in a parent directory, fails
+    the action, so that no other file of the runner is published.
+
+  Files outside of `GITHUB_WORKSPACE` and `RUNNER_TEMP` now fail the action;
+  move them into the checkout or `RUNNER_TEMP` first.
+
 ## 1.0.12
 
 ### Patch Changes

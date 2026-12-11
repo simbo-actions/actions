@@ -139,9 +139,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to create signed commits and tags via the GitHub API, shown
   > as verified.
 
-  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.11`**
+  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.12`**
 
-  Latest Version: `2.0.11`
+  Latest Version: `2.0.12`
 
   [Repository](https://github.com/simbo-actions/signed-commit)  • 
   [README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
@@ -153,9 +153,9 @@ There are currently _**10**_ GitHub Actions in this organization.
   > A GitHub Action to create a complete GitHub release: draft, assets, then
   > publish. Works with immutable releases.
 
-  ⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.12`**
+  ⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.13`**
 
-  Latest Version: `1.0.12`
+  Latest Version: `1.0.13`
 
   [Repository](https://github.com/simbo-actions/staged-release)  • 
   [README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 

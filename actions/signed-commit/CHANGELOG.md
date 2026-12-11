@@ -1,5 +1,21 @@
 # signed-commit
 
+## 2.0.12
+
+### Patch Changes
+
+- edba1cd: Escape the URLs of the links in the job summary.
+- edba1cd: Accept a commit SHA in uppercase as `base`.
+
+  - It is lowercased like `expected-head-oid`, instead of being read as a branch
+    name.
+
+- edba1cd: Pass the branch and tag names to Git so that they are never read as
+  options.
+
+  - `git switch` gets the branch as `--force-create=<branch>`, `git tag` the tag
+    after `--end-of-options`.
+
 ## 2.0.11
 
 ### Patch Changes
