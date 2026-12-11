@@ -6,13 +6,14 @@ import { parseBoolean, parseOption, parseRepository } from '@simbo/github-action
 
 import { IF_RELEASED_OPTIONS, MAKE_LATEST_OPTIONS } from './staged-release-constants.js';
 import type { IfReleasedOption, MakeLatestOption, ParsedActionInputs } from './staged-release.types.js';
+import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
 
 /**
  * Reads the release notes from `body` or `body-file`.
  *
  * @param workingDirectory - The directory relative paths are resolved against.
  * @returns The release notes.
- * @throws {Error} if both inputs are set or the file cannot be read.
+ * @throws {Error} if both inputs are set, or the file cannot be read or is outside of the workspace and the temporary directory.
  */
 async function parseBody(workingDirectory: string): Promise<string> {
   const body = getInput('body');
@@ -23,10 +24,23 @@ async function parseBody(workingDirectory: string): Promise<string> {
   if (!bodyFile) {
     return body;
   }
+  const path = resolve(workingDirectory, bodyFile);
+  const cannotRead = (error: unknown): Error => new Error(`Cannot read "body-file": ${bodyFile}`, { cause: error });
+  let allowed: boolean;
   try {
-    return await readFile(resolve(workingDirectory, bodyFile), 'utf8');
+    allowed = await isInAllowedDirectory(path, await findAllowedDirectories());
   } catch (error) {
-    throw new Error(`Cannot read "body-file": ${bodyFile}`, { cause: error });
+    throw cannotRead(error);
+  }
+  if (!allowed) {
+    throw new Error(
+      `Invalid input "body-file": "${bodyFile}" is outside of the workspace and the temporary directory of the runner.`,
+    );
+  }
+  try {
+    return await readFile(path, 'utf8');
+  } catch (error) {
+    throw cannotRead(error);
   }
 }
 

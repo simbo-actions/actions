@@ -66,7 +66,7 @@ export async function writeSummary(params: {
   if (params.commitOid) {
     summary
       .addRaw(
-        `✅ Verified commit <a href="${params.commitUrl}"><code>${params.commitOid.slice(0, SHORT_SHA_LENGTH)}</code></a> on ${target}${branchOrigin}`,
+        `✅ Verified commit <a href="${escapeHtml(params.commitUrl)}"><code>${params.commitOid.slice(0, SHORT_SHA_LENGTH)}</code></a> on ${target}${branchOrigin}`,
         true,
       )
       .addRaw(`<blockquote>${escapeHtml(params.message.headline)}</blockquote>`, true);

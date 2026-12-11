@@ -108,9 +108,12 @@ export function parseActionInputs(): ParsedActionInputs {
   const sync = parseBoolean('sync', true);
   const expectedHeadOid = getInput('expected-head-oid').toLowerCase();
   const shouldCreateBranch = parseBoolean('create-branch', false);
-  const base = getInput('base')
+  const baseInput = getInput('base')
     .trim()
     .replace(/^refs\/heads\//, '');
+  // A commit SHA is compared and passed on in lowercase, like "expected-head-oid".
+  const lowercaseBase = baseInput.toLowerCase();
+  const base = isCommitSha(lowercaseBase) ? lowercaseBase : baseInput;
   const baseProblem = base && !isCommitSha(base) ? branchNameProblem(base) : undefined;
   if (baseProblem !== undefined) {
     throw new Error(

@@ -165,6 +165,8 @@ The discussion category must exist, and discussions must be enabled.
 - Asset names are the file names; two assets with the same name fail the action.
 - Glob patterns support `*`, `**`, and `?`.
 - Symbolic links fail the action instead of being uploaded.
+- Assets and `body-file` must be inside the workspace (`GITHUB_WORKSPACE`) or
+  the temporary directory of the runner (`RUNNER_TEMP`).
 
 ## Outputs
 

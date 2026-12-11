@@ -128,6 +128,12 @@ describe('parseActionInputs', () => {
     expect(parseActionInputs().base).toBe('a'.repeat(40));
   });
 
+  it('lowercases a base commit SHA', () => {
+    setInput('create-branch', 'true');
+    setInput('base', 'A'.repeat(40));
+    expect(parseActionInputs().base).toBe('a'.repeat(40));
+  });
+
   it('rejects an invalid base', () => {
     setInput('create-branch', 'true');
     setInput('base', 'a..b');
