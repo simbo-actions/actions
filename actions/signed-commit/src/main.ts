@@ -2,6 +2,7 @@ import { env } from 'node:process';
 
 import { endGroup, info, setOutput, startGroup, warning } from '@actions/core';
 import { createOctokit } from '@simbo/github-actions-octokit';
+import { createTag } from '@simbo/github-tags';
 
 import { parseActionInputs } from './action-inputs.js';
 import { getFilesToCommit } from './get-files-to-commit.js';
@@ -9,7 +10,6 @@ import { getHeadOid, getRepositoryRoot } from './git.js';
 import {
   createBranch,
   createCommitOnBranch,
-  createTag,
   getBranchHeadOid,
   getDefaultBranch,
   type Octokit,
@@ -149,8 +149,10 @@ async function createTags(
   }
   const results: { name: string; created: boolean }[] = [];
   for (const tag of tags) {
-    const message = tagMessage.replaceAll(TAG_MESSAGE_PLACEHOLDER, () => tag);
-    const created = await createTag(octokit, repository, tag, sha, { type: tagType, message });
+    // A lightweight tag has no message.
+    const message = tagType === 'annotated' ? tagMessage.replaceAll(TAG_MESSAGE_PLACEHOLDER, () => tag) : undefined;
+    const result = await createTag(octokit, repository, { tag, commit: sha, message });
+    const created = result === 'created';
     info(created ? `Created ${tagType} tag ${tag}.` : `The ${tagType} tag ${tag} already points to ${sha}.`);
     results.push({ name: tag, created });
   }

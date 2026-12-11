@@ -16,18 +16,6 @@ export type IfNoChangesOption = (typeof IF_NO_CHANGES_OPTIONS)[number];
 export type TagType = (typeof TAG_TYPE_OPTIONS)[number];
 
 /**
- * A tag to create.
- */
-export interface TagOptions {
-  type: TagType;
-
-  /**
-   * The message of an annotated tag; ignored for a lightweight tag.
-   */
-  message: string;
-}
-
-/**
  * A file addition for a commit, with base64-encoded contents.
  */
 export interface FileAddition {

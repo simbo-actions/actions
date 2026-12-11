@@ -50,11 +50,6 @@ export const EXECUTABLE_PERMISSION_BITS = 0o111;
 export const PATH_CONCURRENCY = 8;
 
 /**
- * HTTP status of the GitHub API for a missing object, such as a missing reference.
- */
-export const HTTP_STATUS_NOT_FOUND = 404;
-
-/**
  * HTTP status of the GitHub API for validation errors, such as an existing reference.
  */
 export const HTTP_STATUS_UNPROCESSABLE_ENTITY = 422;
