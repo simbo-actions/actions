@@ -32,7 +32,7 @@ export const SEPARATOR = '\n\n---\n\n';
  * @returns The sentence, followed by a horizontal rule.
  */
 export function formatCount(count: number): string {
-  return `There ${plural(count, 'is', 'are', '%s')} currently ${plural(count, 'GitHub Action', undefined, '_**%d**_ %s')} in this organization.${SEPARATOR}`;
+  return `There ${plural(count, 'is', 'are', '%s')} currently _**${count}**_ ${plural(count, 'GitHub Action')} in this organization.${SEPARATOR}`;
 }
 
 /**
