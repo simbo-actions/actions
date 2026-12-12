@@ -156,6 +156,14 @@ describe('main', () => {
     expect(writeSummary).not.toHaveBeenCalled();
   });
 
+  it('writes an invalid input to the job summary', async () => {
+    vi.mocked(parseActionInputs).mockImplementationOnce(() => {
+      throw new Error('Invalid input "fail-on-none"');
+    });
+    await expect(main()).rejects.toThrow('Invalid input "fail-on-none"');
+    expect(writeFailureSummary).toHaveBeenCalledWith('Invalid input "fail-on-none"');
+  });
+
   it('keeps the original error if the failure summary cannot be written', async () => {
     vi.mocked(writeFailureSummary).mockRejectedValueOnce('no summary file');
     inputs({ base: 'missing' });

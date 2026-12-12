@@ -775,12 +775,14 @@ jobs:
           bundle=smoke/actions/parse-release-tag/dist/index.js
           failed=0
           expect_error() {
-            local output status=0
-            output="$(env "${@:3}" node "$bundle")" || status=$?
-            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
+            local output status=0 summary_file
+            summary_file="$(mktemp)"
+            output="$(env "GITHUB_STEP_SUMMARY=$summary_file" "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output" &&
+              grep --quiet --fixed-strings '❌' "$summary_file"; then
               echo "✅ $1"
             else
-              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\" and ❌ in the job summary"
               failed=1
             fi
           }
@@ -908,6 +910,7 @@ jobs:
           expect 'bumps in the working tree' "$WORKING_TREE" '2 @smoke/a/v1.1.0 c/v0.1.0'
           expect 'packages' "$(jq -c '[.[] | [.name, .path, .dir, .previousVersion, .version, .private]]' <<< "${PACKAGES:-[]}")" \
             '[["@smoke/a","packages/a","a","1.0.0","1.1.0",false],["c","packages/c","c",null,"0.1.0",false]]'
+          expect 'prerelease IDs' "$(jq -c 'map(has("prereleaseId") and .prereleaseId == null) | all' <<< "${PACKAGES:-[]}")" 'true'
           expect 'base commit' "$BASE_SHA" "$(git -C monorepo rev-parse HEAD~1)"
           expect 'single package' "$SINGLE" '1 v1.1.0'
           expect 'bumps against the commit before' "$COMMITTED" '2 a/v1.1.0 c/v0.1.0'
@@ -916,8 +919,9 @@ jobs:
           exit "$failed"
 
       # The failing step above shows only its outcome. This step runs the bundle
-      # directly and captures its output, so that the error messages are checked
-      # without adding error annotations to a passing job.
+      # directly and captures its output and job summary, so that the error
+      # messages and the ❌ in the summary are checked without adding error
+      # annotations or failure summaries to a passing job.
       - name: 🔍 Verify Error Messages
         run: |
           set -euo pipefail
@@ -925,12 +929,14 @@ jobs:
           bundle=smoke/actions/version-bumps/dist/index.js
           failed=0
           expect_error() {
-            local output status=0
-            output="$(env "${@:3}" node "$bundle")" || status=$?
-            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
+            local output status=0 summary_file
+            summary_file="$(mktemp)"
+            output="$(env "GITHUB_STEP_SUMMARY=$summary_file" "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output" &&
+              grep --quiet --fixed-strings '❌' "$summary_file"; then
               echo "✅ $1"
             else
-              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\" and ❌ in the job summary"
               failed=1
             fi
           }

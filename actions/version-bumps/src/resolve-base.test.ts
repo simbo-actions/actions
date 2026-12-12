@@ -3,9 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cloneGitFixture, createGitFixture, type GitFixture } from '@simbo/git-fixture';
+import { resolveCommit } from '@simbo/git-repository';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resolveBase } from './resolve-base.js';
+
+vi.mock('@simbo/git-repository', async importOriginal => {
+  const original = await importOriginal<typeof import('@simbo/git-repository')>();
+  return { ...original, resolveCommit: vi.fn(original.resolveCommit) };
+});
 
 let repo: GitFixture;
 
@@ -50,5 +56,10 @@ describe('resolveBase', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it('passes on errors that are not about the repository', async () => {
+    vi.mocked(resolveCommit).mockRejectedValueOnce(new TypeError('unexpected'));
+    await expect(resolveBase('HEAD', repo.dir)).rejects.toThrow(new TypeError('unexpected'));
   });
 });

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import { isDirectory } from '@simbo/accessible';
 import { findGitRepositoryRoot } from '@simbo/git-repository';
-import { displayPath, readPackages, type PackageInfo } from '@simbo/monorepo-utils';
+import { displayPath, findPackageRoot, readPackages, type PackageInfo } from '@simbo/monorepo-utils';
 import isPathInside from 'is-path-inside';
 
 import type { FoundPackage, FoundPackages, Repository } from './version-bumps.types.js';
@@ -45,21 +45,30 @@ export async function findRepository(workingDirectory: string): Promise<Reposito
  */
 export async function findPackages(repository: Repository, options: { includeRoot: boolean }): Promise<FoundPackages> {
   const { workingDirectory, workingDir, gitRoot } = repository;
-  const found = await readPackages({ workingDir, includeRoot: options.includeRoot });
-  if (found === undefined) {
+  const packageRoot = await findPackageRoot({ workingDir });
+  if (packageRoot === undefined) {
     throw new Error(
       `No package.json found from "${workingDirectory}". Set "working-directory" to a directory inside the package or monorepo.`,
     );
   }
 
   // The Git root has symbolic links resolved, so the package root needs them resolved, too.
-  const root = await realpath(found.path);
+  // It is checked before any package is read, so that no package outside the repository is read.
+  const root = await realpath(packageRoot.path);
   if (root !== gitRoot && !isPathInside(root, gitRoot)) {
     throw new Error(
       `The package at "${root}" is outside the Git repository at "${gitRoot}". Set "working-directory" to a directory inside the checked out package.`,
     );
   }
-  return { root, monorepo: found.monorepo, packages: found.packages.map(pkg => toPackage(pkg)) };
+
+  const found = await readPackages({ workingDir: root, includeRoot: options.includeRoot });
+  if (found === undefined) {
+    // The root has a package.json, so this happens only if it was removed meanwhile.
+    throw new Error(`No package.json found at "${root}".`);
+  }
+  // A monorepo may list its root as a workspace; it still counts only with "include-root".
+  const packages = found.packages.filter(pkg => !found.monorepo || options.includeRoot || !pkg.isRoot);
+  return { root, monorepo: found.monorepo, packages: packages.map(pkg => toPackage(pkg)) };
 }
 
 /**

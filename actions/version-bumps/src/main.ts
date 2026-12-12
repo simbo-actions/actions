@@ -74,10 +74,11 @@ async function findVersionBumps(inputs: ParsedActionInputs): Promise<{ sha: stri
  * @throws {Error} if an input is invalid, a package cannot be read, a version is invalid or went down, a tag cannot be built or is not unique, or no package is bumped and "fail-on-none" is true.
  */
 export async function main(): Promise<void> {
-  const inputs = parseActionInputs();
+  let inputs;
   let sha;
   let result;
   try {
+    inputs = parseActionInputs();
     ({ sha, result } = await findVersionBumps(inputs));
   } catch (error) {
     await reportFailure(error);

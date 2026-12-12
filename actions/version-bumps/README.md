@@ -192,9 +192,7 @@ jobs:
         if: ${{ !matrix.package.private }}
         env:
           PACKAGE_PATH: ${{ matrix.package.path }}
-          DIST_TAG:
-            ${{ matrix.package.prereleaseId || matrix.package.prerelease &&
-            'next' || 'latest' }}
+          DIST_TAG: ${{ matrix.package.prerelease && 'next' || 'latest' }}
         run: echo "Publishing $PACKAGE_PATH with the dist-tag $DIST_TAG"
 ```
 

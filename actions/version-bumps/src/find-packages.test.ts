@@ -87,6 +87,17 @@ describe('findPackages', () => {
     ]);
   });
 
+  it('counts a root listed as workspace only with "include-root"', async () => {
+    const { dir } = await createRepo({
+      ...monorepoFiles({ 'packages/a': { name: 'a', version: '1.0.0' } }, { name: 'root', version: '3.0.0' }),
+      'pnpm-workspace.yaml': "packages:\n  - '.'\n  - 'packages/*'\n",
+    });
+    const paths = async (includeRoot: boolean): Promise<string[]> =>
+      (await find(dir, { includeRoot })).packages.map(({ path }) => path);
+    expect(await paths(false)).toEqual(['packages/a']);
+    expect(await paths(true)).toEqual(['.', 'packages/a']);
+  });
+
   it('finds the single package outside a monorepo', async () => {
     const { dir } = await createRepo({ ...packageFiles('.', { name: 'single', version: '1.0.0' }), 'src/a.ts': '' });
     expect(await find(join(dir, 'src'), { includeRoot: false })).toEqual({
@@ -146,10 +157,11 @@ describe('findPackages', () => {
   it('fails for a package above the Git repository', async () => {
     const parent = await mkdtemp(join(tmpdir(), 'version-bumps-'));
     try {
-      const outer = packageFiles('.', { name: 'outer', version: '1.0.0' });
-      for (const [path, content] of Object.entries(outer)) {
-        await writeFile(join(parent, path), content);
-      }
+      // Without a README, reading the outer package would fail with another error.
+      await writeFile(
+        join(parent, 'package.json'),
+        packageFiles('.', { name: 'outer', version: '1.0.0' })['package.json'],
+      );
       repo = await createGitFixture({ files: { 'README.md': '# Test\n' } });
       for (const [name, value] of Object.entries(repo.env)) {
         vi.stubEnv(name, value);
