@@ -1,15 +1,13 @@
+import type { WorkspaceMetadata } from '@simbo/monorepo-packages-list-cli';
+
 /**
  * The fields of a workspace that the list of actions in the organization
- * profile uses; a subset of `WorkspaceMetadata` of
- * `@simbo/monorepo-packages-list-cli`.
+ * profile uses.
  */
-export interface ActionsListWorkspace {
-  name: string;
-  version: string;
-  description: string;
-  title: string;
-  relativePath: string;
-}
+export type ActionsListWorkspace = Pick<
+  WorkspaceMetadata,
+  'name' | 'version' | 'description' | 'title' | 'relativePath'
+>;
 
 /**
  * Whether a workspace is an action and belongs in the list.

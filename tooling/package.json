@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@simbo/eslint-config": "^7.0.2",
+    "@simbo/monorepo-packages-list-cli": "^3.0.17",
     "@simbo/tsconfig": "^5.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
