@@ -15,12 +15,12 @@ describe('isAction', () => {
 
 describe('formatCount', () => {
   it('uses the singular for one action', () => {
-    expect(formatCount(1)).toBe('There is currently _**1**_ GitHub Action in this organization.\n\n');
+    expect(formatCount(1)).toBe('There is currently _**1**_ GitHub Action in this organization.\n\n---\n\n');
   });
 
   it('uses the plural for other counts', () => {
-    expect(formatCount(0)).toBe('There are currently _**0**_ GitHub Actions in this organization.\n\n');
-    expect(formatCount(11)).toBe('There are currently _**11**_ GitHub Actions in this organization.\n\n');
+    expect(formatCount(0)).toBe('There are currently _**0**_ GitHub Actions in this organization.\n\n---\n\n');
+    expect(formatCount(11)).toBe('There are currently _**11**_ GitHub Actions in this organization.\n\n---\n\n');
   });
 });
 
@@ -55,11 +55,11 @@ describe('formatAction', () => {
 
     expect(entry).toBe(
       [
-        '- ### **Signed Commit**',
-        '  > A GitHub Action to commit signed.',
-        '  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.15`**',
-        '  Latest Version: `2.0.15`',
-        `  [Repository](${repoUrl})\u{A0}\u{A0}•\u{A0} [README.md](${repoUrl}/blob/main/README.md)\u{A0}\u{A0}•\u{A0} [CHANGELOG.md](${repoUrl}/blob/main/CHANGELOG.md)\u{A0}\u{A0}•\u{A0} [Releases](${repoUrl}/releases)`,
+        '### **Signed Commit**',
+        '> A GitHub Action to commit signed.',
+        '⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.15`**',
+        'Latest Version: `2.0.15`',
+        `[Repository](${repoUrl})\u{A0}\u{A0}•\u{A0} [README.md](${repoUrl}/blob/main/README.md)\u{A0}\u{A0}•\u{A0} [CHANGELOG.md](${repoUrl}/blob/main/CHANGELOG.md)\u{A0}\u{A0}•\u{A0} [Releases](${repoUrl}/releases)`,
       ].join('\n\n'),
     );
   });

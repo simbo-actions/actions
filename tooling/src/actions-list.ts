@@ -20,13 +20,19 @@ export function isAction(workspace: Pick<WorkspaceMetadata, 'relativePath'>): bo
 }
 
 /**
+ * The horizontal rule after the sentence with the number of actions, between
+ * the actions, and after the last one.
+ */
+export const SEPARATOR = '\n\n---\n\n';
+
+/**
  * The sentence with the number of actions above the list.
  *
  * @param count - The number of actions.
- * @returns The sentence, followed by an empty line.
+ * @returns The sentence, followed by a horizontal rule.
  */
 export function formatCount(count: number): string {
-  return `There ${count === 1 ? 'is' : 'are'} currently _**${count}**_ GitHub Action${count === 1 ? '' : 's'} in this organization.\n\n`;
+  return `There ${count === 1 ? 'is' : 'are'} currently _**${count}**_ GitHub Action${count === 1 ? '' : 's'} in this organization.${SEPARATOR}`;
 }
 
 /**
@@ -61,12 +67,12 @@ export function formatAction(workspace: ActionsListWorkspace): string {
   ];
 
   return [
-    `- ### **${title}**`,
-    `  > ${description}`,
-    `  ⚙️ **\`${repoName}@<SHA> # v${version}\`**`,
-    `  Latest Version: \`${version}\``,
+    `### **${title}**`,
+    `> ${description}`,
+    `⚙️ **\`${repoName}@<SHA> # v${version}\`**`,
+    `Latest Version: \`${version}\``,
     // No-break spaces around the bullet: Prettier wraps only after it, and
     // GitHub renders the links on one line.
-    `  ${links.join('\u{A0}\u{A0}•\u{A0} ')}`,
+    links.join('\u{A0}\u{A0}•\u{A0} '),
   ].join('\n\n');
 }
