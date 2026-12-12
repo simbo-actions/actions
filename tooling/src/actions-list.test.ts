@@ -25,12 +25,12 @@ describe('formatCount', () => {
 });
 
 describe('formatTitle', () => {
-  it('removes the suffix as plain text', () => {
+  it('removes the suffix', () => {
     expect(formatTitle('Signed Commit (GitHub Action)')).toBe('Signed Commit');
   });
 
-  it('removes the suffix with emphasis', () => {
-    expect(formatTitle('Signed Commit _(GitHub Action)_')).toBe('Signed Commit');
+  it('keeps a title that is only the suffix', () => {
+    expect(formatTitle('(GitHub Action)')).toBe('(GitHub Action)');
   });
 
   it('keeps a title without the suffix', () => {

@@ -15,7 +15,7 @@ export type ActionsListWorkspace = Pick<
  * @param workspace - The workspace to check.
  * @returns `true` for a workspace in `actions/`.
  */
-export function isAction(workspace: Pick<ActionsListWorkspace, 'relativePath'>): boolean {
+export function isAction(workspace: Pick<WorkspaceMetadata, 'relativePath'>): boolean {
   return workspace.relativePath.startsWith('actions/');
 }
 
@@ -32,13 +32,12 @@ export function formatCount(count: number): string {
 /**
  * The title of an action in the list.
  *
- * @param title - The first heading of the README of the action, as plain text
- * or with Markdown formatting.
+ * @param title - The first heading of the README of the action, as plain text.
  * @returns The title without the suffix "(GitHub Action)", which belongs in
- * the README only.
+ * the README only; the title as it is if nothing else would remain.
  */
 export function formatTitle(title: string): string {
-  return title.replace(/\s*_?\(GitHub Action\)_?$/, '');
+  return title.replace(/\s*\(GitHub Action\)$/, '') || title;
 }
 
 /**
