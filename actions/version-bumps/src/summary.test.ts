@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { writeSummary } from './summary.js';
+import { writeFailureSummary, writeSummary } from './summary.js';
 import type { VersionBump } from './version-bumps.types.js';
 
 const summary = vi.hoisted(() => {
@@ -36,6 +36,7 @@ function bump(fields: Partial<VersionBump> = {}): VersionBump {
     previousVersion: '1.0.0',
     version: '1.1.0',
     prerelease: false,
+    prereleaseId: null,
     private: false,
     tag: '@scope/a/v1.1.0',
     ...fields,
@@ -111,5 +112,17 @@ describe('writeSummary', () => {
     );
     expect(summary.addTable).toHaveBeenCalledWith([HEADER, expect.arrayContaining(['<code>&lt;a&gt;</code>'])]);
     expect(summary.addRaw).toHaveBeenLastCalledWith('<sub>Not counted (private): <code>&lt;b&gt;</code></sub>', true);
+  });
+});
+
+describe('writeFailureSummary', () => {
+  it('shows the escaped error', async () => {
+    await writeFailureSummary('The base "<x>" is not a commit in this repository.');
+    expect(summary.addHeading).toHaveBeenCalledWith('🔖 Version Bumps', 2);
+    expect(summary.addRaw).toHaveBeenCalledWith(
+      '❌ The base &quot;&lt;x&gt;&quot; is not a commit in this repository.',
+      true,
+    );
+    expect(summary.write).toHaveBeenCalled();
   });
 });

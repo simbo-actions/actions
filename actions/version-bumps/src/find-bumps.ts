@@ -119,6 +119,8 @@ function toBump(
     previousVersion: previousVersion ?? null,
     version: current.version,
     prerelease: current.isPrerelease,
+    // eslint-disable-next-line unicorn/no-null -- JSON output: a release or a numeric prerelease has no ID
+    prereleaseId: current.prereleaseId ?? null,
     private: pkg.private,
     tag: buildTag(pkg, current.version, options.template),
   };

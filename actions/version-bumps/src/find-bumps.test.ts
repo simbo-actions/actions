@@ -75,6 +75,7 @@ describe('findBumps', () => {
           previousVersion: '1.0.0',
           version: '1.1.0',
           prerelease: false,
+          prereleaseId: null,
           private: false,
           tag: '@scope/a/v1.1.0',
         },
@@ -85,6 +86,7 @@ describe('findBumps', () => {
           previousVersion: '2.0.0',
           version: '3.0.0',
           prerelease: false,
+          prereleaseId: null,
           private: false,
           tag: 'c/v3.0.0',
         },
@@ -214,7 +216,14 @@ describe('findBumps', () => {
       'a was bumped to the prerelease 2.0.0-beta.1. Set "allow-prerelease: true" to release prereleases.',
     );
     expect((await findBumps([pkg('a', '2.0.0-beta.1')], options({ allowPrerelease: true }))).bumps).toMatchObject([
-      { prerelease: true, tag: 'a/v2.0.0-beta.1' },
+      { prerelease: true, prereleaseId: 'beta', tag: 'a/v2.0.0-beta.1' },
+    ]);
+  });
+
+  it('has no prerelease ID for a numeric prerelease', async () => {
+    base({ a: '1.0.0' });
+    expect((await findBumps([pkg('a', '1.0.1-0')], options({ allowPrerelease: true }))).bumps).toMatchObject([
+      { prerelease: true, prereleaseId: null },
     ]);
   });
 

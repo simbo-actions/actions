@@ -10,6 +10,8 @@ release tags by a tag template.
 - Compares with any revision, for example `HEAD` after a bump in the working
   tree or `HEAD~1` after a merged version commit; new packages count as bumped.
 - Builds the tags with the template of `parse-release-tag` and outputs them
-  ready for `signed-commit`, together with the bumped packages as JSON.
+  ready for `signed-commit`, together with the bumped packages as JSON,
+  including the prerelease ID for choosing an npm dist-tag.
 - Fails on lowered versions, duplicate tags, prereleases unless allowed, and,
-  unless `fail-on-none` is `false`, when nothing is bumped.
+  unless `fail-on-none` is `false`, when nothing is bumped; the job summary
+  shows the bumps or the error.

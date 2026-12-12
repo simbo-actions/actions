@@ -51,7 +51,8 @@ so the publish workflow can split every tag again.
    them, and fails on a prerelease unless `allow-prerelease` is `true`.
 6. Builds a tag for every bump and fails if two bumps get the same tag.
 7. Sets the outputs and shows the bumps in the job summary.  
-   Fails if no package is bumped, unless `fail-on-none` is `false`.
+   Fails if no package is bumped, unless `fail-on-none` is `false`. On a
+   failure, the job summary shows the error.
 
 Packages are found with
 [`@simbo/monorepo-utils`](https://npmjs.com/package/@simbo/monorepo-utils), and
@@ -191,7 +192,9 @@ jobs:
         if: ${{ !matrix.package.private }}
         env:
           PACKAGE_PATH: ${{ matrix.package.path }}
-          DIST_TAG: ${{ matrix.package.prerelease && 'next' || 'latest' }}
+          DIST_TAG:
+            ${{ matrix.package.prereleaseId || matrix.package.prerelease &&
+            'next' || 'latest' }}
         run: echo "Publishing $PACKAGE_PATH with the dist-tag $DIST_TAG"
 ```
 
@@ -226,6 +229,7 @@ Every package in `packages` has these fields:
 | `previousVersion` | The version at the base; `null` for a new package                          | `1.0.0`           |
 | `version`         | The version in the working tree                                            | `1.1.0`           |
 | `prerelease`      | Whether the version is a prerelease                                        | `false`           |
+| `prereleaseId`    | The first prerelease identifier if not numeric; else `null`                | `beta`            |
 | `private`         | Whether the package is private                                             | `false`           |
 | `tag`             | The tag, built by `tag-format`                                             | `@scope/a/v1.1.0` |
 
@@ -247,8 +251,9 @@ The job needs `contents: read` for the checkout.
   are checked: `{dir}` and `{slug}` contain only lowercase letters, digits, `.`,
   `_`, and `-`. The fields `name`, `path`, and `dir` of `packages` come from the
   repository as they are when the template does not use them. Pass outputs to
-  scripts via `env`, never via `${{ }}` inside a script.
-- **Output:** names and versions in the job summary are escaped.
+  scripts via `env`, never via `${{ }}` inside a script. `prereleaseId` is not
+  checked as an npm dist-tag; npm rejects IDs that are valid version ranges.
+- **Output:** names, versions, and errors in the job summary are escaped.
 - **Verifying a release:** pin the action by the commit SHA of a release tag.  
   Every release has an archive with a `SHA256SUMS` file and build provenance:
 

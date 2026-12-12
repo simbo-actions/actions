@@ -39,7 +39,7 @@ describe('resolveBase', () => {
     await repo.commit('second', { 'b.txt': 'b\n' });
     await using clone = await cloneGitFixture(`file://${repo.dir}`, { args: ['--depth', '1'] });
     await expect(resolveBase('HEAD~1', clone.dir)).rejects.toThrow(
-      'The base "HEAD~1" is not a commit in this repository. The checkout is shallow; fetch the history',
+      'The base "HEAD~1" is not a commit in the fetched history. The checkout is shallow; fetch the history',
     );
   });
 

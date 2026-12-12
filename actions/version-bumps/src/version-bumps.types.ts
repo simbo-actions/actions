@@ -164,6 +164,12 @@ export interface VersionBump {
   prerelease: boolean;
 
   /**
+   * The prerelease ID, the first prerelease identifier if it is not numeric,
+   * such as `beta` for `2.0.0-beta.1`; `null` for `1.2.3-0` and for a release.
+   */
+  prereleaseId: string | null;
+
+  /**
    * Whether the package is private.
    */
   private: boolean;

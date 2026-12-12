@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import { isDirectory } from '@simbo/accessible';
 import { findGitRepositoryRoot } from '@simbo/git-repository';
-import { findPackageRoot, getWorkspaceMetadata, readWorkspaces, type WorkspaceMetadata } from '@simbo/monorepo-utils';
+import { displayPath, readPackages, type PackageInfo } from '@simbo/monorepo-utils';
 import isPathInside from 'is-path-inside';
 
 import type { FoundPackage, FoundPackages, Repository } from './version-bumps.types.js';
@@ -45,43 +45,36 @@ export async function findRepository(workingDirectory: string): Promise<Reposito
  */
 export async function findPackages(repository: Repository, options: { includeRoot: boolean }): Promise<FoundPackages> {
   const { workingDirectory, workingDir, gitRoot } = repository;
-  const packageRoot = await findPackageRoot({ workingDir });
-  if (packageRoot === undefined) {
+  const found = await readPackages({ workingDir, includeRoot: options.includeRoot });
+  if (found === undefined) {
     throw new Error(
       `No package.json found from "${workingDirectory}". Set "working-directory" to a directory inside the package or monorepo.`,
     );
   }
 
   // The Git root has symbolic links resolved, so the package root needs them resolved, too.
-  const root = await realpath(packageRoot.path);
+  const root = await realpath(found.path);
   if (root !== gitRoot && !isPathInside(root, gitRoot)) {
     throw new Error(
       `The package at "${root}" is outside the Git repository at "${gitRoot}". Set "working-directory" to a directory inside the checked out package.`,
     );
   }
-
-  const workspaces = packageRoot.monorepo ? await readWorkspaces({ workingDir: root }) : [];
-  const packages = workspaces.map(workspace => toPackage(workspace, false));
-  if (!packageRoot.monorepo || options.includeRoot) {
-    packages.unshift(toPackage(await getWorkspaceMetadata('.', { workingDir: root }), true));
-  }
-  return { root, monorepo: packageRoot.monorepo, packages };
+  return { root, monorepo: found.monorepo, packages: found.packages.map(pkg => toPackage(pkg)) };
 }
 
 /**
- * Converts the metadata of a workspace into a package.
+ * Converts the metadata of a package into a found package.
  *
- * @param workspace - The metadata of the workspace.
- * @param isRoot - Whether it is the root package.
- * @returns The package.
+ * @param pkg - The metadata of the package.
+ * @returns The found package.
  */
-function toPackage(workspace: WorkspaceMetadata, isRoot: boolean): FoundPackage {
+function toPackage(pkg: PackageInfo): FoundPackage {
   return {
-    name: workspace.name,
-    version: workspace.version,
-    private: workspace.private,
-    path: isRoot ? '.' : workspace.relativePath,
-    dir: isRoot ? undefined : workspace.folderName,
-    absolutePath: workspace.absolutePath,
+    name: pkg.name,
+    version: pkg.version,
+    private: pkg.private,
+    path: displayPath(pkg.relativePath),
+    dir: pkg.isRoot ? undefined : pkg.folderName,
+    absolutePath: pkg.absolutePath,
   };
 }

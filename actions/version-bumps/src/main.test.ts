@@ -1,4 +1,4 @@
-import { info, setOutput } from '@actions/core';
+import { info, setOutput, warning } from '@actions/core';
 import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { parseTagTemplate } from '@simbo/release-tag';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import { monorepoFiles, packageFiles } from '../tests/fixtures.js';
 
 import { parseActionInputs } from './action-inputs.js';
 import { main } from './main.js';
-import { writeSummary } from './summary.js';
+import { writeFailureSummary, writeSummary } from './summary.js';
 import type { ParsedActionInputs } from './version-bumps.types.js';
 
 vi.mock('@actions/core', () => ({ info: vi.fn(), setOutput: vi.fn(), warning: vi.fn() }));
@@ -16,7 +16,7 @@ vi.mock('@simbo/release-tag', async importOriginal => {
   return { ...original, parseTagTemplate: vi.fn(original.parseTagTemplate) };
 });
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
-vi.mock('./summary.js', () => ({ writeSummary: vi.fn() }));
+vi.mock('./summary.js', () => ({ writeFailureSummary: vi.fn(), writeSummary: vi.fn() }));
 
 let repo: GitFixture;
 
@@ -87,6 +87,7 @@ describe('main', () => {
           previousVersion: '1.0.0',
           version: '1.1.0',
           prerelease: false,
+          prereleaseId: null,
           private: false,
           tag: '@scope/a/v1.1.0',
         },
@@ -97,6 +98,7 @@ describe('main', () => {
           previousVersion: null,
           version: '0.1.0',
           prerelease: false,
+          prereleaseId: null,
           private: false,
           tag: 'c/v0.1.0',
         },
@@ -143,6 +145,22 @@ describe('main', () => {
     );
     expect(outputs()).toMatchObject({ count: '0' });
     expect(writeSummary).toHaveBeenCalled();
+    expect(writeFailureSummary).not.toHaveBeenCalled();
+  });
+
+  it('writes a failure to the job summary', async () => {
+    inputs({ base: 'missing' });
+    await expect(main()).rejects.toThrow('The base "missing" is not a commit in this repository.');
+    expect(writeFailureSummary).toHaveBeenCalledWith('The base "missing" is not a commit in this repository.');
+    expect(setOutput).not.toHaveBeenCalled();
+    expect(writeSummary).not.toHaveBeenCalled();
+  });
+
+  it('keeps the original error if the failure summary cannot be written', async () => {
+    vi.mocked(writeFailureSummary).mockRejectedValueOnce('no summary file');
+    inputs({ base: 'missing' });
+    await expect(main()).rejects.toThrow('The base "missing" is not a commit in this repository.');
+    expect(warning).toHaveBeenCalledWith('Cannot write the job summary: no summary file');
   });
 
   it('fails for an invalid tag template before reading the repository', async () => {

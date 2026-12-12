@@ -53,7 +53,7 @@ inputs:
 
 outputs:
   packages:
-    description: The bumped packages as JSON array of objects with "name", "path", "dir", "previousVersion", "version", "prerelease", "private", and "tag", sorted by path.
+    description: The bumped packages as JSON array of objects with "name", "path", "dir", "previousVersion", "version", "prerelease", "prereleaseId", "private", and "tag", sorted by path.
   tags:
     description: The tags of the bumped packages, separated by spaces.
   count:
