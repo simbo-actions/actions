@@ -9,6 +9,10 @@ Monorepo-specific checks and helpers used by the workflows. Not published.
 - [`bin/create-dependency-changeset.ts`](bin/create-dependency-changeset.ts):
   after a merged Dependabot update of npm dependencies, writes a patch changeset
   for the affected actions (workflow `checks`, job `dependency-changeset`).
+- [`src/actions-list.ts`](src/actions-list.ts): the entries of the list of
+  actions in the organization profile, used by
+  [`actions-list.config.ts`](../actions-list.config.ts)
+  (`pnpm run actions-list`).
 
 The scripts are TypeScript with erasable syntax only, so Node.js runs them
 directly without a build step. Everything that is useful beyond this repository
