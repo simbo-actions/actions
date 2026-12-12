@@ -10,5 +10,4 @@ the shared helpers of `@simbo/github-actions-utils`.
   links resolved, so that the path cannot be replaced by a link after the check.
 - `GITHUB_WORKSPACE` must be set, as it is on every runner; the action no longer
   falls back to the current working directory.
-- The input `assets` also accepts lines that end with a carriage return only.
 - Update `@simbo/github-actions-utils` to ^1.4.0 and remove `is-path-inside`.

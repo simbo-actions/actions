@@ -37,7 +37,7 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
         throw new Error(`Assets must be inside of the workspace or the temporary directory of the runner: ${path}`);
       }
       matched++;
-      const name = basename(resolved);
+      const name = basename(path);
       const existing = files.get(name);
       if (existing && existing.path !== resolved) {
         throw new Error(`Two assets have the same name "${name}": ${existing.path} and ${resolved}`);
