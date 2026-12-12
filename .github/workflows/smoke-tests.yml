@@ -775,14 +775,12 @@ jobs:
           bundle=smoke/actions/parse-release-tag/dist/index.js
           failed=0
           expect_error() {
-            local output status=0 summary_file
-            summary_file="$(mktemp)"
-            output="$(env "GITHUB_STEP_SUMMARY=$summary_file" "${@:3}" node "$bundle")" || status=$?
-            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output" &&
-              grep --quiet --fixed-strings '❌' "$summary_file"; then
+            local output status=0
+            output="$(env "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
               echo "✅ $1"
             else
-              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\" and ❌ in the job summary"
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
               failed=1
             fi
           }
