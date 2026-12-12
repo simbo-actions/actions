@@ -1,5 +1,108 @@
 # signed-commit
 
+## 2.0.15
+
+### Patch Changes
+
+- c04dc4c: Detect missing paths, symbolic links, and files in the working tree
+  with `getPathType()` of `@simbo/accessible`.
+
+  - A path that cannot be read, such as one in a directory without permissions,
+    fails with its error, such as `EACCES`, instead of counting as missing,
+    which committed the deletion of a tracked file.
+
+## 2.0.14
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/git-changes` ^4.1.12
+  - `@simbo/git-repository` ^2.1.3
+  - `@simbo/github-actions-utils` ^1.3.3
+  - `@simbo/github-tags` ^1.0.4
+  - Indirect `@simbo` dependencies in the lockfile.
+
+## 2.0.13
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
+## 2.0.12
+
+### Patch Changes
+
+- edba1cd: Escape the URLs of the links in the job summary.
+- edba1cd: Accept a commit SHA in uppercase as `base`.
+
+  - It is lowercased like `expected-head-oid`, instead of being read as a branch
+    name.
+
+- edba1cd: Pass the branch and tag names to Git so that they are never read as
+  options.
+
+  - `git switch` gets the branch as `--force-create=<branch>`, `git tag` the tag
+    after `--end-of-options`.
+
+## 2.0.11
+
+### Patch Changes
+
+- 7e87905: Check branch and tag names with `@simbo/git-refs`.
+
+  - An invalid name says what is wrong with it, such as
+    `Invalid input "tags": "v1..0" is not a valid tag name; it contains "..".`;
+    so does an invalid `base`.
+  - The branch name `HEAD` and the tag name `HEAD` are rejected, as Git does.
+
+- 7e87905: Remove the unused dependency `@simbo/accessible`.
+- 7e87905: Find the repository root with `@simbo/git-repository`.
+
+  - Without Git on the runner, the action fails instead of skipping the local
+    sync.
+
+## 2.0.10
+
+### Patch Changes
+
+- 09d987a: Create tags with `@simbo/github-tags`.
+
+  - The messages for a tag that cannot be created say "the tag", such as
+    `Failed to create the tag "v1.0.0": it already exists on <sha> as a lightweight tag, not as an annotated tag.`
+    and
+    `Failed to create the tag "v1.0.0": it already exists or is not allowed.`
+  - An existing annotated tag is resolved through nested tag objects to its
+    commit.
+
+## 2.0.9
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/accessible` ^3.1.0
+  - `@simbo/git-changes` ^4.1.11
+  - `@simbo/github-actions-octokit` ^1.2.0
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
+## 2.0.8
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/git-changes` ^4.1.8
+  - `@simbo/github-actions-utils` ^1.2.1
+  - `p-map` ^7.1.2
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 2.0.7
 
 ### Patch Changes

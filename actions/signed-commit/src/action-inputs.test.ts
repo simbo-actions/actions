@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isValidRefName, parseActionInputs } from './action-inputs.js';
+import { parseActionInputs } from './action-inputs.js';
 
 /**
  * Sets an action input as environment variable, like the runner does.
@@ -100,10 +100,12 @@ describe('parseActionInputs', () => {
     ['if-no-changes', 'fail', 'Invalid input "if-no-changes"'],
     ['tag-type', 'signed', 'Invalid input "tag-type"'],
     ['sync', 'yes', 'Invalid input "sync"'],
-    ['branch', 'main:other', 'Invalid input "branch": "main:other" is not a valid branch name.'],
-    ['branch', '-d', 'Invalid input "branch"'],
-    ['tags', 'v1.0.0 -d', 'Invalid input "tags": "-d" is not a valid tag name.'],
-    ['tags', 'v1..0', 'Invalid input "tags"'],
+    ['branch', 'main:other', 'Invalid input "branch": "main:other" is not a valid branch name; it contains ":".'],
+    ['branch', '-d', 'Invalid input "branch": "-d" is not a valid branch name; it starts with "-".'],
+    ['branch', 'HEAD', 'Invalid input "branch": "HEAD" is not a valid branch name; it is "HEAD".'],
+    ['tags', 'v1.0.0 -d', 'Invalid input "tags": "-d" is not a valid tag name; it starts with "-".'],
+    ['tags', 'v1..0', 'Invalid input "tags": "v1..0" is not a valid tag name; it contains "..".'],
+    ['tags', 'HEAD', 'Invalid input "tags": "HEAD" is not a valid tag name; it is "HEAD".'],
   ])('rejects invalid %s', (name, value, error) => {
     setInput(name, value);
     expect(() => parseActionInputs()).toThrow(error);
@@ -126,11 +128,17 @@ describe('parseActionInputs', () => {
     expect(parseActionInputs().base).toBe('a'.repeat(40));
   });
 
+  it('lowercases a base commit SHA', () => {
+    setInput('create-branch', 'true');
+    setInput('base', 'A'.repeat(40));
+    expect(parseActionInputs().base).toBe('a'.repeat(40));
+  });
+
   it('rejects an invalid base', () => {
     setInput('create-branch', 'true');
     setInput('base', 'a..b');
     expect(() => parseActionInputs()).toThrow(
-      'Invalid input "base": "a..b" (expected a branch name or a full commit SHA).',
+      'Invalid input "base": "a..b" (expected a branch name or a full commit SHA); as a branch name, it contains "..".',
     );
   });
 
@@ -146,26 +154,22 @@ describe('parseActionInputs', () => {
   });
 
   it.each(['main', 'release/v1.2', 'pkg-a/v1.0.0', 'feature/a_b-c', 'v1.0.0+build'])(
-    'accepts the ref name %s',
+    'accepts the branch and tag name %s',
     name => {
-      expect(isValidRefName(name)).toBe(true);
+      setInput('branch', name);
+      setInput('tags', name);
+      expect(parseActionInputs()).toMatchObject({ branch: name, tags: [name] });
     },
   );
 
   it.each([
-    '',
-    '@',
-    '-x',
     '/a',
     'a/',
     'a.',
-    'a..b',
     'a//b',
     'a@{b',
-    'a b',
     'a~1',
     'a^',
-    'a:b',
     'a?',
     'a*',
     'a[',
@@ -175,8 +179,17 @@ describe('parseActionInputs', () => {
     'a.lock',
     'a/b.lock/c',
     'a\u{1}',
-  ])('rejects the ref name %j', name => {
-    expect(isValidRefName(name)).toBe(false);
+  ])('rejects the branch and tag name %j', name => {
+    setInput('branch', name);
+    expect(() => parseActionInputs()).toThrow('is not a valid branch name; it ');
+    setInput('branch', 'main');
+    setInput('tags', name);
+    expect(() => parseActionInputs()).toThrow('is not a valid tag name; it ');
+  });
+
+  it('rejects the branch name "@"', () => {
+    setInput('branch', '@');
+    expect(() => parseActionInputs()).toThrow('Invalid input "branch": "@" is not a valid branch name; it is "@".');
   });
 
   it('rejects an empty branch', () => {

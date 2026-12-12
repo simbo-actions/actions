@@ -11,7 +11,7 @@
   "engines": {
     "node": "^24.15.0"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.28.0",
   "workspaces": [
     "actions/*",
     "changelog",
@@ -52,18 +52,20 @@
     "@changesets/cli": "^3.1.0",
     "@commitlint/cli": "^21.3.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@mdn/browser-compat-data": "^8.1.12",
     "@simbo/commitlint-config": "^3.0.2",
     "@simbo/cspell-config": "^3.1.4",
-    "@simbo/monorepo-packages-list-cli": "^3.0.12",
-    "@simbo/platform-check-cli": "^1.1.7",
-    "@simbo/pnpm-license-check-cli": "^1.0.4",
+    "@simbo/monorepo-packages-list-cli": "^3.0.17",
+    "@simbo/platform-check-cli": "^2.0.4",
+    "@simbo/pnpm-license-check-cli": "^1.0.9",
     "@simbo/prettier-config": "^4.0.1",
     "@types/node": "^24.19.4",
-    "cspell": "^10.6.0",
+    "cspell": "^10.7.0",
     "husky": "^9.1.7",
     "npm-check-updates": "^23.1.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-organize-attributes": "^1.0.0",
-    "turbo": "^2.11.13"
+    "turbo": "^2.11.14",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import { code, escapeHtml, statusLine } from '@simbo/github-actions-report';
 
 import type { BotUser } from './github-app-bot-user.types.js';
 
@@ -9,12 +10,13 @@ import type { BotUser } from './github-app-bot-user.types.js';
  * @param serverUrl - The URL of the GitHub server, for the profile link.
  */
 export async function writeSummary(botUser: BotUser, serverUrl: string): Promise<void> {
+  const appUrl = `${serverUrl}/apps/${botUser.login.replace(/\[bot\]$/, '')}`;
   await summary
     .addHeading('🤖 GitHub App Bot User', 2)
     .addRaw(
-      `✅ <a href="${serverUrl}/apps/${botUser.login.replace(/\[bot\]$/, '')}"><code>${botUser.login}</code></a> (ID ${botUser.id})`,
+      statusLine('success', `<a href="${escapeHtml(appUrl)}">${code(botUser.login)}</a> (ID ${botUser.id})`),
       true,
     )
-    .addRaw(`Git author: <code>${botUser.author.replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code>`, true)
+    .addRaw(`Git author: ${code(botUser.author)}`, true)
     .write();
 }

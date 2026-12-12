@@ -1,5 +1,5 @@
 import { summary } from '@actions/core';
-import escapeHtml from 'escape-html';
+import { code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
 
 import type { UploadedAsset } from './staged-release.types.js';
 
@@ -42,22 +42,22 @@ export async function writeSummary(params: {
   labels: string[];
   assets: UploadedAsset[];
 }): Promise<void> {
-  const link = `<a href="${params.url}">${escapeHtml(params.name)}</a>`;
-  const tag = `<code>${escapeHtml(params.tag)}</code>`;
+  const link = `<a href="${escapeHtml(params.url)}">${escapeHtml(params.name)}</a>`;
+  const tag = code(params.tag);
   const labels = params.labels.length > 0 ? ` · ${params.labels.join(' · ')}` : '';
   const status = {
-    published: `✅ Published ${link} for ${tag}${labels}`,
-    draft: `📝 Draft ${link} for ${tag}${labels}, not published`,
-    skipped: `ℹ️ ${tag} is already released: ${link}; nothing changed`,
+    published: statusLine('success', `Published ${link} for ${tag}${labels}`),
+    draft: statusLine({ icon: '📝' }, `Draft ${link} for ${tag}${labels}, not published`),
+    skipped: statusLine('info', `${tag} is already released: ${link}; nothing changed`),
   }[params.state];
   summary.addHeading('📦 Staged Release', 2).addRaw(status, true);
   if (params.assets.length > 0) {
     summary.addTable([
-      [
-        { data: 'Asset', header: true },
-        { data: 'Size', header: true },
-      ],
-      ...params.assets.map(({ name, size, url }) => [`<a href="${url}">${escapeHtml(name)}</a>`, formatSize(size)]),
+      headerRow('Asset', 'Size'),
+      ...params.assets.map(({ name, size, url }) => [
+        `<a href="${escapeHtml(url)}">${escapeHtml(name)}</a>`,
+        formatSize(size),
+      ]),
     ]);
   }
   await summary.write();

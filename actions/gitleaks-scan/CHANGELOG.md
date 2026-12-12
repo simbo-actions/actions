@@ -1,5 +1,77 @@
 # gitleaks-scan
 
+## 1.0.11
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/accessible` ^3.2.0
+  - `@simbo/git-repository` ^2.1.3
+  - `@simbo/github-actions-report` ^1.1.0
+  - `@simbo/github-actions-utils` ^1.3.3
+  - `@simbo/github-event-commits` ^1.0.4
+  - Indirect `@simbo` dependencies in the lockfile.
+
+## 1.0.10
+
+### Patch Changes
+
+- 5b5c9ed: Resolve the commits of the event with `@simbo/github-event-commits`.
+
+  - Pushes of annotated tags are scanned from the commit the tag points to,
+    instead of failing because the head commit is not in the repository.
+  - The scanned commits are named as resolved in the repository, such as the
+    commit of an annotated tag instead of the tag object.
+  - The commits of a new branch or a force push exclude exactly the pushed
+    branch of every remote (`--exclude=<remote>/<branch>`); a new tag is
+    compared with all remote branches. The options passed to `git log` end with
+    `--end-of-options <sha>`.
+  - A new branch or a force push in a shallow clone warns that only the commits
+    of the clone are scanned, like a scan of the whole history already did.
+  - An event file that cannot be read or is not a JSON object fails with the
+    messages of `@simbo/github-actions-utils`, and a missing commit names the
+    error of `@simbo/git-repository` as its cause.
+  - Add `@simbo/github-event-commits` and `@simbo/git-repository`; remove
+    `@simbo/git-exec`.
+
+- 5b5c9ed: Read the SARIF report and write the findings with `@simbo/sarif` and
+  `@simbo/github-actions-report`.
+
+  - A finding in a file outside of the workspace names its file and line as
+    `… (/path/to/file:12)` at the end of the annotation, instead of
+    `…, at /path/to/file:12.`
+  - An invalid SARIF report fails with the message of `@simbo/sarif`.
+  - Add `@simbo/sarif`, `@simbo/github-actions-report`, and `@simbo/plural`;
+    remove `escape-html` and `is-path-inside`.
+
+- 5b5c9ed: Install Gitleaks with `@simbo/github-actions-tool-install`.
+
+  - An unsupported runner fails with
+    `Unsupported platform linux_x64 (supported: …).` instead of
+    `Unsupported runner: linux x64 (…).`
+  - Add `@simbo/github-actions-tool-install`; remove `@actions/tool-cache`.
+
+## 1.0.9
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/accessible` ^3.1.0
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
+## 1.0.8
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.2.1
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 1.0.7
 
 ### Patch Changes

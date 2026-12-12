@@ -87,7 +87,12 @@ not allowed.
 5. **License not allowed:** replace the dependency, or, for a development tool
    with an acceptable license, extend the list in `check:vulnerabilities` and in
    [STANDARDS.md](STANDARDS.md#dependencies) in the same pull request.
-6. Add a changeset if bundled code changes.
+6. **License `UNKNOWN` of an own `@simbo` package:** osv-scanner takes licenses
+   from deps.dev, which lists new versions only hours to days after their
+   release. Every `@simbo` package has a permanent license override in
+   `osv-scanner.toml`; if a new one is missing, add an entry like the others,
+   after checking its license with `npm view <package> license`.
+7. Add a changeset if bundled code changes.
 
 ## Secret Found
 
@@ -107,7 +112,8 @@ The value is redacted everywhere.
 
 ## Expiring Accepted Findings
 
-1. Open `osv-scanner.toml` and check every `effectiveUntil`.
+1. Open `osv-scanner.toml` and check every `effectiveUntil`; the license
+   overrides of the own `@simbo` packages have none.
 2. For entries expiring within the next month, check whether a fix exists now
    and follow [Scanner findings](#scanner-findings).
 3. Remove entries that are no longer needed.

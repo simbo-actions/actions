@@ -120,11 +120,6 @@ export const PRUNE_AREAS = ['labels', 'rulesets', 'environments', 'autolinks'] a
 export const ITEMS_PER_PAGE = 100;
 
 /**
- * HTTP status of the GitHub API for a missing resource.
- */
-export const HTTP_STATUS_NOT_FOUND = 404;
-
-/**
  * The keys of a ruleset in the configuration. Other keys fail, so that no key
  * can change the API request itself (for example its URL or headers).
  */

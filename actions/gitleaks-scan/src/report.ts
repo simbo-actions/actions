@@ -1,26 +1,10 @@
-import { relative, resolve } from 'node:path';
-
-import { error, summary, warning } from '@actions/core';
-import escapeHtml from 'escape-html';
-import isPathInside from 'is-path-inside';
+import { summary } from '@actions/core';
+import { annotate, code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
+import { plural } from '@simbo/plural';
+import { parseSarif } from '@simbo/sarif';
 
 import { SHORT_SHA_LENGTH } from './gitleaks-scan-constants.js';
 import type { Finding } from './gitleaks-scan.types.js';
-
-/**
- * The parts of a SARIF report of Gitleaks that are read.
- */
-interface SarifReport {
-  runs?: {
-    results?: {
-      ruleId?: string;
-      locations?: {
-        physicalLocation?: { artifactLocation?: { uri?: string }; region?: { startLine?: number } };
-      }[];
-      partialFingerprints?: { commitSha?: string };
-    }[];
-  }[];
-}
 
 /**
  * Reads the findings from a SARIF report of Gitleaks.
@@ -30,19 +14,20 @@ interface SarifReport {
  *
  * @param content - The SARIF report.
  * @returns The findings.
- * @throws {Error} if the report is not valid JSON.
+ * @throws {Error} if the report is not a valid SARIF report.
  */
 export function parseSarifReport(content: string): Finding[] {
-  const report = JSON.parse(content) as SarifReport;
-  return (report.runs ?? []).flatMap(run =>
-    (run.results ?? []).map(result => {
-      const location = result.locations?.[0]?.physicalLocation;
-      return {
-        rule: result.ruleId ?? 'unknown',
-        file: location?.artifactLocation?.uri ?? '',
-        line: location?.region?.startLine ?? 1,
-        commit: result.partialFingerprints?.commitSha ?? '',
-      };
+  return parseSarif(content, { fingerprints: ['commitSha'] }).map(
+    ({
+      ruleId: rule = 'unknown',
+      file = '',
+      startLine: line = 1,
+      partialFingerprints: { commitSha: commit = '' },
+    }) => ({
+      rule,
+      file,
+      line,
+      commit,
     }),
   );
 }
@@ -54,7 +39,7 @@ export function parseSarifReport(content: string): Finding[] {
  * @returns For example `1 potential secret` or `3 potential secrets`.
  */
 export function potentialSecrets(count: number): string {
-  return `${count} potential secret${count === 1 ? '' : 's'}`;
+  return plural(count, 'potential secret');
 }
 
 /**
@@ -72,16 +57,14 @@ export function annotateFindings(
   findings: Finding[],
   params: { workingDirectory: string; workspace: string; failing: boolean },
 ): void {
-  const annotate = params.failing ? error : warning;
-  for (const { rule, file, line, commit } of findings) {
-    const message = `Potential secret (rule "${rule}") ${commit ? `added in commit ${commit}` : 'in the working tree'}`;
-    const path = resolve(params.workingDirectory, file);
-    if (isPathInside(path, params.workspace)) {
-      annotate(`${message}.`, { title: 'Gitleaks', file: relative(params.workspace, path), startLine: line });
-    } else {
-      annotate(`${message}, at ${path}:${line}.`, { title: 'Gitleaks' });
-    }
-  }
+  annotate(
+    findings.map(({ rule, file, line, commit }) => ({
+      message: `Potential secret (rule "${rule}") ${commit ? `added in commit ${commit}` : 'in the working tree'}.`,
+      file,
+      line,
+    })),
+    { workspace: params.workspace, rootDir: params.workingDirectory, failing: params.failing, title: 'Gitleaks' },
+  );
 }
 
 /**
@@ -100,22 +83,23 @@ export async function writeSummary(
 ): Promise<void> {
   summary.addHeading('🔐 Gitleaks Scan', 2);
   if (findings.length === 0) {
-    summary.addRaw('✅ No potential secrets found.', true);
+    summary.addRaw(statusLine('success', 'No potential secrets found.'), true);
   } else {
     summary
-      .addRaw(`${params.failing ? '❌' : '⚠️'} <strong>${potentialSecrets(findings.length)} found.</strong>`, true)
+      .addRaw(
+        statusLine(
+          params.failing ? 'failure' : 'warning',
+          `<strong>${potentialSecrets(findings.length)} found.</strong>`,
+        ),
+        true,
+      )
       .addTable([
-        [
-          { data: 'Rule', header: true },
-          { data: 'File', header: true },
-          { data: 'Line', header: true },
-          { data: 'Commit', header: true },
-        ],
+        headerRow('Rule', 'File', 'Line', 'Commit'),
         ...findings.map(({ rule, file, line, commit }) => [
-          `<code>${escapeHtml(rule)}</code>`,
+          code(rule),
           escapeHtml(file),
           String(line),
-          commit ? `<code>${escapeHtml(commit.slice(0, SHORT_SHA_LENGTH))}</code>` : '–',
+          commit ? code(commit.slice(0, SHORT_SHA_LENGTH)) : '–',
         ]),
       ])
       .addRaw(

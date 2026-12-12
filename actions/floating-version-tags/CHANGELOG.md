@@ -1,5 +1,75 @@
 # floating-version-tags
 
+## 1.0.15
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.3.3
+  - `@simbo/github-tags` ^1.0.4
+  - `@simbo/release-tag` ^1.2.1
+  - Indirect `@simbo` dependencies in the lockfile.
+
+## 1.0.14
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
+## 1.0.13
+
+### Patch Changes
+
+- 7e87905: Parse and compare versions with `@simbo/release-tag`.
+
+  - Versions follow SemVer 2.0.0 with safe integers; a tag with a version beyond
+    that is no version tag.
+  - A tag with an invalid suffix, such as `v1.2.3-`, fails with the message for
+    tags that are no version tags, instead of the one for prereleases.
+
+## 1.0.12
+
+### Patch Changes
+
+- 09d987a: Read, list, and move tags with `@simbo/github-tags`.
+
+  - The behavior and the messages stay the same.
+
+## 1.0.11
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/github-actions-octokit` ^1.2.0
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
+## 1.0.10
+
+### Patch Changes
+
+- 48f1292: Escape HTML in the job summary.
+
+  - The repository, the release, the tag names, and the details of each tag are
+    escaped, so characters like `<`, `>`, and `&` show as text.
+  - Add `escape-html` ^1.0.3 to the bundled dependencies.
+
+## 1.0.9
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.2.1
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 1.0.8
 
 ### Patch Changes

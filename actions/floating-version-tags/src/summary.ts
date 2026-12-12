@@ -1,4 +1,5 @@
 import { summary } from '@actions/core';
+import { code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
 
 import type { TagResult } from './floating-version-tags.types.js';
 
@@ -11,9 +12,9 @@ const SHORT_SHA_LENGTH = 7;
  * Labels of the results, as done and as planned in a dry run.
  */
 const LABELS: Record<TagResult['action'], [string, string]> = {
-  created: ['✅ created', '🧪 would create'],
-  moved: ['✅ moved', '🧪 would move'],
-  replaced: ['✅ replaced', '🧪 would replace'],
+  created: [statusLine('success', 'created'), statusLine({ icon: '🧪' }, 'would create')],
+  moved: [statusLine('success', 'moved'), statusLine({ icon: '🧪' }, 'would move')],
+  replaced: [statusLine('success', 'replaced'), statusLine({ icon: '🧪' }, 'would replace')],
   kept: ['⏸️ kept', '⏸️ would keep'],
 };
 
@@ -35,25 +36,21 @@ export async function writeSummary(
   const changed = results.filter(({ action }) => action !== 'kept').length;
   const count = `${changed} of ${results.length} floating ${results.length === 1 ? 'tag' : 'tags'}`;
   const status = params.dryRun
-    ? `🧪 Dry run: ${count} would change.`
-    : `${changed > 0 ? '✅' : 'ℹ️'} ${count} changed.`;
+    ? statusLine({ icon: '🧪' }, `Dry run: ${count} would change.`)
+    : statusLine(changed > 0 ? 'success' : 'info', `${count} changed.`);
   await summary
     .addHeading('🏷️ Floating Version Tags', 2)
     .addRaw(status, true)
     .addRaw(
-      `<code>${params.repository}</code> · release <code>${params.release}</code> at <code>${params.commit.slice(0, SHORT_SHA_LENGTH)}</code>`,
+      `${code(params.repository)} · release ${code(params.release)} at ${code(params.commit.slice(0, SHORT_SHA_LENGTH))}`,
       true,
     )
     .addTable([
-      [
-        { data: 'Tag', header: true },
-        { data: 'Result', header: true },
-        { data: 'Details', header: true },
-      ],
+      headerRow('Tag', 'Result', 'Details'),
       ...results.map(({ name, action, reason }) => [
-        `<code>${name}</code>`,
+        code(name),
         LABELS[action][params.dryRun ? 1 : 0],
-        reason,
+        escapeHtml(reason),
       ]),
     ])
     .write();

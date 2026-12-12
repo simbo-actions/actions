@@ -1,15 +1,16 @@
-import type { Stats } from 'node:fs';
-import { lstat, readFile, realpath } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, posix } from 'node:path';
 
 import { info, warning } from '@actions/core';
+import { getPathType } from '@simbo/accessible';
 import { getGitChanges, GitChangeStatus } from '@simbo/git-changes';
 import { gitBuffer, gitSucceeds } from '@simbo/git-exec';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 import isPathInside from 'is-path-inside';
 import pMap from 'p-map';
 
 import { matchesFilePatterns } from './file-pattern.js';
-import { existsInHead, getIndexMode, getRepositoryRoot } from './git.js';
+import { existsInHead, getIndexMode } from './git.js';
 import {
   EXECUTABLE_PERMISSION_BITS,
   GIT_MODE_EXECUTABLE,
@@ -65,20 +66,6 @@ function toBase64(buffer: Buffer): string {
 }
 
 /**
- * Returns the file stats of a path without following symbolic links.
- *
- * @param path - The absolute path.
- * @returns The stats, or `undefined` if the path does not exist.
- */
-async function lstatIfExists(path: string): Promise<Stats | undefined> {
-  try {
-    return await lstat(path);
-  } catch {
-    return;
-  }
-}
-
-/**
  * Reads a file from the working directory and adds it to the additions.
  *
  * @param collection - The collection to add to.
@@ -88,14 +75,15 @@ async function lstatIfExists(path: string): Promise<Stats | undefined> {
  */
 async function addWorkingTreeFile(collection: Collection, path: string, explicit: boolean): Promise<void> {
   const absPath = join(collection.workingDirectory, path);
-  const stats = await lstatIfExists(absPath);
-  if (!stats) {
+  // A path that cannot be read fails with its error.
+  const type = await getPathType(absPath);
+  if (type === undefined) {
     throw new Error(`File not found: ${path}`);
   }
-  if (stats.isSymbolicLink()) {
+  if (type === 'symlink') {
     throw new Error(`Symbolic links are not supported: ${path}`);
   }
-  if (!stats.isFile()) {
+  if (type !== 'file') {
     throw new Error(explicit ? `Not a file: ${path}` : `Directories and submodules are not supported: ${path}`);
   }
   // A symbolic link in a parent directory must not lead outside of the working directory.
@@ -103,7 +91,7 @@ async function addWorkingTreeFile(collection: Collection, path: string, explicit
   if (!isPathInside(await realpath(absPath), root)) {
     throw new Error(`Invalid path "${path}": it leads outside of the working directory.`);
   }
-  if (stats.mode & EXECUTABLE_PERMISSION_BITS) {
+  if ((await stat(absPath)).mode & EXECUTABLE_PERMISSION_BITS) {
     warning(`The executable bit is not preserved: ${path}`);
   }
   collection.additions.set(path, toBase64(await readFile(absPath)));
@@ -143,7 +131,7 @@ async function addExplicitPaths(
  * @throws {Error} if the working directory is not the root of a Git repository.
  */
 async function assertRepositoryRoot(workingDirectory: string): Promise<void> {
-  const root = await getRepositoryRoot(workingDirectory);
+  const root = await findGitRepositoryRoot(workingDirectory);
   if (!root) {
     throw new Error(`Cannot detect changes: "${workingDirectory}" is not a Git repository.`);
   }
@@ -187,10 +175,11 @@ async function getCandidatePaths(workingDirectory: string, detectChanges: Detect
  */
 async function resolveWorkingTreePath(collection: Collection, path: string): Promise<void> {
   const root = collection.workingDirectory;
-  const exists = (await lstatIfExists(join(root, path))) !== undefined;
+  // Anything at the path, such as a named pipe, is not a deletion.
+  const pathExists = (await getPathType(join(root, path))) !== undefined;
   const inHead = await existsInHead(root, path);
 
-  if (!exists) {
+  if (!pathExists) {
     if (inHead) {
       collection.deletions.add(path);
     }

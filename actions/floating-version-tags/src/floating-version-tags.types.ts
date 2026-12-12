@@ -66,26 +66,6 @@ export interface FloatingTag {
 }
 
 /**
- * The state of a tag in the repository.
- */
-export interface TagState {
-  /**
-   * The commit SHA the tag points to.
-   */
-  commit: string;
-
-  /**
-   * Whether the tag is an annotated tag object.
-   */
-  annotated: boolean;
-
-  /**
-   * The message of an annotated tag, without trailing newlines.
-   */
-  message?: string;
-}
-
-/**
  * What happened to a floating tag.
  */
 export interface TagResult {

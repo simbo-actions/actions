@@ -1,11 +1,13 @@
 import { info, setOutput, warning } from '@actions/core';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { createOctokit } from '@simbo/github-actions-octokit';
+import { createTag } from '@simbo/github-tags';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseActionInputs } from './action-inputs.js';
 import { getFilesToCommit } from './get-files-to-commit.js';
-import { getHeadOid, getRepositoryRoot } from './git.js';
-import { createBranch, createCommitOnBranch, createTag, getBranchHeadOid, getDefaultBranch } from './github-api.js';
+import { getHeadOid } from './git.js';
+import { createBranch, createCommitOnBranch, getBranchHeadOid, getDefaultBranch } from './github-api.js';
 import { main } from './main.js';
 import type { FileChanges, ParsedActionInputs } from './signed-commit.types.js';
 import { writeSummary } from './summary.js';
@@ -21,11 +23,12 @@ vi.mock('@actions/core', () => ({
 vi.mock('@simbo/github-actions-octokit', () => ({ createOctokit: vi.fn(() => ({})) }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./get-files-to-commit.js', () => ({ getFilesToCommit: vi.fn() }));
-vi.mock('./git.js', () => ({ getHeadOid: vi.fn(), getRepositoryRoot: vi.fn() }));
+vi.mock('./git.js', () => ({ getHeadOid: vi.fn() }));
+vi.mock('@simbo/git-repository', () => ({ findGitRepositoryRoot: vi.fn() }));
+vi.mock('@simbo/github-tags', () => ({ createTag: vi.fn() }));
 vi.mock('./github-api.js', () => ({
   createBranch: vi.fn(),
   createCommitOnBranch: vi.fn(),
-  createTag: vi.fn(),
   getBranchHeadOid: vi.fn(),
   getDefaultBranch: vi.fn(),
 }));
@@ -72,11 +75,11 @@ const someChanges: FileChanges = {
 function setup(inputs: Partial<ParsedActionInputs>, options: { changes?: FileChanges; localHead?: string } = {}): void {
   vi.mocked(parseActionInputs).mockReturnValue({ ...defaultInputs, ...inputs });
   vi.mocked(getBranchHeadOid).mockResolvedValue(remoteHead);
-  vi.mocked(getRepositoryRoot).mockResolvedValue('localHead' in options ? '/work' : undefined);
+  vi.mocked(findGitRepositoryRoot).mockResolvedValue('localHead' in options ? '/work' : undefined);
   vi.mocked(getHeadOid).mockResolvedValue(options.localHead);
   vi.mocked(getFilesToCommit).mockResolvedValue(options.changes ?? someChanges);
   vi.mocked(createCommitOnBranch).mockResolvedValue(commitOid);
-  vi.mocked(createTag).mockResolvedValue(true);
+  vi.mocked(createTag).mockResolvedValue('created');
 }
 
 describe('main', () => {
@@ -133,10 +136,10 @@ describe('main', () => {
 
   it('creates every tag with its own call, in order', async () => {
     setup({ tags: ['a/v1.0.0', 'b/v2.0.0'] });
-    vi.mocked(createTag).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    vi.mocked(createTag).mockResolvedValueOnce('created').mockResolvedValueOnce('exists');
     await main();
 
-    expect(vi.mocked(createTag).mock.calls.map(call => call[2])).toEqual(['a/v1.0.0', 'b/v2.0.0']);
+    expect(vi.mocked(createTag).mock.calls.map(call => call[2].tag)).toEqual(['a/v1.0.0', 'b/v2.0.0']);
     expect(info).toHaveBeenCalledWith('Created annotated tag a/v1.0.0.');
     expect(info).toHaveBeenCalledWith(`The annotated tag b/v2.0.0 already points to ${commitOid}.`);
   });
@@ -145,26 +148,31 @@ describe('main', () => {
     setup({ tags: ['a/v1.0.0', 'b/v2.0.0'], tagMessage: 'Release {tag}\n\nSee {tag}.' });
     await main();
 
-    expect(vi.mocked(createTag).mock.calls.map(call => call[4])).toEqual([
-      { type: 'annotated', message: 'Release a/v1.0.0\n\nSee a/v1.0.0.' },
-      { type: 'annotated', message: 'Release b/v2.0.0\n\nSee b/v2.0.0.' },
+    expect(vi.mocked(createTag).mock.calls.map(call => call[2].message)).toEqual([
+      'Release a/v1.0.0\n\nSee a/v1.0.0.',
+      'Release b/v2.0.0\n\nSee b/v2.0.0.',
     ]);
   });
 
   it('keeps replacement patterns in tag names literal', async () => {
     setup({ tags: ['v$&1'], tagMessage: 'Release {tag}' });
     await main();
-    expect(vi.mocked(createTag).mock.calls[0][4]).toEqual({ type: 'annotated', message: 'Release v$&1' });
+    expect(vi.mocked(createTag).mock.calls[0][2].message).toBe('Release v$&1');
   });
 
   it('creates lightweight tags', async () => {
     setup({ tags: ['v1.0.0'], tagType: 'lightweight' });
     await main();
 
-    expect(createTag).toHaveBeenCalledWith({}, { owner: 'owner', repo: 'repo' }, 'v1.0.0', commitOid, {
-      type: 'lightweight',
-      message: 'v1.0.0',
-    });
+    expect(createTag).toHaveBeenCalledWith(
+      {},
+      { owner: 'owner', repo: 'repo' },
+      {
+        tag: 'v1.0.0',
+        commit: commitOid,
+        message: undefined,
+      },
+    );
     expect(info).toHaveBeenCalledWith('Created lightweight tag v1.0.0.');
     expect(vi.mocked(syncLocal).mock.calls[0][0].tagType).toBe('lightweight');
   });
@@ -282,9 +290,7 @@ describe('main', () => {
       expect(createTag).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
-        'v1.0.0',
-        baseHead,
-        expect.anything(),
+        expect.objectContaining({ tag: 'v1.0.0', commit: baseHead }),
       );
     });
   });
@@ -356,10 +362,15 @@ describe('main', () => {
       expect(warning).toHaveBeenCalledWith('There are no changes to commit.');
       expect(setOutput).toHaveBeenCalledWith('commit-sha', '');
       expect(createCommitOnBranch).not.toHaveBeenCalled();
-      expect(createTag).toHaveBeenCalledWith({}, { owner: 'owner', repo: 'repo' }, 'v1.0.0', remoteHead, {
-        type: 'annotated',
-        message: 'v1.0.0',
-      });
+      expect(createTag).toHaveBeenCalledWith(
+        {},
+        { owner: 'owner', repo: 'repo' },
+        {
+          tag: 'v1.0.0',
+          commit: remoteHead,
+          message: 'v1.0.0',
+        },
+      );
       expect(info).toHaveBeenCalledWith(`Tagging the current head ${remoteHead} of main.`);
       expect(writeSummary).toHaveBeenCalledWith(
         expect.objectContaining({ commitUrl: '', tags: [{ name: 'v1.0.0', created: true }] }),

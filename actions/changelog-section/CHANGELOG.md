@@ -1,5 +1,43 @@
 # changelog-section
 
+## 1.0.4
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.3.3
+  - Indirect `@simbo` dependencies in the lockfile.
+
+## 1.0.3
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
+## 1.0.2
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
+## 1.0.1
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.2.1
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 1.0.0
 
 ### Major Changes

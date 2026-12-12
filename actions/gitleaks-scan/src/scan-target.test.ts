@@ -1,25 +1,19 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-
 import { warning } from '@actions/core';
+import { GitRepositoryError } from '@simbo/git-repository';
+import { EventCommitsError, getEventCommits, type EventCommits } from '@simbo/github-event-commits';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { countCommits, hasCommit, isShallowRepository, listRemoteBranches } from './git.js';
 import type { ParsedActionInputs, WorkflowEvent } from './gitleaks-scan.types.js';
-import { getEventRange, readWorkflowEvent, resolveScanTarget } from './scan-target.js';
+import { resolveScanTarget, toRepositoryError } from './scan-target.js';
 
 vi.mock('@actions/core', () => ({ warning: vi.fn() }));
-vi.mock('./git.js', () => ({
-  countCommits: vi.fn(),
-  hasCommit: vi.fn(),
-  isShallowRepository: vi.fn(),
-  listRemoteBranches: vi.fn(),
+vi.mock('@simbo/github-event-commits', async importOriginal => ({
+  ...(await importOriginal<typeof import('@simbo/github-event-commits')>()),
+  getEventCommits: vi.fn(),
 }));
 
 const base = 'a'.repeat(40);
 const head = 'b'.repeat(40);
-const zero = '0'.repeat(40);
 
 const inputs: ParsedActionInputs = {
   workingDirectory: 'repo',
@@ -36,68 +30,40 @@ const pullRequest: WorkflowEvent = {
 };
 
 /**
- * Creates a push event.
+ * Creates the commits of an event, as `getEventCommits` resolves them.
  *
- * @param before - The previous commit.
- * @returns The event.
+ * @param commits - The fields that differ from a range of three commits.
+ * @returns The commits.
  */
-function push(before: string): WorkflowEvent {
-  return { name: 'push', payload: { before, after: head, ref: 'refs/heads/feature' } };
+function eventCommits(commits: Partial<EventCommits> = {}): EventCommits {
+  return {
+    kind: 'range',
+    reason: undefined,
+    range: { event: 'push', base, head, ref: 'refs/heads/feature' },
+    selection: { include: [head], exclude: [base] },
+    revisionArguments: ['--end-of-options', head, `^${base}`],
+    count: 3,
+    shallow: false,
+    ...commits,
+  };
 }
 
-describe('readWorkflowEvent', () => {
-  it('reads the event name and payload', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'gitleaks-scan-'));
-    const path = join(directory, 'event.json');
-    await writeFile(path, JSON.stringify({ before: base }));
-    expect(await readWorkflowEvent({ GITHUB_EVENT_NAME: 'push', GITHUB_EVENT_PATH: path })).toEqual({
-      name: 'push',
-      payload: { before: base },
-    });
-    await rm(directory, { recursive: true, force: true });
+describe('toRepositoryError', () => {
+  it('explains a directory without a Git repository', () => {
+    const error = toRepositoryError(new GitRepositoryError('no repository', 'no-repository', undefined), 'repo');
+    expect(error).toEqual(new Error('"repo" is not a Git repository. Check it out first, or use the scope "files".'));
   });
 
-  it('uses an empty event without the environment', async () => {
-    expect(await readWorkflowEvent({})).toEqual({ name: '', payload: {} });
-  });
-});
-
-describe('getEventRange', () => {
-  it('reads the commits of a pull request', () => {
-    expect(getEventRange(pullRequest)).toEqual({ base, head });
-    expect(getEventRange({ ...pullRequest, name: 'pull_request_target' })).toEqual({ base, head });
-  });
-
-  it('reads the commits of a merge group', () => {
-    expect(
-      getEventRange({ name: 'merge_group', payload: { merge_group: { base_sha: base, head_sha: head } } }),
-    ).toEqual({
-      base,
-      head,
-    });
-  });
-
-  it('reads the commits of a push', () => {
-    expect(getEventRange(push(base))).toEqual({ base, head, ref: 'refs/heads/feature' });
-  });
-
-  it.each<[string, WorkflowEvent]>([
-    ['other events', { name: 'schedule', payload: {} }],
-    ['missing commits', { name: 'pull_request', payload: { pull_request: 'unexpected' } }],
-    ['invalid SHAs', { name: 'push', payload: { before: 'main', after: head } }],
-    ['deleted refs', { name: 'push', payload: { before: base, after: zero } }],
-  ])('returns nothing for %s', (_, event) => {
-    expect(getEventRange(event)).toBeUndefined();
+  it('keeps other errors', () => {
+    const error = new GitRepositoryError('unknown', 'unknown-ref', undefined);
+    expect(toRepositoryError(error, 'repo')).toBe(error);
   });
 });
 
 describe('resolveScanTarget', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(isShallowRepository).mockResolvedValue(false);
-    vi.mocked(hasCommit).mockResolvedValue(true);
-    vi.mocked(countCommits).mockResolvedValue(3);
-    vi.mocked(listRemoteBranches).mockResolvedValue(['origin/HEAD', 'origin/feature', 'origin/main']);
+    vi.mocked(getEventCommits).mockResolvedValue(eventCommits());
   });
 
   it('scans the files for the scope "files"', async () => {
@@ -106,6 +72,7 @@ describe('resolveScanTarget', () => {
       logOpts: '',
       description: 'files',
     });
+    expect(getEventCommits).not.toHaveBeenCalled();
   });
 
   it('uses the log options over the scope', async () => {
@@ -122,84 +89,116 @@ describe('resolveScanTarget', () => {
       logOpts: '',
       description: 'history',
     });
+    expect(getEventCommits).not.toHaveBeenCalled();
   });
 
-  it('scans the commits of a pull request', async () => {
+  it('scans the commits of the event range', async () => {
     expect(await resolveScanTarget(inputs, pullRequest)).toEqual({
       mode: 'git',
-      logOpts: `${base}..${head}`,
+      logOpts: `--end-of-options ${head} ^${base}`,
       description: 'changes aaaaaaa..bbbbbbb (3 commits)',
+      shallow: false,
     });
-    expect(countCommits).toHaveBeenCalledWith('repo', [`${base}..${head}`]);
+    expect(getEventCommits).toHaveBeenCalledWith('pull_request', pullRequest.payload, { cwd: 'repo' });
   });
 
-  it('scans the pushed commits, also for the scope "changes"', async () => {
-    vi.mocked(countCommits).mockResolvedValue(1);
-    expect(await resolveScanTarget({ ...inputs, scope: 'changes' }, push(base))).toMatchObject({
-      logOpts: `${base}..${head}`,
+  it('scans the commits of the event also for the scope "changes"', async () => {
+    vi.mocked(getEventCommits).mockResolvedValue(eventCommits({ count: 1 }));
+    expect(await resolveScanTarget({ ...inputs, scope: 'changes' }, pullRequest)).toMatchObject({
       description: 'changes aaaaaaa..bbbbbbb (1 commit)',
     });
   });
 
-  it('scans the commits of a new branch that no other branch contains', async () => {
-    expect(await resolveScanTarget(inputs, push(zero))).toEqual({
+  it('scans the commits that no other branch contains', async () => {
+    const revisionArguments = ['--not', '--remotes', '--not', '--end-of-options', head];
+    vi.mocked(getEventCommits).mockResolvedValue(
+      eventCommits({ kind: 'unseen', reason: 'new-ref', revisionArguments, count: 2 }),
+    );
+    expect(await resolveScanTarget(inputs, pullRequest)).toEqual({
       mode: 'git',
-      logOpts: `${head} --not --exclude=*/HEAD --exclude=*/feature --remotes`,
-      description: 'changes bbbbbbb not on other branches (3 commits)',
+      logOpts: revisionArguments.join(' '),
+      description: 'changes bbbbbbb not on other branches (2 commits)',
+      shallow: false,
     });
     expect(warning).not.toHaveBeenCalled();
   });
 
-  it('scans the commits of a new tag that no branch contains', async () => {
-    const event = { name: 'push', payload: { before: zero, after: head, ref: 'refs/tags/v1.0.0' } };
-    expect(await resolveScanTarget(inputs, event)).toMatchObject({
-      logOpts: `${head} --not --exclude=*/HEAD --exclude=*/v1.0.0 --remotes`,
+  it('scans the history of a new ref without other branches, with a warning', async () => {
+    vi.mocked(getEventCommits).mockResolvedValue(eventCommits({ kind: 'history', reason: 'new-ref' }));
+    expect(await resolveScanTarget(inputs, pullRequest)).toEqual({
+      mode: 'git',
+      logOpts: '',
+      description: 'history',
+      shallow: false,
     });
-  });
-
-  it('scans the history of the first push, with a warning', async () => {
-    vi.mocked(listRemoteBranches).mockResolvedValue(['origin/feature']);
-    expect(await resolveScanTarget(inputs, push(zero))).toMatchObject({ description: 'history' });
     expect(warning).toHaveBeenCalledWith(
       'A new branch or tag has no previous commit and no other remote branch to compare with; scanning the whole history.',
     );
   });
 
-  it('scans the new commits after a force push', async () => {
-    vi.mocked(hasCommit).mockImplementation(async (_, sha) => sha === head);
-    expect(await resolveScanTarget(inputs, push(base))).toMatchObject({
-      description: 'changes bbbbbbb not on other branches (3 commits)',
+  it('scans the history after a force push without other branches, with a warning', async () => {
+    vi.mocked(getEventCommits).mockResolvedValue(eventCommits({ kind: 'history', reason: 'force-push' }));
+    expect(await resolveScanTarget(inputs, pullRequest)).toMatchObject({ description: 'history' });
+    expect(warning).toHaveBeenCalledWith(
+      'The previous commit aaaaaaa is gone (force push) and no other remote branch to compare with; scanning the whole history.',
+    );
+  });
+
+  it('names the commits as resolved in the repository', async () => {
+    const commit = 'c'.repeat(40);
+    vi.mocked(getEventCommits).mockResolvedValue(
+      eventCommits({ kind: 'unseen', reason: 'new-ref', selection: { include: [commit] } }),
+    );
+    expect(await resolveScanTarget(inputs, pullRequest)).toMatchObject({
+      description: 'changes ccccccc not on other branches (3 commits)',
     });
   });
 
-  it('fails if the head commit is missing', async () => {
-    vi.mocked(hasCommit).mockResolvedValue(false);
-    vi.mocked(isShallowRepository).mockResolvedValue(true);
+  it.each([
+    ['unseen', true],
+    ['history', true],
+    ['range', false],
+  ] as const)('marks %s commits of a shallow clone as incomplete: %s', async (kind, shallow) => {
+    vi.mocked(getEventCommits).mockResolvedValue(
+      eventCommits({ kind, reason: kind === 'range' ? undefined : 'new-ref', shallow: true }),
+    );
+    expect(await resolveScanTarget(inputs, pullRequest)).toMatchObject({ shallow });
+  });
+
+  it('fails if the head commit is missing in a shallow clone', async () => {
+    vi.mocked(getEventCommits).mockRejectedValue(
+      new EventCommitsError('missing', 'missing-head', head, true, undefined),
+    );
     await expect(resolveScanTarget(inputs, pullRequest)).rejects.toThrow(
       'The head commit bbbbbbb of the pull_request event is not in the repository (shallow clone). Check it out with "fetch-depth: 0".',
     );
   });
 
-  it('fails if the base commit of a pull request is missing', async () => {
-    vi.mocked(hasCommit).mockImplementation(async (_, sha) => sha === head);
+  it('fails if the base commit is missing', async () => {
+    vi.mocked(getEventCommits).mockRejectedValue(
+      new EventCommitsError('missing', 'missing-base', base, false, undefined),
+    );
     await expect(resolveScanTarget(inputs, pullRequest)).rejects.toThrow(
       'The base commit aaaaaaa of the pull_request event is not in the repository. Check it out with "fetch-depth: 0".',
     );
   });
 
-  it('fails if the previous commit of a push is missing in a shallow clone', async () => {
-    vi.mocked(hasCommit).mockImplementation(async (_, sha) => sha === head);
-    vi.mocked(isShallowRepository).mockResolvedValue(true);
-    await expect(resolveScanTarget(inputs, push(base))).rejects.toThrow('The base commit aaaaaaa of the push event');
+  it('fails outside of a Git repository', async () => {
+    vi.mocked(getEventCommits).mockRejectedValue(new GitRepositoryError('none', 'no-repository', undefined));
+    await expect(resolveScanTarget(inputs, pullRequest)).rejects.toThrow(
+      '"repo" is not a Git repository. Check it out first, or use the scope "files".',
+    );
   });
 
   it('scans the history for other events with the scope "auto"', async () => {
+    vi.mocked(getEventCommits).mockResolvedValue(undefined);
     expect(await resolveScanTarget(inputs, { name: 'schedule', payload: {} })).toMatchObject({
       description: 'history',
     });
   });
 
   it('fails for other events with the scope "changes"', async () => {
+    vi.mocked(getEventCommits).mockResolvedValue(undefined);
     await expect(resolveScanTarget({ ...inputs, scope: 'changes' }, { name: 'schedule', payload: {} })).rejects.toThrow(
       'The scope "changes" needs a pull_request, merge_group, or push event with commits, but the event is "schedule".',
     );

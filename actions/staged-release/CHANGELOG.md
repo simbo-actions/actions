@@ -1,5 +1,86 @@
 # staged-release
 
+## 1.0.16
+
+### Patch Changes
+
+- c04dc4c: Detect symbolic links and files among the assets with `getPathType()`
+  of `@simbo/accessible`.
+
+## 1.0.15
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.3.3
+  - Indirect `@simbo` dependencies in the lockfile.
+
+## 1.0.14
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
+## 1.0.13
+
+### Patch Changes
+
+- edba1cd: Escape the URLs of the links in the job summary.
+- edba1cd: Upload assets and read `body-file` only from inside the workspace or
+  the temporary directory of the runner.
+
+  - A file elsewhere, also through a symbolic link in a parent directory, fails
+    the action, so that no other file of the runner is published.
+
+  Files outside of `GITHUB_WORKSPACE` and `RUNNER_TEMP` now fail the action;
+  move them into the checkout or `RUNNER_TEMP` first.
+
+## 1.0.12
+
+### Patch Changes
+
+- 7e87905: Parse the inputs `make-latest` and `if-released` with `parseOption()`
+  of `@simbo/github-actions-utils`.
+
+  - An invalid value is shown as given and the message adds that the options are
+    case-insensitive, such as
+    `Invalid input "make-latest": "Yes" (expected one of: true, false, legacy; case-insensitive).`
+
+## 1.0.11
+
+### Patch Changes
+
+- 09d987a: Check that the tag exists with `ignoreNotFound()` of
+  `@simbo/github-actions-octokit`.
+
+  - A missing tag fails with the same message as before, without the error of
+    the API as cause.
+
+## 1.0.10
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/github-actions-octokit` ^1.2.0
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
+## 1.0.9
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/github-actions-utils` ^1.2.1
+  - Indirect dependencies in the lockfile, among them `undici` 6.29.2 with fixes
+    for four security vulnerabilities.
+
 ## 1.0.8
 
 ### Patch Changes

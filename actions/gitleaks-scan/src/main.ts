@@ -5,14 +5,15 @@ import { arch, cwd, env, platform } from 'node:process';
 
 import { info, setOutput, warning } from '@actions/core';
 import { isReadableFile } from '@simbo/accessible';
+import { isShallowRepository } from '@simbo/git-repository';
+import { readEventPayload } from '@simbo/github-actions-utils';
 
 import { parseActionInputs } from './action-inputs.js';
-import { isShallowRepository } from './git.js';
 import { GITLEAKS_VERSION } from './gitleaks-scan-constants.js';
 import { installGitleaks } from './install-gitleaks.js';
 import { annotateFindings, parseSarifReport, potentialSecrets, writeSummary } from './report.js';
 import { runGitleaks } from './run-gitleaks.js';
-import { readWorkflowEvent, resolveScanTarget } from './scan-target.js';
+import { resolveScanTarget, toRepositoryError } from './scan-target.js';
 
 /**
  * Checks that a file given as input is a readable file.
@@ -29,6 +30,21 @@ async function assertFileInput(input: string, workingDirectory: string, path: st
 }
 
 /**
+ * Checks whether the repository to scan is a shallow clone.
+ *
+ * @param directory - The repository.
+ * @returns `true` if the repository is shallow.
+ * @throws {Error} if the directory is not a Git repository.
+ */
+async function isShallowClone(directory: string): Promise<boolean> {
+  try {
+    return await isShallowRepository({ cwd: directory });
+  } catch (error) {
+    throw toRepositoryError(error, directory);
+  }
+}
+
+/**
  * Main entry point for the gitleaks-scan action.
  *
  * Determines what to scan, installs the pinned Gitleaks binary, runs the
@@ -41,8 +57,12 @@ export async function main(): Promise<void> {
   await assertFileInput('config', inputs.workingDirectory, inputs.config);
   await assertFileInput('baseline-path', inputs.workingDirectory, inputs.baselinePath);
 
-  const target = await resolveScanTarget(inputs, await readWorkflowEvent(env));
-  if (target.logOpts === '' && target.mode === 'git' && (await isShallowRepository(inputs.workingDirectory))) {
+  const event = { name: env.GITHUB_EVENT_NAME ?? '', payload: await readEventPayload(env) };
+  const target = await resolveScanTarget(inputs, event);
+  const shallow =
+    target.mode === 'git' &&
+    (target.shallow ?? (target.logOpts === '' && (await isShallowClone(inputs.workingDirectory))));
+  if (shallow) {
     warning('The repository is a shallow clone; only its commits are scanned. Check it out with "fetch-depth: 0".');
   }
   setOutput('scanned', target.description);

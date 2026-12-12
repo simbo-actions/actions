@@ -1,6 +1,6 @@
 import { summary } from '@actions/core';
 import type { ChangelogSection } from '@simbo/changelog-utils';
-import escapeHtml from 'escape-html';
+import { code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
 
 /**
  * The heading of the job summary.
@@ -20,16 +20,10 @@ export async function writeSummary(section: ChangelogSection, file: string): Pro
   await summary
     .addHeading(HEADING, 2)
     .addRaw(
-      `✅ Found the section of <code>${escapeHtml(section.version)}</code> in <code>${escapeHtml(file)}</code> (line ${section.line}).`,
+      statusLine('success', `Found the section of ${code(section.version)} in ${code(file)} (line ${section.line}).`),
       true,
     )
-    .addTable([
-      [
-        { data: 'Heading', header: true },
-        { data: 'Lines', header: true },
-      ],
-      [`<code>${escapeHtml(section.heading)}</code>`, String(lines)],
-    ])
+    .addTable([headerRow('Heading', 'Lines'), [code(section.heading), String(lines)]])
     .addRaw(`<details><summary>Release notes</summary>\n\n${section.body}\n\n</details>`, true)
     .write();
 }
@@ -42,6 +36,6 @@ export async function writeSummary(section: ChangelogSection, file: string): Pro
 export async function writeFailureSummary(message: string): Promise<void> {
   await summary
     .addHeading(HEADING, 2)
-    .addRaw(`❌ ${escapeHtml(message)}`, true)
+    .addRaw(statusLine('failure', escapeHtml(message)), true)
     .write();
 }

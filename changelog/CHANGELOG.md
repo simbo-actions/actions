@@ -1,5 +1,111 @@
 # changelog
 
+## 0.2.39
+
+### Patch Changes
+
+- c691af0: Update development dependencies.
+
+  - `@simbo/monorepo-packages-list-cli` ^3.0.17
+  - `@simbo/platform-check-cli` ^2.0.4
+  - `@simbo/pnpm-license-check-cli` ^1.0.9
+
+## 0.2.38
+
+### Patch Changes
+
+- 7e87905: Take the output `prerelease-id` of parse-release-tag from
+  `prereleaseId` of `@simbo/release-tag` instead of an own function.
+- 7e87905: Check commit SHAs in signed-commit with `isCommitSha()` of
+  `@simbo/github-actions-utils` instead of an own pattern.
+
+## 0.2.37
+
+### Patch Changes
+
+- 1916094: Shorten the file lists in the messages of changesets-required with
+  `truncateList()` of `@simbo/github-actions-report` instead of an own function.
+
+## 0.2.36
+
+### Patch Changes
+
+- fe05177: Check HTTP statuses with `HTTP_STATUS` and `hasStatus()` of
+  `@simbo/github-actions-octokit` in apply-repository-settings, signed-commit,
+  and staged-release, instead of own constants.
+- fe05177: Replace the own `RepositoryRef` interfaces of signed-commit and
+  staged-release with the type `Repository` of `@simbo/github-actions-utils`.
+
+## 0.2.35
+
+### Patch Changes
+
+- 09d987a: Add a license override to `osv-scanner.toml` for
+  `@simbo/github-tags`.
+
+## 0.2.34
+
+### Patch Changes
+
+- 5b5c9ed: Add license overrides to `osv-scanner.toml` for the new own packages.
+
+  - `@simbo/github-actions-report`
+  - `@simbo/github-actions-tool-install`
+  - `@simbo/github-event-commits`
+  - `@simbo/sarif`
+
+## 0.2.33
+
+### Patch Changes
+
+- 0e7997f: Update development dependencies.
+
+  - `@simbo/monorepo-packages-list-cli` ^3.0.16
+  - `@simbo/platform-check-cli` ^2.0.3
+  - `@simbo/pnpm-license-check-cli` ^1.0.8
+  - `rollup` ^4.70.2
+  - Indirect dependencies in the lockfile.
+
+## 0.2.32
+
+### Patch Changes
+
+- 841d8e9: Update development dependencies.
+
+  - `@simbo/eslint-config` ^7.0.2
+  - `@simbo/git-fixture` ^1.0.6
+  - `@simbo/monorepo-packages-list-cli` ^3.0.15
+  - `@simbo/pnpm-license-check-cli` ^1.0.7
+  - `@simbo/rollup-github-actions-config` ^3.0.3
+  - `cspell` ^10.7.0
+  - `prettier` ^3.10.2
+  - `rollup` ^4.70.1
+  - `turbo` ^2.11.14
+  - Indirect dependencies in the lockfile, among them `@simbo/monorepo-utils`
+    5.0.0.
+
+- 841d8e9: Update `@simbo/platform-check-cli` to ^2.0.2.
+
+  - It loads TypeScript and its data from the repository, so `typescript` ^6.0.3
+    and `@mdn/browser-compat-data` ^8.1.12 are devDependencies of the root.
+  - `platform-check.config.yml` limits the check to the Node.js preset of
+    `@simbo/tsconfig`; the browser and universal presets would also need
+    `web-features`.
+
+- 841d8e9: Update pnpm to 12.28.0.
+
+## 0.2.31
+
+### Patch Changes
+
+- f0214f3: Override the license of the own `@simbo` packages in
+  `osv-scanner.toml` as MIT.
+
+  - osv-scanner takes licenses from deps.dev, which lists new versions only
+    hours to days after their release and reports them as `UNKNOWN` until then.
+  - The overrides are permanent and name every package, since osv-scanner does
+    not match names by pattern.
+
 ## 0.2.30
 
 ### Patch Changes

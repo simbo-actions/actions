@@ -1,5 +1,7 @@
 # Accepted findings of osv-scanner (see MAINTAINING.md, "Scanner findings").
 # Every entry needs a reason and an expiry date; expired entries fail again.
+# Only the license overrides of the own `@simbo` packages at the end are
+# permanent.
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
@@ -18,3 +20,279 @@ minimatch 10 (indirect, via ESLint) only matches glob patterns of this
 repository; escape() is not used on untrusted input, and it is not bundled. The
 fix is only in minimatch 11.
 """
+
+# License overrides of the own `@simbo` packages, all MIT.
+# osv-scanner takes licenses from deps.dev, which lists a new version only hours
+# to days after its release and reports it as UNKNOWN until then. osv-scanner
+# does not match package names by pattern, so every package has its own entry
+# (see MAINTAINING.md, "Scanner findings").
+
+[[PackageOverrides]]
+name = "@simbo/accessible"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/call-prettier"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/changelog-utils"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/changesets-utils"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/cli-output"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/clirk"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/commitlint-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/cspell-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/cspell-dictionaries"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/eslint-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/exec-file"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/find-bin"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/find-up-package"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/git-changes"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/git-exec"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/git-fixture"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/git-refs"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/git-repository"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-actions-octokit"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-actions-report"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-actions-tool-install"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-actions-utils"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-event-commits"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-repository"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/github-tags"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/graceful-exit"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/inject-between-html-comments"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/monorepo-packages-list"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/monorepo-packages-list-cli"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/monorepo-utils"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/package-json"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/platform-check"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/platform-check-cli"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/plural"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/pnpm-license-check"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/pnpm-license-check-cli"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/prettier-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/release-tag"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/rollup-github-actions-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/sarif"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/stringify-error"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/tsconfig"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/user-facing-error"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/yaml-config"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/zodpak"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."

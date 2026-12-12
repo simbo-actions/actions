@@ -1,5 +1,60 @@
 # changesets-status
 
+## 1.0.7
+
+### Patch Changes
+
+- c691af0: Update dependencies.
+
+  - `@simbo/changesets-utils` ^1.2.4
+  - `@simbo/github-actions-utils` ^1.3.3
+  - Indirect `@simbo` dependencies in the lockfile.
+
+## 1.0.6
+
+### Patch Changes
+
+- cceff35: Write the job summary with `@simbo/github-actions-report`.
+
+  - `code()`, `headerRow()`, and `statusLine()` replace the own markup; the job
+    summary stays the same.
+  - Remove the dependency `escape-html`.
+
+## 1.0.5
+
+### Patch Changes
+
+- 1916094: Annotate problems with `annotate()` of
+  `@simbo/github-actions-report`.
+
+  - A problem in a file outside of the workspace names the file at the end of
+    its message, such as `Invalid front matter (/path/to/.changeset/a.md)`,
+    instead of leaving the file out.
+  - Annotation paths use forward slashes on every platform.
+  - Remove the dependency `is-path-inside`.
+
+## 1.0.4
+
+### Patch Changes
+
+- 0e7997f: Update dependencies.
+
+  - `@simbo/changesets-utils` ^1.2.3
+  - `@simbo/github-actions-utils` ^1.3.2
+  - Indirect dependencies in the lockfile.
+
+## 1.0.3
+
+### Patch Changes
+
+- 841d8e9: Update dependencies.
+
+  - `@simbo/changesets-utils` ^1.2.0: an unknown base ref now fails with a
+    message such as `Cannot resolve the Git ref "main" to a commit.`
+  - `@simbo/github-actions-utils` ^1.2.1
+  - Indirect dependencies in the lockfile, among them `tinyexec` 1.5.1 and
+    `undici` 6.29.2 with fixes for four security vulnerabilities.
+
 ## 1.0.2
 
 ### Patch Changes

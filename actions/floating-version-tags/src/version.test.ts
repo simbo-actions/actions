@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import type { Version } from './floating-version-tags.types.js';
 import {
-  compareVersions,
   getFloatingTags,
   highestVersion,
   parseReleaseTag,
@@ -57,15 +56,6 @@ describe('parseReleaseTag', () => {
     expect(() => parseReleaseTag(tag, naming)).toThrow(
       `Invalid input "tag": "${tag}" (expected a version tag like "v1.2.3").`,
     );
-  });
-});
-
-describe('compareVersions', () => {
-  it('compares major, minor, and patch numerically', () => {
-    expect(compareVersions(v('v2.0.0'), v('v1.9.9'))).toBeGreaterThan(0);
-    expect(compareVersions(v('v1.10.0'), v('v1.9.0'))).toBeGreaterThan(0);
-    expect(compareVersions(v('v1.0.2'), v('v1.0.10'))).toBeLessThan(0);
-    expect(compareVersions(v('v1.2.3'), v('v1.2.3'))).toBe(0);
   });
 });
 

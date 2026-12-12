@@ -1,20 +1,15 @@
 import { env } from 'node:process';
 
 import { endGroup, info, setOutput, startGroup, warning } from '@actions/core';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { createOctokit } from '@simbo/github-actions-octokit';
+import { isCommitSha, type Repository } from '@simbo/github-actions-utils';
+import { createTag } from '@simbo/github-tags';
 
 import { parseActionInputs } from './action-inputs.js';
 import { getFilesToCommit } from './get-files-to-commit.js';
-import { getHeadOid, getRepositoryRoot } from './git.js';
-import {
-  createBranch,
-  createCommitOnBranch,
-  createTag,
-  getBranchHeadOid,
-  getDefaultBranch,
-  type Octokit,
-  type RepositoryRef,
-} from './github-api.js';
+import { getHeadOid } from './git.js';
+import { createBranch, createCommitOnBranch, getBranchHeadOid, getDefaultBranch, type Octokit } from './github-api.js';
 import {
   CONTENT_CREATION_REQUESTS_PER_MINUTE,
   EXPECTED_HEAD_OID_REMOTE,
@@ -23,11 +18,6 @@ import {
 import type { BranchHead, FileChanges, ParsedActionInputs } from './signed-commit.types.js';
 import { writeSummary } from './summary.js';
 import { syncLocal } from './sync-local.js';
-
-/**
- * Matches a full commit SHA.
- */
-const SHA_PATTERN = /^[\da-f]{40}$/;
 
 /**
  * Determines the head of the branch, or where a missing branch will start.
@@ -50,7 +40,7 @@ async function resolveBranchHead(octokit: Octokit, inputs: ParsedActionInputs): 
         'Set "create-branch" to "true" to create it; an empty repository needs an initial commit first.',
     );
   }
-  if (SHA_PATTERN.test(inputs.base)) {
+  if (isCommitSha(inputs.base)) {
     return { oid: inputs.base, createdFrom: inputs.base };
   }
   const base = inputs.base || (await getDefaultBranch(octokit, repository));
@@ -79,13 +69,13 @@ async function resolveExpectedHeadOid(inputs: ParsedActionInputs, remoteHeadOid:
   let expected: string | undefined;
   let source: string;
   if (input) {
-    if (!SHA_PATTERN.test(input)) {
+    if (!isCommitSha(input)) {
       throw new Error(`Invalid input "expected-head-oid": "${input}" (expected a full commit SHA or "remote").`);
     }
     expected = input;
     source = 'expected-head-oid';
   } else {
-    const root = await getRepositoryRoot(workingDirectory);
+    const root = await findGitRepositoryRoot(workingDirectory);
     expected = root ? await getHeadOid(root) : undefined;
     source = 'local HEAD';
   }
@@ -134,7 +124,7 @@ function logFileChanges(fileChanges: FileChanges): void {
  */
 async function createTags(
   octokit: Octokit,
-  repository: RepositoryRef,
+  repository: Repository,
   inputs: Pick<ParsedActionInputs, 'tags' | 'tagType' | 'tagMessage'>,
   sha: string,
 ): Promise<{ name: string; created: boolean }[]> {
@@ -149,8 +139,10 @@ async function createTags(
   }
   const results: { name: string; created: boolean }[] = [];
   for (const tag of tags) {
-    const message = tagMessage.replaceAll(TAG_MESSAGE_PLACEHOLDER, () => tag);
-    const created = await createTag(octokit, repository, tag, sha, { type: tagType, message });
+    // A lightweight tag has no message.
+    const message = tagType === 'annotated' ? tagMessage.replaceAll(TAG_MESSAGE_PLACEHOLDER, () => tag) : undefined;
+    const result = await createTag(octokit, repository, { tag, commit: sha, message });
+    const created = result === 'created';
     info(created ? `Created ${tagType} tag ${tag}.` : `The ${tagType} tag ${tag} already points to ${sha}.`);
     results.push({ name: tag, created });
   }
