@@ -16,8 +16,9 @@ export default defineConfig([
 
     templateFn: (workspace: WorkspaceMetadata): string => {
       const { name, version, description } = workspace;
-      // The title is the first heading of the README; the suffix belongs there only.
-      const title = workspace.title.replace(/\s*_\(GitHub Action\)_$/, '');
+      // The title is the first heading of the README as plain text; the suffix
+      // belongs there only.
+      const title = workspace.title.replace(/\s*_?\(GitHub Action\)_?$/, '');
 
       const repoName = `simbo-actions/${name}`;
       const repoUrl = `https://github.com/${repoName}`;

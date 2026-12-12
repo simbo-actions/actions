@@ -22,7 +22,7 @@ How this fits together: [How It Works](#how-it-works).
 
 There are currently _**11**_ GitHub Actions in this organization.
 
-- ### **Apply Repository Settings (GitHub Action)**
+- ### **Apply Repository Settings**
 
   > A GitHub Action to apply repository settings, rulesets, labels,
   > environments, and more from YAML, writing only what differs.
@@ -36,7 +36,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/apply-repository-settings/releases)
 
-- ### **Changelog Section (GitHub Action)**
+- ### **Changelog Section**
 
   > A GitHub Action to read the release notes of one version from a Markdown
   > changelog, like Changesets or Keep a Changelog.
@@ -50,7 +50,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/changelog-section/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/changelog-section/releases)
 
-- ### **Changesets Required (GitHub Action)**
+- ### **Changesets Required**
 
   > A GitHub Action to check whether a change needs a changeset and has one,
   > with the rules of Changesets.
@@ -64,7 +64,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/changesets-required/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/changesets-required/releases)
 
-- ### **Changesets Status (GitHub Action)**
+- ### **Changesets Status**
 
   > A GitHub Action to check whether changesets are present and valid, and what
   > they release, with the rules of Changesets.
@@ -78,7 +78,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/changesets-status/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/changesets-status/releases)
 
-- ### **Floating Version Tags (GitHub Action)**
+- ### **Floating Version Tags**
 
   > A GitHub Action to move floating version tags like v1 forward to a release,
   > safely: forward only, never to prereleases.
@@ -92,7 +92,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/floating-version-tags/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/floating-version-tags/releases)
 
-- ### **GitHub App Bot User (GitHub Action)**
+- ### **GitHub App Bot User**
 
   > A GitHub Action to get the bot user of a GitHub App, with user ID, login,
   > name, and email for Git.
@@ -106,7 +106,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/github-app-bot-user/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/github-app-bot-user/releases)
 
-- ### **Gitleaks Scan (GitHub Action)**
+- ### **Gitleaks Scan**
 
   > A GitHub Action to scan the Git history for secrets with Gitleaks, from a
   > pinned and checksum-verified binary, in one step.
@@ -120,7 +120,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/gitleaks-scan/releases)
 
-- ### **Parse Release Tag (GitHub Action)**
+- ### **Parse Release Tag**
 
   > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3
   > into version and package by a tag template.
@@ -134,7 +134,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/parse-release-tag/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/parse-release-tag/releases)
 
-- ### **Signed Commit (GitHub Action)**
+- ### **Signed Commit**
 
   > A GitHub Action to create signed commits and tags via the GitHub API, shown
   > as verified.
@@ -148,7 +148,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/signed-commit/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/signed-commit/releases)
 
-- ### **Staged Release (GitHub Action)**
+- ### **Staged Release**
 
   > A GitHub Action to create a complete GitHub release: draft, assets, then
   > publish. Works with immutable releases.
@@ -162,7 +162,7 @@ There are currently _**11**_ GitHub Actions in this organization.
   [CHANGELOG.md](https://github.com/simbo-actions/staged-release/blob/main/CHANGELOG.md)  • 
   [Releases](https://github.com/simbo-actions/staged-release/releases)
 
-- ### **Version Bumps (GitHub Action)**
+- ### **Version Bumps**
 
   > A GitHub Action to find the packages whose version changed against a Git ref
   > and build their release tags by a tag template.
