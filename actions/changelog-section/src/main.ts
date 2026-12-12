@@ -43,10 +43,11 @@ function messageOf(error: unknown): string {
  * @throws {Error} if an input is invalid, the changelog cannot be read, it has no, an empty, or more than one section for the version, or the body file cannot be written.
  */
 export async function main(): Promise<void> {
-  const inputs = parseActionInputs();
+  let inputs;
   let section;
   let bodyFile;
   try {
+    inputs = parseActionInputs();
     section = findSection(await readChangelog(inputs.file), inputs);
     bodyFile = await writeBodyFile(section.body, env.RUNNER_TEMP);
   } catch (error) {

@@ -37,7 +37,8 @@ This action does it in one step:
 4. Writes the content to a file in a new directory under `RUNNER_TEMP`, so that
    two steps in one job never share a file.
 5. Provides the content, the file, the heading, and the version as outputs, and
-   shows the release notes in the job summary.
+   shows the release notes in the job summary. On a failure, including an
+   invalid input, the job summary shows the error.
 
 The action reads only the changelog: no token, no API, no installed packages.
 
