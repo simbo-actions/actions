@@ -14,182 +14,6 @@ Every action follows the same standards and the same release process:
 - **Tested and checked.** Strict TypeScript, at least 90 % test coverage,
   integration tests on GitHub, and scans for secrets and vulnerabilities.
 
-How this fits together: [How It Works](#how-it-works).
-
-## Actions
-
-<!-- PACKAGES -->
-
-There are currently _**11**_ GitHub Actions in this organization.
-
-- ### **Apply Repository Settings (GitHub Action)**
-
-  > A GitHub Action to apply repository settings, rulesets, labels,
-  > environments, and more from YAML, writing only what differs.
-
-  ⚙️ **`simbo-actions/apply-repository-settings@<SHA> # v1.0.13`**
-
-  Latest Version: `1.0.13`
-
-  [Repository](https://github.com/simbo-actions/apply-repository-settings)  • 
-  [README.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/apply-repository-settings/releases)
-
-- ### **Changelog Section (GitHub Action)**
-
-  > A GitHub Action to read the release notes of one version from a Markdown
-  > changelog, like Changesets or Keep a Changelog.
-
-  ⚙️ **`simbo-actions/changelog-section@<SHA> # v1.0.5`**
-
-  Latest Version: `1.0.5`
-
-  [Repository](https://github.com/simbo-actions/changelog-section)  • 
-  [README.md](https://github.com/simbo-actions/changelog-section/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/changelog-section/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/changelog-section/releases)
-
-- ### **Changesets Required (GitHub Action)**
-
-  > A GitHub Action to check whether a change needs a changeset and has one,
-  > with the rules of Changesets.
-
-  ⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.5`**
-
-  Latest Version: `1.0.5`
-
-  [Repository](https://github.com/simbo-actions/changesets-required)  • 
-  [README.md](https://github.com/simbo-actions/changesets-required/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/changesets-required/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/changesets-required/releases)
-
-- ### **Changesets Status (GitHub Action)**
-
-  > A GitHub Action to check whether changesets are present and valid, and what
-  > they release, with the rules of Changesets.
-
-  ⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.7`**
-
-  Latest Version: `1.0.7`
-
-  [Repository](https://github.com/simbo-actions/changesets-status)  • 
-  [README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/changesets-status/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/changesets-status/releases)
-
-- ### **Floating Version Tags (GitHub Action)**
-
-  > A GitHub Action to move floating version tags like v1 forward to a release,
-  > safely: forward only, never to prereleases.
-
-  ⚙️ **`simbo-actions/floating-version-tags@<SHA> # v1.0.15`**
-
-  Latest Version: `1.0.15`
-
-  [Repository](https://github.com/simbo-actions/floating-version-tags)  • 
-  [README.md](https://github.com/simbo-actions/floating-version-tags/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/floating-version-tags/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/floating-version-tags/releases)
-
-- ### **GitHub App Bot User (GitHub Action)**
-
-  > A GitHub Action to get the bot user of a GitHub App, with user ID, login,
-  > name, and email for Git.
-
-  ⚙️ **`simbo-actions/github-app-bot-user@<SHA> # v1.0.13`**
-
-  Latest Version: `1.0.13`
-
-  [Repository](https://github.com/simbo-actions/github-app-bot-user)  • 
-  [README.md](https://github.com/simbo-actions/github-app-bot-user/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/github-app-bot-user/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/github-app-bot-user/releases)
-
-- ### **Gitleaks Scan (GitHub Action)**
-
-  > A GitHub Action to scan the Git history for secrets with Gitleaks, from a
-  > pinned and checksum-verified binary, in one step.
-
-  ⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.11`**
-
-  Latest Version: `1.0.11`
-
-  [Repository](https://github.com/simbo-actions/gitleaks-scan)  • 
-  [README.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/gitleaks-scan/releases)
-
-- ### **Parse Release Tag (GitHub Action)**
-
-  > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3
-  > into version and package by a tag template.
-
-  ⚙️ **`simbo-actions/parse-release-tag@<SHA> # v1.0.4`**
-
-  Latest Version: `1.0.4`
-
-  [Repository](https://github.com/simbo-actions/parse-release-tag)  • 
-  [README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/parse-release-tag/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/parse-release-tag/releases)
-
-- ### **Signed Commit (GitHub Action)**
-
-  > A GitHub Action to create signed commits and tags via the GitHub API, shown
-  > as verified.
-
-  ⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.15`**
-
-  Latest Version: `2.0.15`
-
-  [Repository](https://github.com/simbo-actions/signed-commit)  • 
-  [README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/signed-commit/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/signed-commit/releases)
-
-- ### **Staged Release (GitHub Action)**
-
-  > A GitHub Action to create a complete GitHub release: draft, assets, then
-  > publish. Works with immutable releases.
-
-  ⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.16`**
-
-  Latest Version: `1.0.16`
-
-  [Repository](https://github.com/simbo-actions/staged-release)  • 
-  [README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/staged-release/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/staged-release/releases)
-
-- ### **Version Bumps (GitHub Action)**
-
-  > A GitHub Action to find the packages whose version changed against a Git ref
-  > and build their release tags by a tag template.
-
-  ⚙️ **`simbo-actions/version-bumps@<SHA> # v1.0.0`**
-
-  Latest Version: `1.0.0`
-
-  [Repository](https://github.com/simbo-actions/version-bumps)  • 
-  [README.md](https://github.com/simbo-actions/version-bumps/blob/main/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo-actions/version-bumps/blob/main/CHANGELOG.md)  • 
-  [Releases](https://github.com/simbo-actions/version-bumps/releases)
-
-<!-- /PACKAGES -->
-
-## Usage
-
-Pin an action by the commit SHA of a release tag, with the version as a comment:
-
-```yaml
-- uses: simbo-actions/<action>@<SHA> # vX.Y.Z
-```
-
-For convenience, `@vX` follows the latest stable release of a major version.  
-It moves only forward, only by the release process, but it can change; a SHA pin
-cannot.
-
 ## How It Works
 
 GitHub runs an action from the repository and the ref that a workflow names.  
@@ -217,6 +41,204 @@ Simbo's Actions keeps source and distribution apart:
 
 The details are in the
 [architecture](https://github.com/simbo-actions/actions/blob/main/ARCHITECTURE.md).
+
+## Usage
+
+Pin an action by the commit SHA of a release tag, with the version as a comment:
+
+```yaml
+- uses: simbo-actions/<action>@<SHA> # vX.Y.Z
+```
+
+For convenience, `@vX` follows the latest stable release of a major version.  
+It moves only forward, only by the release process, but it can change; a SHA pin
+cannot.
+
+## Actions
+
+<!-- PACKAGES -->
+
+There are currently _**11**_ GitHub Actions in this organization.
+
+---
+
+### Apply Repository Settings
+
+> A GitHub Action to apply repository settings, rulesets, labels, environments,
+> and more from YAML, writing only what differs.
+
+⚙️ **`simbo-actions/apply-repository-settings@<SHA> # v1.0.13`**
+
+Latest Version: `1.0.13`
+
+[Repository](https://github.com/simbo-actions/apply-repository-settings)  • 
+[README.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/apply-repository-settings/releases)
+
+---
+
+### Changelog Section
+
+> A GitHub Action to read the release notes of one version from a Markdown
+> changelog, like Changesets or Keep a Changelog.
+
+⚙️ **`simbo-actions/changelog-section@<SHA> # v1.0.5`**
+
+Latest Version: `1.0.5`
+
+[Repository](https://github.com/simbo-actions/changelog-section)  • 
+[README.md](https://github.com/simbo-actions/changelog-section/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/changelog-section/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/changelog-section/releases)
+
+---
+
+### Changesets Required
+
+> A GitHub Action to check whether a change needs a changeset and has one, with
+> the rules of Changesets.
+
+⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.5`**
+
+Latest Version: `1.0.5`
+
+[Repository](https://github.com/simbo-actions/changesets-required)  • 
+[README.md](https://github.com/simbo-actions/changesets-required/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/changesets-required/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/changesets-required/releases)
+
+---
+
+### Changesets Status
+
+> A GitHub Action to check whether changesets are present and valid, and what
+> they release, with the rules of Changesets.
+
+⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.7`**
+
+Latest Version: `1.0.7`
+
+[Repository](https://github.com/simbo-actions/changesets-status)  • 
+[README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/changesets-status/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/changesets-status/releases)
+
+---
+
+### Floating Version Tags
+
+> A GitHub Action to move floating version tags like v1 forward to a release,
+> safely: forward only, never to prereleases.
+
+⚙️ **`simbo-actions/floating-version-tags@<SHA> # v1.0.15`**
+
+Latest Version: `1.0.15`
+
+[Repository](https://github.com/simbo-actions/floating-version-tags)  • 
+[README.md](https://github.com/simbo-actions/floating-version-tags/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/floating-version-tags/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/floating-version-tags/releases)
+
+---
+
+### GitHub App Bot User
+
+> A GitHub Action to get the bot user of a GitHub App, with user ID, login,
+> name, and email for Git.
+
+⚙️ **`simbo-actions/github-app-bot-user@<SHA> # v1.0.13`**
+
+Latest Version: `1.0.13`
+
+[Repository](https://github.com/simbo-actions/github-app-bot-user)  • 
+[README.md](https://github.com/simbo-actions/github-app-bot-user/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/github-app-bot-user/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/github-app-bot-user/releases)
+
+---
+
+### Gitleaks Scan
+
+> A GitHub Action to scan the Git history for secrets with Gitleaks, from a
+> pinned and checksum-verified binary, in one step.
+
+⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.11`**
+
+Latest Version: `1.0.11`
+
+[Repository](https://github.com/simbo-actions/gitleaks-scan)  • 
+[README.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/gitleaks-scan/releases)
+
+---
+
+### Parse Release Tag
+
+> A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3 into
+> version and package by a tag template.
+
+⚙️ **`simbo-actions/parse-release-tag@<SHA> # v1.0.4`**
+
+Latest Version: `1.0.4`
+
+[Repository](https://github.com/simbo-actions/parse-release-tag)  • 
+[README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/parse-release-tag/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/parse-release-tag/releases)
+
+---
+
+### Signed Commit
+
+> A GitHub Action to create signed commits and tags via the GitHub API, shown as
+> verified.
+
+⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.15`**
+
+Latest Version: `2.0.15`
+
+[Repository](https://github.com/simbo-actions/signed-commit)  • 
+[README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/signed-commit/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/signed-commit/releases)
+
+---
+
+### Staged Release
+
+> A GitHub Action to create a complete GitHub release: draft, assets, then
+> publish. Works with immutable releases.
+
+⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.16`**
+
+Latest Version: `1.0.16`
+
+[Repository](https://github.com/simbo-actions/staged-release)  • 
+[README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/staged-release/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/staged-release/releases)
+
+---
+
+### Version Bumps
+
+> A GitHub Action to find the packages whose version changed against a Git ref
+> and build their release tags by a tag template.
+
+⚙️ **`simbo-actions/version-bumps@<SHA> # v1.0.0`**
+
+Latest Version: `1.0.0`
+
+[Repository](https://github.com/simbo-actions/version-bumps)  • 
+[README.md](https://github.com/simbo-actions/version-bumps/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/version-bumps/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/version-bumps/releases)
+
+---
+
+<!-- /PACKAGES -->
 
 Issues, questions, and contributions go to the monorepo; see its
 [standards](https://github.com/simbo-actions/actions/blob/main/STANDARDS.md) and

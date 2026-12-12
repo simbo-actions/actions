@@ -793,6 +793,12 @@ importers:
       '@simbo/eslint-config':
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/monorepo-packages-list-cli':
+        specifier: ^3.0.17
+        version: 3.0.17(@types/node@24.19.4)(typescript@6.0.3)(zod-validation-error@5.0.0(zod@4.6.7))
+      '@simbo/plural':
+        specifier: ^3.1.0
+        version: 3.1.0
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
