@@ -133,10 +133,11 @@ describe('main', () => {
     expect(writeFailureSummary).toHaveBeenCalledWith(expect.stringContaining('ENOENT'));
   });
 
-  it('fails without a summary if an input is invalid', async () => {
+  it('writes an invalid input to the job summary', async () => {
     vi.stubEnv('INPUT_VERSION', '1.2.3');
     vi.stubEnv('INPUT_HEADING-LEVEL', '9');
     await expect(main()).rejects.toThrow('Invalid input "heading-level"');
-    expect(writeFailureSummary).not.toHaveBeenCalled();
+    expect(setOutput).not.toHaveBeenCalled();
+    expect(writeFailureSummary).toHaveBeenCalledWith(expect.stringContaining('Invalid input "heading-level"'));
   });
 });

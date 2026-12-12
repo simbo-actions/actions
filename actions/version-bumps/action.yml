@@ -1,0 +1,66 @@
+name: Version Bumps
+
+description: A GitHub Action to find the packages whose version changed against a Git ref and build their release tags by a tag template.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: tag
+  color: blue
+
+inputs:
+  base:
+    description: >
+      The Git revision to compare with, for example "HEAD" after a bump in the
+      working tree, or "HEAD~1" after a merged version commit. Revisions other
+      than "HEAD" need the history, for example "fetch-depth: 2".
+    required: false
+    default: HEAD
+  tag-format:
+    description: >
+      The tag template: literal text and the placeholders {name} (package name,
+      optionally scoped), {slug} (name without scope), {dir} (folder name), and
+      {version} (SemVer), for example "{name}/v{version}".
+    required: false
+    default: v{version}
+  working-directory:
+    description: >
+      A directory inside the repository; the root of the monorepo, or else the
+      nearest package, is found from there.
+    required: false
+    default: .
+  include-root:
+    description: >
+      Whether the root package of a monorepo counts ("true" or "false").
+      Outside a monorepo, the root package is the only package.
+    required: false
+    default: 'false'
+  include-private:
+    description: Whether private packages count ("true" or "false").
+    required: false
+    default: 'true'
+  allow-prerelease:
+    description: >
+      Whether bumps to a prerelease version like "2.0.0-beta.1" are accepted
+      ("true" or "false"); otherwise they fail the action.
+    required: false
+    default: 'false'
+  fail-on-none:
+    description: >
+      Whether the action fails if no package is bumped ("true" or "false").
+    required: false
+    default: 'true'
+
+outputs:
+  packages:
+    description: The bumped packages as JSON array of objects with "name", "path", "dir", "previousVersion", "version", "prerelease", "prereleaseId", "private", and "tag", sorted by path.
+  tags:
+    description: The tags of the bumped packages, separated by spaces.
+  count:
+    description: The number of bumped packages.
+  base-sha:
+    description: The commit that "base" resolved to.
+
+runs:
+  using: node24
+  main: dist/index.js

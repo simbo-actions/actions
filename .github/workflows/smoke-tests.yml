@@ -796,6 +796,160 @@ jobs:
             INPUT_TAG=v1.2.3 'INPUT_TAG-FORMAT={dir}{version}'
           exit "$failed"
 
+  version-bumps:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # A pnpm monorepo: the first commit has "@smoke/a" and the private "b" at
+      # 1.0.0; the working tree bumps "@smoke/a" to 1.1.0 and adds "c" at 0.1.0.
+      # A single package repository: 1.0.0 committed, 1.1.0 in the working tree.
+      - name: 🧪 Create Test Repositories
+        run: |
+          set -euo pipefail
+
+          package() {
+            mkdir -p "$1"
+            printf '{ "name": "%s", "description": "A smoke test package.", "version": "%s", "private": %s }\n' \
+              "$2" "$3" "$4" > "$1/package.json"
+            printf '# %s\n' "$2" > "$1/README.md"
+          }
+
+          for repo in monorepo single; do
+            git init --quiet --initial-branch=main "$repo"
+            git -C "$repo" config user.name 'Smoke Test'
+            git -C "$repo" config user.email 'smoke-test@example.com'
+          done
+
+          printf '%s\n' 'packages:' "  - 'packages/*'" > monorepo/pnpm-workspace.yaml
+          package monorepo root 0.0.0 true
+          package monorepo/packages/a @smoke/a 1.0.0 false
+          package monorepo/packages/b b 1.0.0 true
+          package single single 1.0.0 false
+
+          for repo in monorepo single; do
+            git -C "$repo" add .
+            git -C "$repo" commit --quiet --message 'test: add packages'
+          done
+
+          package monorepo/packages/a @smoke/a 1.1.0 false
+          package monorepo/packages/c c 0.1.0 false
+          package single single 1.1.0 false
+
+      - name: 🔖 Find Bumps in the Working Tree
+        id: working-tree
+        uses: ./smoke/actions/version-bumps
+        with:
+          working-directory: monorepo
+          tag-format: '{name}/v{version}'
+
+      - name: 🔖 Find Bumps of a Single Package
+        id: single
+        uses: ./smoke/actions/version-bumps
+        with:
+          working-directory: single
+
+      - name: 🧪 Commit the Bump
+        run: |
+          set -euo pipefail
+          git -C monorepo add .
+          git -C monorepo commit --quiet --message 'test: bump packages'
+
+      - name: 🔖 Find Bumps Against the Commit Before
+        id: committed
+        uses: ./smoke/actions/version-bumps
+        with:
+          working-directory: monorepo
+          base: HEAD~1
+          tag-format: '{dir}/v{version}'
+
+      - name: 🔖 Find No Bumps Without Failing
+        id: none
+        uses: ./smoke/actions/version-bumps
+        with:
+          working-directory: monorepo
+          fail-on-none: false
+
+      - name: 🔖 Find No Bumps
+        id: none-failing
+        continue-on-error: true
+        uses: ./smoke/actions/version-bumps
+        with:
+          working-directory: monorepo
+
+      - name: 🔍 Verify Results
+        env:
+          WORKING_TREE: ${{ steps.working-tree.outputs.count }} ${{ steps.working-tree.outputs.tags }}
+          PACKAGES: ${{ steps.working-tree.outputs.packages }}
+          BASE_SHA: ${{ steps.working-tree.outputs.base-sha }}
+          SINGLE: ${{ steps.single.outputs.count }} ${{ steps.single.outputs.tags }}
+          COMMITTED: ${{ steps.committed.outputs.count }} ${{ steps.committed.outputs.tags }}
+          NONE: ${{ steps.none.outputs.count }} [${{ steps.none.outputs.tags }}] ${{ steps.none.outputs.packages }}
+          NONE_FAILING: ${{ steps.none-failing.outcome }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'bumps in the working tree' "$WORKING_TREE" '2 @smoke/a/v1.1.0 c/v0.1.0'
+          expect 'packages' "$(jq -c '[.[] | [.name, .path, .dir, .previousVersion, .version, .private]]' <<< "${PACKAGES:-[]}")" \
+            '[["@smoke/a","packages/a","a","1.0.0","1.1.0",false],["c","packages/c","c",null,"0.1.0",false]]'
+          expect 'prerelease IDs' "$(jq -c 'map(has("prereleaseId") and .prereleaseId == null) | all' <<< "${PACKAGES:-[]}")" 'true'
+          expect 'base commit' "$BASE_SHA" "$(git -C monorepo rev-parse HEAD~1)"
+          expect 'single package' "$SINGLE" '1 v1.1.0'
+          expect 'bumps against the commit before' "$COMMITTED" '2 a/v1.1.0 c/v0.1.0'
+          expect 'no bumps without failing' "$NONE" '0 [] []'
+          expect 'no bumps' "$NONE_FAILING" 'failure'
+          exit "$failed"
+
+      # The failing step above shows only its outcome. This step runs the bundle
+      # directly and captures its output and job summary, so that the error
+      # messages and the ❌ in the summary are checked without adding error
+      # annotations or failure summaries to a passing job.
+      - name: 🔍 Verify Error Messages
+        run: |
+          set -euo pipefail
+
+          bundle=smoke/actions/version-bumps/dist/index.js
+          failed=0
+          expect_error() {
+            local output status=0 summary_file
+            summary_file="$(mktemp)"
+            output="$(env "GITHUB_STEP_SUMMARY=$summary_file" "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output" &&
+              grep --quiet --fixed-strings '❌' "$summary_file"; then
+              echo "✅ $1"
+            else
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\" and ❌ in the job summary"
+              failed=1
+            fi
+          }
+
+          expect_error 'no bumps' \
+            'No package has a different version than "HEAD" (' \
+            'INPUT_WORKING-DIRECTORY=monorepo'
+          expect_error 'unknown base' \
+            'The base "missing" is not a commit in this repository.' \
+            'INPUT_WORKING-DIRECTORY=monorepo' INPUT_BASE=missing
+          expect_error 'invalid template' \
+            'Invalid input "tag-format": ' \
+            'INPUT_WORKING-DIRECTORY=monorepo' 'INPUT_TAG-FORMAT={dir}{version}'
+          exit "$failed"
+
   # Creates the sandbox if it is missing; the app simbo-actions-sandbox is
   # installed only on the sandbox and cannot create it.
   sandbox:
