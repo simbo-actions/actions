@@ -1,4 +1,4 @@
-import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getuid } from 'node:process';
@@ -11,7 +11,8 @@ describe('findAssets', () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'staged-release-assets-'));
+    // Assets are returned with symbolic links resolved, such as /var on macOS.
+    directory = await realpath(await mkdtemp(`${tmpdir()}/staged-release-assets-`));
     vi.stubEnv('GITHUB_WORKSPACE', directory);
     await mkdir(join(directory, 'dist', 'sub'), { recursive: true });
     await writeFile(join(directory, 'dist', 'action-v1.0.0.tar.gz'), 'archive');
@@ -74,6 +75,26 @@ describe('findAssets', () => {
   it('fails if a pattern matches no file', async () => {
     await expect(findAssets(['missing/*'], directory)).rejects.toThrow('No file found for asset pattern "missing/*"');
     await expect(findAssets(['dist'], directory)).rejects.toThrow('No file found for asset pattern "dist"');
+  });
+
+  it('returns the path with linked directories resolved', async () => {
+    await symlink(join(directory, 'dist'), join(directory, 'linked'));
+    expect(await findAssets(['linked/action-v1.0.0.tar.gz'], directory)).toEqual([
+      { path: join(directory, 'dist', 'action-v1.0.0.tar.gz'), name: 'action-v1.0.0.tar.gz', size: 7 },
+    ]);
+  });
+
+  it('fails for files outside of the workspace through a linked directory', async () => {
+    const outside = await realpath(await mkdtemp(`${tmpdir()}/staged-release-outside-`));
+    await writeFile(join(outside, 'secret'), 'secret');
+    await symlink(outside, join(directory, 'linked'));
+    try {
+      await expect(findAssets(['linked/secret'], directory)).rejects.toThrow(
+        `Assets must be inside of the workspace or the temporary directory of the runner: ${join(directory, 'linked', 'secret')}`,
+      );
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
   });
 
   it('fails for a symbolic link', async () => {

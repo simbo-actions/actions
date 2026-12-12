@@ -2,7 +2,7 @@ import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
 import { findRefNameProblem } from '@simbo/git-refs';
-import { isCommitSha, parseBoolean, parseOption, parseRepository } from '@simbo/github-actions-utils';
+import { isCommitSha, parseBoolean, parseList, parseOption, parseRepository } from '@simbo/github-actions-utils';
 
 import { parseCommitMessage } from './parse-commit-message.js';
 import {
@@ -12,19 +12,6 @@ import {
   TAG_TYPE_OPTIONS,
 } from './signed-commit-constants.js';
 import type { DetectChangesOption, IfNoChangesOption, ParsedActionInputs, TagType } from './signed-commit.types.js';
-
-/**
- * Splits a multi-line input into a list of trimmed, non-empty lines.
- *
- * @param input - The raw input value.
- * @returns The list of lines.
- */
-function parseLines(input: string): string[] {
-  return input
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .filter(Boolean);
-}
 
 /**
  * Finds the problem of a branch name, by the rules of `git check-ref-format --branch`.
@@ -100,8 +87,8 @@ export function parseActionInputs(): ParsedActionInputs {
   const { owner, repo } = parseRepository();
   const branch = parseBranch();
   const workingDirectory = getInput('working-directory') || '.';
-  const additionsList = parseLines(getInput('additions'));
-  const deletionsList = parseLines(getInput('deletions'));
+  const additionsList = parseList('additions');
+  const deletionsList = parseList('deletions');
   const detectChanges = parseOption<DetectChangesOption>('detect-changes', DETECT_CHANGES_OPTIONS, 'all');
   const { tags, tagType, tagMessage } = parseTagInputs();
   const ifNoChanges = parseOption<IfNoChangesOption>('if-no-changes', IF_NO_CHANGES_OPTIONS, 'error');
@@ -123,7 +110,7 @@ export function parseActionInputs(): ParsedActionInputs {
   if (base && !shouldCreateBranch) {
     throw new Error('Invalid input "base": it is only used with "create-branch: true".');
   }
-  const filePatterns = parseLines(getInput('file-pattern'));
+  const filePatterns = parseList('file-pattern');
   if (detectChanges === 'none' && filePatterns.length > 0) {
     throw new Error(
       'Invalid input "file-pattern": it filters detected changes and has no effect with "detect-changes: none".',
