@@ -1,5 +1,30 @@
 # changelog
 
+## 0.2.40
+
+### Patch Changes
+
+- 57123aa: Remove the suffix "(GitHub Action)" from the titles in the list of
+  actions in the organization profile.
+
+  - The titles of the READMEs now arrive as plain text, so the suffix was no
+    longer matched.
+
+- 57123aa: Rearrange the organization profile: "How It Works" and "Usage" come
+  before the list of actions.
+
+  - The link "How this fits together" is gone, since the section follows the
+    introduction directly.
+  - The actions are no longer list items; horizontal rules separate them, after
+    the sentence with their number and after the last one.
+  - Where issues, questions, and contributions go is at the end of the page,
+    after the list.
+
+- 57123aa: Test the entries of the list of actions in the organization profile.
+
+  - The functions move from `actions-list.config.ts` to
+    `tooling/src/actions-list.ts`, which the config uses.
+
 ## 0.2.39
 
 ### Patch Changes
