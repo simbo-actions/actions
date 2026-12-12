@@ -1,4 +1,4 @@
-import type { WorkspaceMetadata } from '@simbo/monorepo-packages-list-cli';
+import type { Config, WorkspaceMetadata } from '@simbo/monorepo-packages-list-cli';
 import { plural } from '@simbo/plural';
 
 /**
@@ -21,8 +21,7 @@ export function isAction(workspace: Pick<WorkspaceMetadata, 'relativePath'>): bo
 }
 
 /**
- * The horizontal rule after the sentence with the number of actions, between
- * the actions, and after the last one.
+ * The horizontal rule that separates the parts of the list.
  */
 export const SEPARATOR = '\n\n---\n\n';
 
@@ -68,7 +67,7 @@ export function formatAction(workspace: ActionsListWorkspace): string {
   ];
 
   return [
-    `### **${title}**`,
+    `### ${title}`,
     `> ${description}`,
     `⚙️ **\`${repoName}@<SHA> # v${version}\`**`,
     `Latest Version: \`${version}\``,
@@ -77,3 +76,16 @@ export function formatAction(workspace: ActionsListWorkspace): string {
     links.join('\u{A0}\u{A0}•\u{A0} '),
   ].join('\n\n');
 }
+
+/**
+ * The options of `pnpm run actions-list` for the list of actions, without the
+ * target file: horizontal rules after the sentence with the number of actions,
+ * between the actions, and after the last one.
+ */
+export const actionsListOptions = {
+  filterFn: isAction,
+  before: workspaces => formatCount(workspaces.length),
+  templateFn: formatAction,
+  delimiter: SEPARATOR,
+  after: workspaces => (workspaces.length > 0 ? SEPARATOR : ''),
+} satisfies Omit<Exclude<Config, unknown[]>, 'targetFile'>;

@@ -1,6 +1,7 @@
+import type { WorkspaceMetadata } from '@simbo/monorepo-packages-list-cli';
 import { describe, expect, it } from 'vitest';
 
-import { formatAction, formatCount, formatTitle, isAction } from './actions-list.ts';
+import { actionsListOptions, formatAction, formatCount, formatTitle, isAction, SEPARATOR } from './actions-list.ts';
 
 describe('isAction', () => {
   it('accepts a workspace in actions/', () => {
@@ -55,12 +56,27 @@ describe('formatAction', () => {
 
     expect(entry).toBe(
       [
-        '### **Signed Commit**',
+        '### Signed Commit',
         '> A GitHub Action to commit signed.',
         '⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.15`**',
         'Latest Version: `2.0.15`',
         `[Repository](${repoUrl})\u{A0}\u{A0}•\u{A0} [README.md](${repoUrl}/blob/main/README.md)\u{A0}\u{A0}•\u{A0} [CHANGELOG.md](${repoUrl}/blob/main/CHANGELOG.md)\u{A0}\u{A0}•\u{A0} [Releases](${repoUrl}/releases)`,
       ].join('\n\n'),
     );
+  });
+});
+
+describe('actionsListOptions', () => {
+  const workspaces = [{ relativePath: 'actions/signed-commit' }] as WorkspaceMetadata[];
+
+  it('separates the actions with horizontal rules', () => {
+    expect(actionsListOptions.before(workspaces)).toBe(formatCount(1));
+    expect(actionsListOptions.delimiter).toBe(SEPARATOR);
+    expect(actionsListOptions.after(workspaces)).toBe(SEPARATOR);
+  });
+
+  it('adds no second rule without actions', () => {
+    expect(actionsListOptions.before([])).toBe(formatCount(0));
+    expect(actionsListOptions.after([])).toBe('');
   });
 });

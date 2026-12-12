@@ -293,8 +293,10 @@ If a new version breaks them, the fix cannot be released with that version.
 
 1. Change the files in [`organization/`](organization/README.md).  
    The list of actions in `organization/profile/README.md` is generated: run
-   `pnpm run actions-list` after changing an action's title or description; the
-   release commit updates the versions.
+   `pnpm run actions-list` after changing an action's title or description, or
+   the generator in
+   [`tooling/src/actions-list.ts`](tooling/src/actions-list.ts); the release
+   commit updates the versions.
 2. Merge to `main` with a changeset.  
    After the release, the workflow `publish-organization` publishes the content
    of the release commit to `simbo-actions/.github`.

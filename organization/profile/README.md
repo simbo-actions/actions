@@ -42,10 +42,6 @@ Simbo's Actions keeps source and distribution apart:
 The details are in the
 [architecture](https://github.com/simbo-actions/actions/blob/main/ARCHITECTURE.md).
 
-Issues, questions, and contributions go to the monorepo; see its
-[standards](https://github.com/simbo-actions/actions/blob/main/STANDARDS.md) and
-[security policy](https://github.com/simbo-actions/actions/blob/main/SECURITY.md).
-
 ## Usage
 
 Pin an action by the commit SHA of a release tag, with the version as a comment:
@@ -66,7 +62,7 @@ There are currently _**11**_ GitHub Actions in this organization.
 
 ---
 
-### **Apply Repository Settings**
+### Apply Repository Settings
 
 > A GitHub Action to apply repository settings, rulesets, labels, environments,
 > and more from YAML, writing only what differs.
@@ -82,7 +78,7 @@ Latest Version: `1.0.13`
 
 ---
 
-### **Changelog Section**
+### Changelog Section
 
 > A GitHub Action to read the release notes of one version from a Markdown
 > changelog, like Changesets or Keep a Changelog.
@@ -98,7 +94,7 @@ Latest Version: `1.0.5`
 
 ---
 
-### **Changesets Required**
+### Changesets Required
 
 > A GitHub Action to check whether a change needs a changeset and has one, with
 > the rules of Changesets.
@@ -114,7 +110,7 @@ Latest Version: `1.0.5`
 
 ---
 
-### **Changesets Status**
+### Changesets Status
 
 > A GitHub Action to check whether changesets are present and valid, and what
 > they release, with the rules of Changesets.
@@ -130,7 +126,7 @@ Latest Version: `1.0.7`
 
 ---
 
-### **Floating Version Tags**
+### Floating Version Tags
 
 > A GitHub Action to move floating version tags like v1 forward to a release,
 > safely: forward only, never to prereleases.
@@ -146,7 +142,7 @@ Latest Version: `1.0.15`
 
 ---
 
-### **GitHub App Bot User**
+### GitHub App Bot User
 
 > A GitHub Action to get the bot user of a GitHub App, with user ID, login,
 > name, and email for Git.
@@ -162,7 +158,7 @@ Latest Version: `1.0.13`
 
 ---
 
-### **Gitleaks Scan**
+### Gitleaks Scan
 
 > A GitHub Action to scan the Git history for secrets with Gitleaks, from a
 > pinned and checksum-verified binary, in one step.
@@ -178,7 +174,7 @@ Latest Version: `1.0.11`
 
 ---
 
-### **Parse Release Tag**
+### Parse Release Tag
 
 > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3 into
 > version and package by a tag template.
@@ -194,7 +190,7 @@ Latest Version: `1.0.4`
 
 ---
 
-### **Signed Commit**
+### Signed Commit
 
 > A GitHub Action to create signed commits and tags via the GitHub API, shown as
 > verified.
@@ -210,7 +206,7 @@ Latest Version: `2.0.15`
 
 ---
 
-### **Staged Release**
+### Staged Release
 
 > A GitHub Action to create a complete GitHub release: draft, assets, then
 > publish. Works with immutable releases.
@@ -226,7 +222,7 @@ Latest Version: `1.0.16`
 
 ---
 
-### **Version Bumps**
+### Version Bumps
 
 > A GitHub Action to find the packages whose version changed against a Git ref
 > and build their release tags by a tag template.
@@ -243,3 +239,7 @@ Latest Version: `1.0.0`
 ---
 
 <!-- /PACKAGES -->
+
+Issues, questions, and contributions go to the monorepo; see its
+[standards](https://github.com/simbo-actions/actions/blob/main/STANDARDS.md) and
+[security policy](https://github.com/simbo-actions/actions/blob/main/SECURITY.md).
