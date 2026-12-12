@@ -1,4 +1,5 @@
 import type { WorkspaceMetadata } from '@simbo/monorepo-packages-list-cli';
+import { plural } from '@simbo/plural';
 
 /**
  * The fields of a workspace that the list of actions in the organization
@@ -32,7 +33,7 @@ export const SEPARATOR = '\n\n---\n\n';
  * @returns The sentence, followed by a horizontal rule.
  */
 export function formatCount(count: number): string {
-  return `There ${count === 1 ? 'is' : 'are'} currently _**${count}**_ GitHub Action${count === 1 ? '' : 's'} in this organization.${SEPARATOR}`;
+  return `There ${plural(count, 'is', 'are', '%s')} currently ${plural(count, 'GitHub Action', undefined, '_**%d**_ %s')} in this organization.${SEPARATOR}`;
 }
 
 /**
