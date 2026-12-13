@@ -1030,11 +1030,13 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Exported, so that the token never appears in the arguments of a process.
+          export INPUT_TOKEN="$TOKEN"
           bundle=smoke/actions/verify-release-assets/dist/index.js
           failed=0
           expect_error() {
             local output status=0
-            output="$(env INPUT_TOKEN="$TOKEN" INPUT_REPOSITORY=simbo-actions/staged-release \
+            output="$(env INPUT_REPOSITORY=simbo-actions/staged-release \
               'INPUT_CHECKSUMS-FILE=SHA256SUMS' "${@:3}" node "$bundle")" || status=$?
             if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
               echo "✅ $1"

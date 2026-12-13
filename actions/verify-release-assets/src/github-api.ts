@@ -26,6 +26,10 @@ export async function getReleaseByTag(
 /**
  * Lists all assets of a release.
  *
+ * The release object embeds its assets too, but GitHub does not document
+ * whether that list is complete for up to 1000 assets; the paginated endpoint
+ * is, and an incomplete list would let a missing asset or checksum go unnoticed.
+ *
  * @param octokit - The Octokit client.
  * @param repository - The repository.
  * @param releaseId - The release ID.

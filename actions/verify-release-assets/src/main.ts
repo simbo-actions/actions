@@ -16,9 +16,10 @@ import {
   noReleaseError,
   selectAssets,
 } from './release-checks.js';
+import { readTriggeringReleaseId } from './release-event.js';
 import { writeSummary } from './summary.js';
 import { prepareDirectory } from './target-directory.js';
-import type { ParsedActionInputs, ReleaseAsset, VerifiedFile } from './verify-release-assets.types.js';
+import type { ParsedActionInputs, Release, ReleaseAsset, VerifiedFile } from './verify-release-assets.types.js';
 
 /**
  * Downloads and verifies the checksums file and the selected assets.
@@ -52,7 +53,7 @@ async function downloadAndVerify(params: {
   let checksumsFile: VerifiedFile | undefined;
   if (checksumsAsset) {
     const path = await download(checksumsAsset);
-    checksumsFile = await verifyFile(path, checksumsAsset, undefined);
+    checksumsFile = await verifyFile(path, checksumsAsset, { name: checksumsAsset.name, digests: new Map() });
     checksums = { name: checksumsAsset.name, digests: await readChecksums(path, checksumsAsset.name, release) };
     const unlisted = selected.find(({ name }) => name !== checksumsAsset.name && !checksums?.digests.has(name));
     if (unlisted) {
@@ -74,6 +75,21 @@ async function downloadAndVerify(params: {
 }
 
 /**
+ * Gets the labels of the release for the job summary.
+ *
+ * @param release - The release.
+ * @param checksumsAsset - The checksums asset, or `undefined` if the check is off.
+ * @returns For example `immutable` and `checksums from SHA256SUMS`.
+ */
+function getLabels(release: Release, checksumsAsset: ReleaseAsset | undefined): string[] {
+  return [
+    ...(release.prerelease ? ['prerelease'] : []),
+    ...(release.immutable === true ? ['immutable'] : []),
+    checksumsAsset ? `checksums from ${checksumsAsset.name}` : 'no checksums file',
+  ];
+}
+
+/**
  * Main entry point for the verify-release-assets action.
  *
  * Reads the published release of a tag, checks it against the inputs,
@@ -84,7 +100,9 @@ async function downloadAndVerify(params: {
  * is missing, a download fails, or a file does not match its digest.
  */
 export async function main(): Promise<void> {
-  const inputs = parseActionInputs();
+  const parsed = parseActionInputs();
+  // Without an explicit ID, a run of a release event is bound to the release that triggered it.
+  const inputs = { ...parsed, expectedReleaseId: parsed.expectedReleaseId ?? (await readTriggeringReleaseId(parsed)) };
   const { repository, tag } = inputs;
   const octokit = createOctokit(inputs.token);
 
@@ -125,15 +143,11 @@ export async function main(): Promise<void> {
   info(`Verified ${plural(result.files.length, 'asset')} of ${release.html_url} in ${directory.path}.`);
 
   await writeSummary({
-    name: release.name ?? tag,
+    name: release.name?.trim() ? release.name : tag,
     tag,
     repository: `${repository.owner}/${repository.repo}`,
     url: release.html_url,
-    labels: [
-      ...(release.prerelease ? ['prerelease'] : []),
-      ...(immutable ? ['immutable'] : []),
-      checksumsAsset ? `checksums from ${checksumsAsset.name}` : 'no checksums file',
-    ],
+    labels: getLabels(release, checksumsAsset),
     files:
       result.checksumsFile && !result.files.includes(result.checksumsFile)
         ? [result.checksumsFile, ...result.files].toSorted(byName)

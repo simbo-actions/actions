@@ -33,8 +33,8 @@ describe('prepareDirectory', () => {
     expect((await stat(directory.path)).isDirectory()).toBe(true);
   });
 
-  it('uses the temporary directory of the system without RUNNER_TEMP', async () => {
-    vi.stubEnv('RUNNER_TEMP', undefined);
+  it.each([undefined, ''])('uses the temporary directory of the system for RUNNER_TEMP %j', async value => {
+    vi.stubEnv('RUNNER_TEMP', value);
     const directory = await prepareDirectory('');
     const systemTemporary = await realpath(tmpdir());
     expect(directory.path.startsWith(systemTemporary)).toBe(true);

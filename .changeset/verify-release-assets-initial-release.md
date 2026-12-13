@@ -7,8 +7,8 @@ release, GitHub's digests, and `SHA256SUMS`.
 
 - Reads the published release of a tag and fails for another tag, a draft, a
   prerelease unless allowed, another release ID than expected (by default the
-  release of the triggering `release` event), or a mutable release with
-  `require-immutable`.
+  release of a triggering `release` event of the same repository and tag), or a
+  mutable release with `require-immutable`.
 - Selects assets by names and glob patterns; every pattern must match.
 - Downloads through the GitHub API without sending the token to the download
   host, with retries, and never overwrites a file.

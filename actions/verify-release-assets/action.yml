@@ -48,10 +48,11 @@ inputs:
     default: 'false'
   expected-release-id:
     description: >
-      Fail unless the release has this ID. Defaults to the release of the
-      "release" event; empty for other events, which turns the check off.
+      Fail unless the release has this ID. Empty uses the ID of the release
+      that triggered a "release" event, if it is the same repository and tag;
+      otherwise the check is off.
     required: false
-    default: ${{ github.event.release.id }}
+    default: ''
   require-immutable:
     description: Whether to fail unless the release is immutable.
     required: false

@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseActionInputs } from './action-inputs.js';
 import { getReleaseByTag, listReleaseAssets } from './github-api.js';
 import { main } from './main.js';
+import { readTriggeringReleaseId } from './release-event.js';
 import { writeSummary } from './summary.js';
 import type { ParsedActionInputs, Release, ReleaseAsset } from './verify-release-assets.types.js';
 
@@ -21,6 +22,7 @@ vi.mock('@simbo/github-tags', () => ({ readTag: vi.fn() }));
 vi.mock('./action-inputs.js', () => ({ parseActionInputs: vi.fn() }));
 vi.mock('./github-api.js', () => ({ getReleaseByTag: vi.fn(), listReleaseAssets: vi.fn() }));
 vi.mock('./summary.js', () => ({ writeSummary: vi.fn() }));
+vi.mock('./release-event.js', () => ({ readTriggeringReleaseId: vi.fn() }));
 
 /**
  * Computes the SHA-256 digest of a text.
@@ -166,6 +168,25 @@ describe('main', () => {
     expect(writeSummary).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'v1.2.3', labels: ['prerelease', 'no checksums file'] }),
     );
+  });
+
+  it('binds a run without an expected ID to the triggering release', async () => {
+    inputs.expectedReleaseId = undefined;
+    vi.mocked(readTriggeringReleaseId).mockResolvedValue(222);
+    await expect(main()).rejects.toThrow('has the ID 111, expected 222');
+    expect(readTriggeringReleaseId).toHaveBeenCalledWith(inputs);
+  });
+
+  it('prefers an explicit expected ID over the triggering release', async () => {
+    vi.mocked(readTriggeringReleaseId).mockResolvedValue(222);
+    await main();
+    expect(readTriggeringReleaseId).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the tag for a release without title', async () => {
+    vi.mocked(getReleaseByTag).mockResolvedValue({ ...release, name: ' ' });
+    await main();
+    expect(writeSummary).toHaveBeenCalledWith(expect.objectContaining({ name: 'v1.2.3' }));
   });
 
   it('fails for a tag without published release', async () => {

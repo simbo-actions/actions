@@ -53,7 +53,9 @@ async function findExistingAncestor(path: string): Promise<string> {
  */
 export async function prepareDirectory(input: string): Promise<TargetDirectory> {
   if (!input) {
-    const temporary = await mkdtemp(join(env.RUNNER_TEMP ?? tmpdir(), 'verify-release-assets-'));
+    // An empty RUNNER_TEMP falls back as well, so that the directory never lands in the working directory.
+    const parent = env.RUNNER_TEMP?.trim() ? env.RUNNER_TEMP : tmpdir();
+    const temporary = await mkdtemp(join(parent, 'verify-release-assets-'));
     return { path: await realpath(temporary), created: temporary };
   }
   const path = resolve(input);

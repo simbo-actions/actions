@@ -30,9 +30,10 @@ matches its digest.
 2. Checks the release:
    - it belongs to exactly that tag;
    - it is not a prerelease, unless `allow-prerelease` is set;
-   - it has the expected ID, by default the ID of the release that triggered the
-     workflow, so a release that was deleted and recreated in the meantime fails
-     the run;
+   - it has the expected ID. Without `expected-release-id`, a run of a `release`
+     event for the same repository and tag is bound to the release that
+     triggered it, so a release that was deleted and recreated in the meantime
+     fails the run;
    - it is immutable, if `require-immutable` is set.
 3. Selects the assets by `assets`; a pattern without a match fails the action
    before anything is downloaded.
@@ -127,10 +128,9 @@ jobs:
           directory: release
 ```
 
-Without a `release` event, `expected-release-id` is empty and the ID is not
-checked; pass it if the workflow knows it, for example from the output
-`release-id` of
-[`staged-release`](https://github.com/simbo-actions/staged-release).
+Without a `release` event, the ID is not checked unless `expected-release-id` is
+set; pass it if the workflow knows it, for example from the output `release-id`
+of [`staged-release`](https://github.com/simbo-actions/staged-release).
 
 ### Also Verify the Release Attestation
 
@@ -152,17 +152,17 @@ every asset. The GitHub CLI verifies it:
 
 ## Inputs
 
-| Input                 | Description                                                                                  | Required | Default                          |
-| --------------------- | -------------------------------------------------------------------------------------------- | -------- | -------------------------------- |
-| `token`               | The token for the GitHub API, see [Token and Permissions](#token-and-permissions)            | false    | `${{ github.token }}`            |
-| `repository`          | The repository of the release (`owner/repo`)                                                 | false    | `${{ github.repository }}`       |
-| `tag`                 | The tag of the release; a leading `refs/tags/` is removed                                    | false    | `${{ github.ref_name }}`         |
-| `assets`              | The assets to download, one name or glob pattern per line; empty for all assets              | false    |                                  |
-| `directory`           | The directory to download into; empty for a new directory in `RUNNER_TEMP`                   | false    |                                  |
-| `checksums-file`      | The asset with the SHA-256 checksums in the format of `sha256sum`; empty turns the check off | false    | `SHA256SUMS`                     |
-| `allow-prerelease`    | Whether to accept a prerelease                                                               | false    | `false`                          |
-| `expected-release-id` | Fail unless the release has this ID; empty turns the check off                               | false    | `${{ github.event.release.id }}` |
-| `require-immutable`   | Whether to fail unless the release is immutable                                              | false    | `false`                          |
+| Input                 | Description                                                                                  | Required | Default                    |
+| --------------------- | -------------------------------------------------------------------------------------------- | -------- | -------------------------- |
+| `token`               | The token for the GitHub API, see [Token and Permissions](#token-and-permissions)            | false    | `${{ github.token }}`      |
+| `repository`          | The repository of the release (`owner/repo`)                                                 | false    | `${{ github.repository }}` |
+| `tag`                 | The tag of the release; a leading `refs/tags/` is removed                                    | false    | `${{ github.ref_name }}`   |
+| `assets`              | The assets to download, one name or glob pattern per line; empty for all assets              | false    |                            |
+| `directory`           | The directory to download into; empty for a new directory in `RUNNER_TEMP`                   | false    |                            |
+| `checksums-file`      | The asset with the SHA-256 checksums in the format of `sha256sum`; empty turns the check off | false    | `SHA256SUMS`               |
+| `allow-prerelease`    | Whether to accept a prerelease                                                               | false    | `false`                    |
+| `expected-release-id` | Fail unless the release has this ID; see below for the default                               | false    |                            |
+| `require-immutable`   | Whether to fail unless the release is immutable                                              | false    | `false`                    |
 
 - Glob patterns support `*`, `?`, and `[…]`, matched against the asset name.
   Every pattern must match at least one asset.
@@ -172,6 +172,10 @@ every asset. The GitHub CLI verifies it:
   action instead of being overwritten.
 - The checksums file is always downloaded when the check is on, also if `assets`
   does not match it. It must list every selected asset.
+- Without `expected-release-id`, the action uses the ID of the release that
+  triggered the workflow, but only for a `release` event whose repository and
+  tag are those of `repository` and `tag`. For any other event, repository, or
+  tag, the ID is not checked.
 
 ## Outputs
 

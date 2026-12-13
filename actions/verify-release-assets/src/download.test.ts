@@ -145,6 +145,17 @@ describe('download', () => {
       );
     });
 
+    it('names the checksums file itself without an API digest', async () => {
+      await verifyFile(
+        path,
+        { ...asset, name: 'SHA256SUMS', digest: null },
+        { name: 'SHA256SUMS', digests: new Map() },
+      );
+      expect(notice).toHaveBeenCalledWith(
+        'GitHub lists no SHA-256 digest for the checksums file "SHA256SUMS"; the checksums file itself is not verified.',
+      );
+    });
+
     it('does not check the checksums file against itself', async () => {
       const self = { ...asset, name: 'SHA256SUMS' };
       await expect(

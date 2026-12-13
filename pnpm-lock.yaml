@@ -754,6 +754,9 @@ importers:
       '@simbo/github-tags':
         specifier: ^1.0.8
         version: 1.0.8(@octokit/core@7.0.8)
+      '@simbo/github-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@simbo/plural':
         specifier: ^3.1.0
         version: 3.1.0
@@ -764,9 +767,6 @@ importers:
       '@simbo/eslint-config':
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
-      '@simbo/github-utils':
-        specifier: ^1.1.0
-        version: 1.1.0
       '@simbo/rollup-github-actions-config':
         specifier: ^3.0.3
         version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)

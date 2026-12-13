@@ -54,12 +54,30 @@ function readApiDigest(asset: ReleaseAsset): string | undefined {
 }
 
 /**
+ * Describes what is verified of an asset without a SHA-256 digest in the API.
+ *
+ * @param name - The asset name.
+ * @param checksumsName - The name of the checksums file; `undefined` if the check is off.
+ * @param listed - Whether the checksums file lists the asset.
+ * @returns The notice.
+ */
+function describeMissingDigest(name: string, checksumsName: string | undefined, listed: boolean): string {
+  if (name === checksumsName) {
+    return `GitHub lists no SHA-256 digest for the checksums file "${name}"; the checksums file itself is not verified.`;
+  }
+  return listed && checksumsName
+    ? `GitHub lists no SHA-256 digest for "${name}"; it is verified against ${checksumsName} only.`
+    : `GitHub lists no SHA-256 digest for "${name}", and no checksums file covers it; only its size is verified.`;
+}
+
+/**
  * Verifies a downloaded asset: its size and its SHA-256 digest against the
  * GitHub API and, if given, against the checksums file.
  *
  * @param path - The path of the downloaded file.
  * @param asset - The asset.
- * @param checksums - The digests of the checksums file by file name, and its name; `undefined` if the check is off.
+ * @param checksums - The digests of the checksums file by file name, and its name (with no digests when the file
+ * itself is verified); `undefined` if the check is off.
  * @param checksums.name - The name of the checksums file.
  * @param checksums.digests - The digests by file name.
  * @returns The verified file.
@@ -89,11 +107,7 @@ export async function verifyFile(
     });
   }
   if (apiDigest === undefined) {
-    notice(
-      expected === undefined
-        ? `GitHub lists no SHA-256 digest for "${asset.name}", and no checksums file covers it; only its size is verified.`
-        : `GitHub lists no SHA-256 digest for "${asset.name}"; it is verified against ${checksumsName} only.`,
-    );
+    notice(describeMissingDigest(asset.name, checksums?.name, expected !== undefined));
   }
   return { name: asset.name, path, size, sha256 };
 }
