@@ -2,7 +2,8 @@ import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
 import { findRefNameProblem } from '@simbo/git-refs';
-import { isCommitSha, parseBoolean, parseList, parseOption, parseRepository } from '@simbo/github-actions-utils';
+import { parseBoolean, parseList, parseOption, parseRepository } from '@simbo/github-actions-utils';
+import { isCommitSha } from '@simbo/github-utils';
 
 import { parseCommitMessage } from './parse-commit-message.js';
 import {
