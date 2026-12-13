@@ -67,9 +67,9 @@ There are currently _**11**_ GitHub Actions in this organization.
 > A GitHub Action to apply repository settings, rulesets, labels, environments,
 > and more from YAML, writing only what differs.
 
-⚙️ **`simbo-actions/apply-repository-settings@<SHA> # v1.0.13`**
+⚙️ **`simbo-actions/apply-repository-settings@<SHA> # v1.0.14`**
 
-Latest Version: `1.0.13`
+Latest Version: `1.0.14`
 
 [Repository](https://github.com/simbo-actions/apply-repository-settings)  • 
 [README.md](https://github.com/simbo-actions/apply-repository-settings/blob/main/README.md)  • 
@@ -99,9 +99,9 @@ Latest Version: `1.0.5`
 > A GitHub Action to check whether a change needs a changeset and has one, with
 > the rules of Changesets.
 
-⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.5`**
+⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.6`**
 
-Latest Version: `1.0.5`
+Latest Version: `1.0.6`
 
 [Repository](https://github.com/simbo-actions/changesets-required)  • 
 [README.md](https://github.com/simbo-actions/changesets-required/blob/main/README.md)  • 
@@ -115,9 +115,9 @@ Latest Version: `1.0.5`
 > A GitHub Action to check whether changesets are present and valid, and what
 > they release, with the rules of Changesets.
 
-⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.7`**
+⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.8`**
 
-Latest Version: `1.0.7`
+Latest Version: `1.0.8`
 
 [Repository](https://github.com/simbo-actions/changesets-status)  • 
 [README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
@@ -131,9 +131,9 @@ Latest Version: `1.0.7`
 > A GitHub Action to move floating version tags like v1 forward to a release,
 > safely: forward only, never to prereleases.
 
-⚙️ **`simbo-actions/floating-version-tags@<SHA> # v1.0.15`**
+⚙️ **`simbo-actions/floating-version-tags@<SHA> # v1.0.16`**
 
-Latest Version: `1.0.15`
+Latest Version: `1.0.16`
 
 [Repository](https://github.com/simbo-actions/floating-version-tags)  • 
 [README.md](https://github.com/simbo-actions/floating-version-tags/blob/main/README.md)  • 
@@ -163,9 +163,9 @@ Latest Version: `1.0.13`
 > A GitHub Action to scan the Git history for secrets with Gitleaks, from a
 > pinned and checksum-verified binary, in one step.
 
-⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.11`**
+⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.12`**
 
-Latest Version: `1.0.11`
+Latest Version: `1.0.12`
 
 [Repository](https://github.com/simbo-actions/gitleaks-scan)  • 
 [README.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/README.md)  • 
@@ -179,9 +179,9 @@ Latest Version: `1.0.11`
 > A GitHub Action to split a release tag like v1.2.3 or @scope/name/v1.2.3 into
 > version and package by a tag template.
 
-⚙️ **`simbo-actions/parse-release-tag@<SHA> # v1.0.4`**
+⚙️ **`simbo-actions/parse-release-tag@<SHA> # v1.0.5`**
 
-Latest Version: `1.0.4`
+Latest Version: `1.0.5`
 
 [Repository](https://github.com/simbo-actions/parse-release-tag)  • 
 [README.md](https://github.com/simbo-actions/parse-release-tag/blob/main/README.md)  • 
@@ -195,9 +195,9 @@ Latest Version: `1.0.4`
 > A GitHub Action to create signed commits and tags via the GitHub API, shown as
 > verified.
 
-⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.15`**
+⚙️ **`simbo-actions/signed-commit@<SHA> # v2.0.16`**
 
-Latest Version: `2.0.15`
+Latest Version: `2.0.16`
 
 [Repository](https://github.com/simbo-actions/signed-commit)  • 
 [README.md](https://github.com/simbo-actions/signed-commit/blob/main/README.md)  • 
@@ -211,9 +211,9 @@ Latest Version: `2.0.15`
 > A GitHub Action to create a complete GitHub release: draft, assets, then
 > publish. Works with immutable releases.
 
-⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.16`**
+⚙️ **`simbo-actions/staged-release@<SHA> # v1.0.17`**
 
-Latest Version: `1.0.16`
+Latest Version: `1.0.17`
 
 [Repository](https://github.com/simbo-actions/staged-release)  • 
 [README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 
@@ -227,9 +227,9 @@ Latest Version: `1.0.16`
 > A GitHub Action to find the packages whose version changed against a Git ref
 > and build their release tags by a tag template.
 
-⚙️ **`simbo-actions/version-bumps@<SHA> # v1.0.0`**
+⚙️ **`simbo-actions/version-bumps@<SHA> # v1.0.1`**
 
-Latest Version: `1.0.0`
+Latest Version: `1.0.1`
 
 [Repository](https://github.com/simbo-actions/version-bumps)  • 
 [README.md](https://github.com/simbo-actions/version-bumps/blob/main/README.md)  • 

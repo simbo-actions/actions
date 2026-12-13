@@ -1,5 +1,14 @@
 # parse-release-tag
 
+## 1.0.5
+
+### Patch Changes
+
+- aa4d249: Update dependencies.
+
+  - `@simbo/github-actions-report` to ^1.2.0
+  - `@simbo/github-actions-utils` to ^2.0.0
+
 ## 1.0.4
 
 ### Patch Changes

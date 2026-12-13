@@ -1,5 +1,15 @@
 # floating-version-tags
 
+## 1.0.16
+
+### Patch Changes
+
+- aa4d249: Update dependencies.
+
+  - `@simbo/github-actions-report` to ^1.2.0
+  - `@simbo/github-actions-utils` to ^2.0.0
+  - `@simbo/github-tags` to ^1.0.8
+
 ## 1.0.15
 
 ### Patch Changes

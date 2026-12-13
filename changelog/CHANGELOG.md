@@ -1,5 +1,21 @@
 # changelog
 
+## 0.2.41
+
+### Patch Changes
+
+- aa4d249: Keep the license overrides of the own packages in `osv-scanner.toml`
+  in line with the lockfile.
+
+  - Add `@simbo/github-utils`, which the actions now depend on.
+  - Remove `@simbo/github-repository`, which is no longer installed.
+
+- aa4d249: Update the `@simbo` packages where the published actions stay the
+  same.
+
+  - `@simbo/github-actions-report` to ^1.2.0
+  - `@simbo/github-actions-utils` to ^2.0.0
+
 ## 0.2.40
 
 ### Patch Changes

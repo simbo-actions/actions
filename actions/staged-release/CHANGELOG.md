@@ -1,5 +1,35 @@
 # staged-release
 
+## 1.0.17
+
+### Patch Changes
+
+- aa4d249: Format the asset sizes in the job summary with `formatSize()` of
+  `@simbo/github-actions-report`.
+
+  - Sizes from 1 GiB are shown in GiB.
+  - Rounding carries over to the next unit, for example 1048575 bytes are shown
+    as `1.0 MiB` instead of `1024.0 KiB`.
+  - Update `@simbo/github-actions-report` to ^1.2.0.
+
+- aa4d249: Read the input `assets` with `parseList()` of
+  `@simbo/github-actions-utils`.
+
+  - Lines that end with a carriage return only are split as well.
+
+- aa4d249: Read the body file and upload the assets by their resolved paths,
+  checked with the shared helpers of `@simbo/github-actions-utils`.
+
+  - After the check that a file is inside the workspace or the temporary
+    directory of the runner, the action reads and uploads the file by its path
+    with symbolic links resolved, so that the path cannot be replaced by a link
+    after the check.
+  - `GITHUB_WORKSPACE` must be set, as it is on every runner; the action no
+    longer falls back to the current working directory.
+  - Remove the dependency `is-path-inside`.
+
+- aa4d249: Update `@simbo/github-actions-utils` to ^2.0.0.
+
 ## 1.0.16
 
 ### Patch Changes

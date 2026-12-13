@@ -1,5 +1,25 @@
 # signed-commit
 
+## 2.0.16
+
+### Patch Changes
+
+- aa4d249: Read the multi-line inputs with `parseList()` of
+  `@simbo/github-actions-utils`.
+
+  - `additions`, `deletions`, and `file-pattern` also accept lines that end with
+    a carriage return only.
+
+- aa4d249: Update dependencies.
+
+  - `@simbo/git-changes` to ^4.1.14
+  - `@simbo/git-repository` to ^2.3.0
+  - `@simbo/github-actions-report` to ^1.2.0
+  - `@simbo/github-actions-utils` to ^2.0.0
+  - `@simbo/github-tags` to ^1.0.8
+  - Add `@simbo/github-utils` ^1.1.0 for `isCommitSha()` and the type
+    `Repository`, which moved there from `@simbo/github-actions-utils` 2.0.0.
+
 ## 2.0.15
 
 ### Patch Changes
