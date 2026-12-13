@@ -256,11 +256,11 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0(@octokit/core@7.0.8)
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -299,11 +299,11 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2
@@ -336,14 +336,17 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       '@simbo/changesets-utils':
-        specifier: ^1.2.4
-        version: 1.2.4
+        specifier: ^1.2.6
+        version: 1.2.6
       '@simbo/github-actions-report':
+        specifier: ^1.2.0
+        version: 1.2.0
+      '@simbo/github-actions-utils':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@simbo/github-utils':
         specifier: ^1.1.0
         version: 1.1.0
-      '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
       '@simbo/plural':
         specifier: ^3.1.0
         version: 3.1.0
@@ -382,14 +385,14 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       '@simbo/changesets-utils':
-        specifier: ^1.2.4
-        version: 1.2.4
+        specifier: ^1.2.6
+        version: 1.2.6
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
       '@simbo/plural':
         specifier: ^3.1.0
         version: 3.1.0
@@ -431,14 +434,14 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0(@octokit/core@7.0.8)
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
       '@simbo/github-tags':
-        specifier: ^1.0.4
-        version: 1.0.4(@octokit/core@7.0.8)
+        specifier: ^1.0.8
+        version: 1.0.8(@octokit/core@7.0.8)
       '@simbo/release-tag':
         specifier: ^1.2.1
         version: 1.2.1
@@ -477,11 +480,11 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0(@octokit/core@7.0.8)
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2
@@ -520,20 +523,20 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       '@simbo/git-repository':
-        specifier: ^2.1.3
-        version: 2.1.3
+        specifier: ^2.3.0
+        version: 2.3.0
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-tool-install':
         specifier: ^1.0.1
         version: 1.0.1
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
       '@simbo/github-event-commits':
-        specifier: ^1.0.4
-        version: 1.0.4
+        specifier: ^1.0.9
+        version: 1.0.9
       '@simbo/plural':
         specifier: ^3.1.0
         version: 3.1.0
@@ -575,11 +578,11 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
       '@simbo/release-tag':
         specifier: ^1.2.1
         version: 1.2.1
@@ -618,8 +621,8 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       '@simbo/git-changes':
-        specifier: ^4.1.12
-        version: 4.1.12
+        specifier: ^4.1.14
+        version: 4.1.14
       '@simbo/git-exec':
         specifier: ^1.1.1
         version: 1.1.1
@@ -627,20 +630,23 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@simbo/git-repository':
-        specifier: ^2.1.3
-        version: 2.1.3
+        specifier: ^2.3.0
+        version: 2.3.0
       '@simbo/github-actions-octokit':
         specifier: ^1.2.0
         version: 1.2.0(@octokit/core@7.0.8)
       '@simbo/github-actions-report':
+        specifier: ^1.2.0
+        version: 1.2.0
+      '@simbo/github-actions-utils':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@simbo/github-tags':
+        specifier: ^1.0.8
+        version: 1.0.8(@octokit/core@7.0.8)
+      '@simbo/github-utils':
         specifier: ^1.1.0
         version: 1.1.0
-      '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
-      '@simbo/github-tags':
-        specifier: ^1.0.4
-        version: 1.0.4(@octokit/core@7.0.8)
       is-path-inside:
         specifier: ^4.0.0
         version: 4.0.0
@@ -688,18 +694,18 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0(@octokit/core@7.0.8)
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
-      is-path-inside:
-        specifier: ^4.0.0
-        version: 4.0.0
+        specifier: ^2.0.0
+        version: 2.0.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/github-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@simbo/rollup-github-actions-config':
         specifier: ^3.0.3
         version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
@@ -734,14 +740,14 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1
       '@simbo/git-repository':
-        specifier: ^2.1.3
-        version: 2.1.3
+        specifier: ^2.3.0
+        version: 2.3.0
       '@simbo/github-actions-report':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^2.0.0
+        version: 2.0.0
       '@simbo/monorepo-utils':
         specifier: ^5.0.2
         version: 5.0.2
@@ -1798,8 +1804,8 @@ packages:
     resolution: {integrity: sha512-l6nLYV/PlqsdPXelKuGbwQm3z6K0Poqyo1vPthXoesUiYxipfwbWkDNWhwo25SGmyxCKVBDbJzs0avJYLMoNwg==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/changesets-utils@1.2.4':
-    resolution: {integrity: sha512-g8fhiYS7OOLmEGSIwnSPUVBdR8SmDt6tUp2QeOfmfUneViJenjDO5lxHGb43fYg4ttkLEZ1AGFq4H0eOdWqDpQ==}
+  '@simbo/changesets-utils@1.2.6':
+    resolution: {integrity: sha512-Nqku6dbjb8VvpYyJhmH3XqDWxMSIB9A48O2/zWOndJxKD+lBFzMcOKe2G/coPY+JJdDlmT+dBg8wEAVOwyFB/A==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/cli-output@3.0.1':
@@ -1846,8 +1852,8 @@ packages:
     resolution: {integrity: sha512-0mepMC9CjY8lacYnEn26anIqUk+TWB5d3oEx64tvPadPJ9BKkAW48mcWcpCTcexEQn9J+XVSomF6DSN6Ak+tMA==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/git-changes@4.1.12':
-    resolution: {integrity: sha512-4TOnMi5X4hVGgcO15ihQl/pHYXIChMwIju73EFKXeBuDorm5CG7sINaO7DzMgGf343aTkYgbN7zJz4NQs4bFaQ==}
+  '@simbo/git-changes@4.1.14':
+    resolution: {integrity: sha512-QxLC6LzQWZPNPCnk8kmMiei7D8gyVNVgUHC3SWgEvrmbIsepEhdy/DJy9kVUwfFwGFRY89/8koMAZiWZ7AZPPA==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/git-exec@1.1.1':
@@ -1862,36 +1868,36 @@ packages:
     resolution: {integrity: sha512-q/J+KuoB7iO0twiQWvXS7HSrbaMXaDZutgl61Z4Yag/N3ZKO9MFD1lDDiPqfauRU66rqKQfnRnKw7modd/ircQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/git-repository@2.1.3':
-    resolution: {integrity: sha512-Jwj8lubMG6SFLWg0lOY/FwGXnkxofLvC9NwOyd/PSf0p/+oFv9UFWvNpx7WxBRerSi0nEA3yPp68BpreCC3L6g==}
+  '@simbo/git-repository@2.3.0':
+    resolution: {integrity: sha512-Xrtu4Hz8vrj5JMK1BDcDzXlQYDZ8scYS7KPaC2OmzdFmAt0rghHQ24QxWfVH7j/BXaZQ9WB63EHBGCi87J3Dkg==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/github-actions-octokit@1.2.0':
     resolution: {integrity: sha512-/ct8qUw/evShwagJAm+Ygce7zHlt6rNxbvnTGwNkyYhoknDZv9sOjoZudG4/jNhWWs1bjtaHifh/sNFJD/L2Sw==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-actions-report@1.1.0':
-    resolution: {integrity: sha512-x9SjYladpPt7W4kkHErmT/RnrYMSuLFInYYhzBf8dDRRqxz4OnzLWglhIRPrVVQERJuz4B3dVAJkmzDpB80idQ==}
+  '@simbo/github-actions-report@1.2.0':
+    resolution: {integrity: sha512-ceeI1TT8ngt6VAxpD8QiyakEOZbw28Rx72rlYCIIEl+PkZ/E40QnWESclnNuh0SIEodScNuf1tiHtalcNm967g==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/github-actions-tool-install@1.0.1':
     resolution: {integrity: sha512-3vwZtAaC5qK1+kMsxOgOxrLQTJ+AU3Tk/5sC+1ZbGtnSzFuATj/S8hzqnoF/s054NcytFs/grfLuT4oBLYrV5g==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-actions-utils@1.3.3':
-    resolution: {integrity: sha512-sIc2qFW5bt8Ico9TpB0kWl6kgVU4m82qXA7fYny6Ck3i/fN6CW3rnf3FuAO5tx0oCdpSPGafATTK3/6dsHW+eA==}
+  '@simbo/github-actions-utils@2.0.0':
+    resolution: {integrity: sha512-SFhtmvZq0HeKAuYi+4XqQsPWpClgLqlzbsGiuX3+zyiQufNDSTIkbF9OGRFp25C5nbIVMO0ZJEJ9O7Y4H8JI5A==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-event-commits@1.0.4':
-    resolution: {integrity: sha512-I7WFuK0el3ygTVFzUj5JfM2O0XX3i737zuihLy8XHFHbYJJaAi0lP4f4ykJ5XIPKsohnK2I5zE3LIYZaDlxhXA==}
+  '@simbo/github-event-commits@1.0.9':
+    resolution: {integrity: sha512-YitzzMZrfMBcBLIT8wEgd71/zB8FWjmokA5TEwc9+C7TSzQbC0pX7UqG4b5d+VZyg6fP2mRXmqJ6W0rtCWuAew==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-repository@1.0.6':
-    resolution: {integrity: sha512-nF2UShrvGnsbnjlStjj0+ksz8YOFJKBrCmwNDVApn9xubYHsJzxzDb4sfpaOeFBc0KbdIE5c5AXTba13qMUU9w==}
+  '@simbo/github-tags@1.0.8':
+    resolution: {integrity: sha512-0ztMMK8TiNfRY3M6IwmepNIBwIz30BwOJ0jMOuAfYlhrOLLEGI6e/TMbZE4sNLG+jR+v/1fRosN0Oln0y0MHPw==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-tags@1.0.4':
-    resolution: {integrity: sha512-34e2WmMe2WhuNyhTNwnIWPClXnpyH+FgmlPDrdNhxqP4xtk5/OVslwstsvlywcyuhkjOvWzO66n1+ve02wnD6A==}
+  '@simbo/github-utils@1.1.0':
+    resolution: {integrity: sha512-3mxflwrYe2pMq261I+f3Q/76+hhL9eWmKJLEcgtLHoeMdNSvvkBxsl938rR0vFdhZ7WbwHUPdIoOub4HV54hzQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/graceful-exit@3.0.2':
@@ -4519,7 +4525,7 @@ snapshots:
 
   '@simbo/changelog-utils@1.1.0': {}
 
-  '@simbo/changesets-utils@1.2.4':
+  '@simbo/changesets-utils@1.2.6':
     dependencies:
       '@changesets/assemble-release-plan': 7.1.0
       '@changesets/config': 4.1.0
@@ -4530,7 +4536,7 @@ snapshots:
       '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       '@simbo/git-exec': 1.1.1
-      '@simbo/git-repository': 2.1.3
+      '@simbo/git-repository': 2.3.0
       '@simbo/stringify-error': 3.1.0
       is-path-inside: 4.0.0
       picomatch: 4.0.7
@@ -4597,10 +4603,10 @@ snapshots:
       find-up: 8.0.0
       type-fest: 5.10.0
 
-  '@simbo/git-changes@4.1.12':
+  '@simbo/git-changes@4.1.14':
     dependencies:
       '@simbo/git-exec': 1.1.1
-      '@simbo/git-repository': 2.1.3
+      '@simbo/git-repository': 2.3.0
 
   '@simbo/git-exec@1.1.1':
     dependencies:
@@ -4613,7 +4619,7 @@ snapshots:
 
   '@simbo/git-refs@1.1.0': {}
 
-  '@simbo/git-repository@2.1.3':
+  '@simbo/git-repository@2.3.0':
     dependencies:
       '@simbo/accessible': 3.2.0
       '@simbo/git-exec': 1.1.1
@@ -4627,7 +4633,7 @@ snapshots:
     transitivePeerDependencies:
       - '@octokit/core'
 
-  '@simbo/github-actions-report@1.1.0':
+  '@simbo/github-actions-report@1.2.0':
     dependencies:
       '@actions/core': 3.0.1
       escape-html: 1.0.3
@@ -4637,28 +4643,27 @@ snapshots:
     dependencies:
       '@actions/tool-cache': 4.0.0
 
-  '@simbo/github-actions-utils@1.3.3':
+  '@simbo/github-actions-utils@2.0.0':
     dependencies:
       '@actions/core': 3.0.1
-      '@simbo/github-repository': 1.0.6
+      '@simbo/github-utils': 1.1.0
       '@simbo/stringify-error': 3.1.0
+      is-path-inside: 4.0.0
 
-  '@simbo/github-event-commits@1.0.4':
+  '@simbo/github-event-commits@1.0.9':
     dependencies:
       '@simbo/git-exec': 1.1.1
-      '@simbo/git-repository': 2.1.3
-      '@simbo/github-actions-utils': 1.3.3
+      '@simbo/git-repository': 2.3.0
+      '@simbo/github-utils': 1.1.0
 
-  '@simbo/github-repository@1.0.6':
-    dependencies:
-      '@simbo/git-repository': 2.1.3
-
-  '@simbo/github-tags@1.0.4(@octokit/core@7.0.8)':
+  '@simbo/github-tags@1.0.8(@octokit/core@7.0.8)':
     dependencies:
       '@simbo/github-actions-octokit': 1.2.0(@octokit/core@7.0.8)
-      '@simbo/github-actions-utils': 1.3.3
+      '@simbo/github-utils': 1.1.0
     transitivePeerDependencies:
       - '@octokit/core'
+
+  '@simbo/github-utils@1.1.0': {}
 
   '@simbo/graceful-exit@3.0.2':
     dependencies:

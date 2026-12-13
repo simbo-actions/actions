@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 import { hasStatus, HTTP_STATUS, ignoreNotFound, type Octokit } from '@simbo/github-actions-octokit';
-import type { Repository } from '@simbo/github-actions-utils';
+import type { Repository } from '@simbo/github-utils';
 
 import { RELEASES_PER_PAGE } from './staged-release-constants.js';
 import type { AssetFile, MakeLatestOption, UploadedAsset } from './staged-release.types.js';

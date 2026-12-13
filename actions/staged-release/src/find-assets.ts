@@ -2,9 +2,9 @@ import { glob, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
 import { getPathType } from '@simbo/accessible';
+import { resolveInRunnerDirectory } from '@simbo/github-actions-utils';
 
 import type { AssetFile } from './staged-release.types.js';
-import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
 
 /**
  * Resolves asset patterns to files. Each pattern is a path or a glob pattern,
@@ -17,7 +17,6 @@ import { findAllowedDirectories, isInAllowedDirectory } from './workspace.js';
  */
 export async function findAssets(patterns: readonly string[], workingDirectory: string): Promise<AssetFile[]> {
   const files = new Map<string, AssetFile>();
-  const allowedDirectories = await findAllowedDirectories();
 
   for (const pattern of patterns) {
     let matched = 0;
@@ -32,16 +31,18 @@ export async function findAssets(patterns: readonly string[], workingDirectory: 
       if (type !== 'file') {
         continue;
       }
-      if (!(await isInAllowedDirectory(path, allowedDirectories))) {
+      // The resolved path is used for all further access, so that it cannot be replaced by a link.
+      const resolved = await resolveInRunnerDirectory(path);
+      if (!resolved) {
         throw new Error(`Assets must be inside of the workspace or the temporary directory of the runner: ${path}`);
       }
       matched++;
       const name = basename(path);
       const existing = files.get(name);
-      if (existing && existing.path !== path) {
-        throw new Error(`Two assets have the same name "${name}": ${existing.path} and ${path}`);
+      if (existing && existing.path !== resolved) {
+        throw new Error(`Two assets have the same name "${name}": ${existing.path} and ${resolved}`);
       }
-      files.set(name, { path, name, size: (await stat(path)).size });
+      files.set(name, { path: resolved, name, size: (await stat(resolved)).size });
     }
     if (matched === 0) {
       throw new Error(`No file found for asset pattern "${pattern}".`);

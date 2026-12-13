@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -87,6 +87,30 @@ describe('parseActionInputs', () => {
     setInput('working-directory', directory);
     setInput('body-file', 'notes.md');
     expect((await parseActionInputs()).body).toBe('### Changes\n');
+  });
+
+  it('reads the body file through a linked directory', async () => {
+    await mkdir(join(directory, 'docs'));
+    await writeFile(join(directory, 'docs', 'notes.md'), 'Linked');
+    await symlink(join(directory, 'docs'), join(directory, 'linked'));
+    setInput('working-directory', directory);
+    setInput('body-file', 'linked/notes.md');
+    expect((await parseActionInputs()).body).toBe('Linked');
+  });
+
+  it('rejects a body-file outside of the workspace through a linked directory', async () => {
+    const outside = await realpath(await mkdtemp(`${tmpdir()}/staged-release-outside-`));
+    await writeFile(join(outside, 'notes.md'), 'Notes');
+    await symlink(outside, join(directory, 'linked'));
+    setInput('working-directory', directory);
+    setInput('body-file', 'linked/notes.md');
+    try {
+      await expect(parseActionInputs()).rejects.toThrow(
+        'Invalid input "body-file": "linked/notes.md" is outside of the workspace and the temporary directory of the runner.',
+      );
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
   });
 
   it('rejects body and body-file together', async () => {

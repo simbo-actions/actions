@@ -3,8 +3,8 @@ import { env } from 'node:process';
 import { endGroup, info, setOutput, startGroup, warning } from '@actions/core';
 import { findGitRepositoryRoot } from '@simbo/git-repository';
 import { createOctokit } from '@simbo/github-actions-octokit';
-import { isCommitSha, type Repository } from '@simbo/github-actions-utils';
 import { createTag } from '@simbo/github-tags';
+import { isCommitSha, type Repository } from '@simbo/github-utils';
 
 import { parseActionInputs } from './action-inputs.js';
 import { getFilesToCommit } from './get-files-to-commit.js';

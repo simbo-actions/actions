@@ -1,4 +1,5 @@
-import { readEventPayload, readEventString, readEventValue } from '@simbo/github-actions-utils';
+import { readEventPayload } from '@simbo/github-actions-utils';
+import { readEventString, readEventValue } from '@simbo/github-utils';
 
 import type { PullRequestContext } from './changesets-required.types.js';
 
