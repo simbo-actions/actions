@@ -42,7 +42,7 @@ export async function checkPolicy(inputs: ParsedActionInputs, context: PullReque
     base && context.baseBranch && matchesBranch(context.baseBranch, inputs.releasedBranches) ? context.baseBranch : '';
 
   const [consumedFiles, packages, unreleasedBase] = await Promise.all([
-    inputs.forbidConsumed ? findConsumed(cwd, base, status) : [],
+    inputs.forbidConsumed ? findConsumed(inputs, base, status) : [],
     skipReason ? [] : findChangedPackages(cwd, base),
     releasedBranch ? findUnreleasedBase(cwd, base, status.rootDir) : { files: [], problems: 0 },
   ]);
@@ -88,14 +88,19 @@ export async function checkPolicy(inputs: ParsedActionInputs, context: PullReque
  * again is not consumed. Without a base, all pending changesets count against
  * the history of `HEAD`.
  *
- * @param cwd - A directory inside the repository.
+ * @param inputs - The working directory and how consumed changesets are matched.
  * @param base - The ref of the base, or an empty string without a base.
  * @param status - The status of the changesets since the base.
  * @returns The consumed changeset files.
  */
-async function findConsumed(cwd: string, base: string, status: ChangesetStatus): Promise<string[]> {
+async function findConsumed(
+  inputs: Pick<ParsedActionInputs, 'workingDirectory' | 'consumedMatch'>,
+  base: string,
+  status: ChangesetStatus,
+): Promise<string[]> {
+  const options = { cwd: inputs.workingDirectory, match: inputs.consumedMatch };
   return findConsumedChangesets(
-    base ? { cwd, files: status.added, refs: [base] } : { cwd, files: status.pending, refs: ['HEAD'] },
+    base ? { ...options, files: status.added, refs: [base] } : { ...options, files: status.pending, refs: ['HEAD'] },
   );
 }
 

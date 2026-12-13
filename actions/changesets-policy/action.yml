@@ -56,10 +56,17 @@ inputs:
   forbid-consumed:
     description: >
       Whether changesets that a release consumed already fail the policy
-      ("true" or "false"): deleted in the history of HEAD or the base, or, in
-      pre mode, listed in ".changeset/pre.json" of the base.
+      ("true" or "false"): deleted in the history of the base, or of HEAD
+      without a base, or, in pre mode, listed in ".changeset/pre.json".
     required: false
     default: 'true'
+
+  consumed-match:
+    description: >
+      How a consumed changeset is recognized: "contents" if a deleted file had
+      the same path and contents, "path" if it had the same path.
+    required: false
+    default: contents
   released-branches:
     description: >
       Base branches of pull requests and merge groups that must have no

@@ -17,6 +17,7 @@ describe('parseActionInputs', () => {
       allowEmpty: false,
       allowChanged: false,
       forbidConsumed: true,
+      consumedMatch: 'contents',
       releasedBranches: [],
       failOnViolations: true,
     });
@@ -31,6 +32,7 @@ describe('parseActionInputs', () => {
     vi.stubEnv('INPUT_ALLOW-EMPTY', 'true');
     vi.stubEnv('INPUT_ALLOW-CHANGED', 'true');
     vi.stubEnv('INPUT_FORBID-CONSUMED', 'false');
+    vi.stubEnv('INPUT_CONSUMED-MATCH', 'Path');
     vi.stubEnv('INPUT_RELEASED-BRANCHES', 'main\nrelease/*');
     vi.stubEnv('INPUT_FAIL-ON-VIOLATIONS', 'false');
     expect(parseActionInputs()).toEqual({
@@ -42,9 +44,15 @@ describe('parseActionInputs', () => {
       allowEmpty: true,
       allowChanged: true,
       forbidConsumed: false,
+      consumedMatch: 'path',
       releasedBranches: ['main', 'release/*'],
       failOnViolations: false,
     });
+  });
+
+  it('fails for an unknown match of consumed changesets', () => {
+    vi.stubEnv('INPUT_CONSUMED-MATCH', 'name');
+    expect(() => parseActionInputs()).toThrow('consumed-match');
   });
 
   it('fails for an unknown mode', () => {

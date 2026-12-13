@@ -42,10 +42,11 @@ For a single part of this, use
 2. Reads all changesets and checks them, `.changeset/config.json`, and
    `.changeset/pre.json`; with a base, it also tells apart the changesets added
    since the merge base and those that exist on the base and are changed.
-3. Finds consumed changesets: with a base, added changesets whose path was
-   deleted in the history of the base, as `changeset version` does; without a
-   base, pending changesets whose path was deleted in the history of `HEAD`; in
-   pre mode also those that `.changeset/pre.json` lists.
+3. Finds consumed changesets: with a base, added changesets that were deleted
+   with the same content in the history of the base, as `changeset version`
+   does; without a base, pending changesets that were deleted with the same
+   content in the history of `HEAD`; in pre mode also those that
+   `.changeset/pre.json` lists.
 4. With a base, decides whether a changeset is required, with the exemptions
    first and then the rule of `changeset status`, and whether a valid,
    unconsumed, added changeset satisfies it.
@@ -165,6 +166,7 @@ Exemptions apply only to the requirement; the other rules still hold.
 | `allow-empty`        | Whether an added changeset that releases no package satisfies the requirement                   | false    | `false`                |
 | `allow-changed`      | Whether a changeset of the base that is only changed satisfies the requirement                  | false    | `false`                |
 | `forbid-consumed`    | Whether changesets that a release consumed already are violations                               | false    | `true`                 |
+| `consumed-match`     | How a consumed changeset is recognized: `contents` by path and contents, `path` by path alone   | false    | `contents`             |
 | `released-branches`  | Base branches that must have no unreleased changesets, one pattern per line; empty to turn off  | false    | the default branch     |
 | `fail-on-violations` | Whether a violation fails the action; otherwise it warns                                        | false    | `true`                 |
 
@@ -211,13 +213,17 @@ bundled through
   stacked branch does not describe a new change.  
   Invalid and consumed changesets never count. A changeset that releases no
   package, such as an empty one, counts only with `allow-empty`.
-- **Not consumed:** an added changeset whose path was deleted in the history of
-  the base was released already; it comes back, for example, when a stacked
-  branch merges or is rebased after the branch below it was released.  
+- **Not consumed:** an added changeset that was deleted with the same path and
+  content in the history of the base was released already; it comes back, for
+  example, when a stacked branch merges or is rebased after the branch below it
+  was released.  
   Releasing it again would repeat its changes in the changelog.  
   A changeset that only the branch itself deleted and added again is not
-  consumed. Without a base, the pending changesets are checked against the
-  history of `HEAD`.
+  consumed, nor a new changeset that reuses the name of a released one with
+  another text.  
+  With `consumed-match: path`, the path alone decides: a text changed after the
+  release is recognized too, but every reused name counts as consumed. Without a
+  base, the pending changesets are checked against the history of `HEAD`.
 - **Released base:** a pull request or merge group to a branch in
   `released-branches` must not merge on top of unreleased changesets: the last
   merge is then not released yet, and both would be released together.  
@@ -267,9 +273,10 @@ The job needs `contents: read` for the checkout.
   `fetch-depth: 0`. A shallow clone without the merge base fails with a clear
   message.
 - It reads the working tree: changes made by earlier steps count.
-- Consumed changesets are found by their path: a changeset that comes back under
-  a new name is not recognized, and a new changeset that reuses the name of a
-  released one is reported as consumed.
+- Consumed changesets are found by their path and contents: a changeset that
+  comes back under a new name, or with a text changed after the release, is not
+  recognized; `consumed-match: path` recognizes changed texts but reports every
+  reused name.
 - It does not check whether every changed package is released, only whether the
   added changesets release anything.
 - Workspaces are detected with

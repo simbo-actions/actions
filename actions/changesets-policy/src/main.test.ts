@@ -28,6 +28,7 @@ const inputs: ParsedActionInputs = {
   allowEmpty: false,
   allowChanged: false,
   forbidConsumed: true,
+  consumedMatch: 'contents',
   releasedBranches: ['main'],
   failOnViolations: true,
 };

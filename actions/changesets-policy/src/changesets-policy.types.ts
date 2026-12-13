@@ -1,4 +1,4 @@
-import type { ChangesetStatus, PackageRequiringChangesets } from '@simbo/changesets-utils';
+import type { ChangesetStatus, ConsumedChangesetMatch, PackageRequiringChangesets } from '@simbo/changesets-utils';
 
 import type { REQUIRE_MODES } from './changesets-policy-constants.js';
 
@@ -62,6 +62,11 @@ export interface ParsedActionInputs {
    * Whether consumed changesets violate the policy.
    */
   forbidConsumed: boolean;
+
+  /**
+   * How a consumed changeset is recognized: by its path and contents, or by its path alone.
+   */
+  consumedMatch: ConsumedChangesetMatch;
 
   /**
    * The patterns of base branches that must have no unreleased changesets.

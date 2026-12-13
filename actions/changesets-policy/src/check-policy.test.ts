@@ -52,6 +52,7 @@ function inputs(overrides: Partial<ParsedActionInputs> = {}): ParsedActionInputs
     allowEmpty: false,
     allowChanged: false,
     forbidConsumed: true,
+    consumedMatch: 'contents',
     releasedBranches: ['main'],
     failOnViolations: true,
     ...overrides,
@@ -184,6 +185,18 @@ describe('checkPolicy', () => {
     await repo.commit('feature b, replayed with a', { '.changeset/fix-a.md': RELEASING, 'packages/a/src/b.ts': '' });
 
     expect((await checkPolicy(inputs(), noContext)).consumedFiles).toEqual(['.changeset/fix-a.md']);
+  });
+
+  it('does not report a new changeset that reuses the name of a released one', async () => {
+    await repo.commit('feature a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
+    await release('.changeset/fix-a.md');
+    base = await repo.git(['rev-parse', 'HEAD']);
+    await repo.commit('feature b', { 'packages/a/src/b.ts': '', '.changeset/fix-a.md': `${RELEASING}Another fix.\n` });
+
+    expect((await checkPolicy(inputs(), noContext)).consumedFiles).toEqual([]);
+    expect((await checkPolicy(inputs({ consumedMatch: 'path' }), noContext)).consumedFiles).toEqual([
+      '.changeset/fix-a.md',
+    ]);
   });
 
   it('does not report a changeset that only the branch itself deleted and added again', async () => {

@@ -1,7 +1,8 @@
 import { getInput } from '@actions/core';
+import type { ConsumedChangesetMatch } from '@simbo/changesets-utils';
 import { parseBoolean, parseList, parseOption } from '@simbo/github-actions-utils';
 
-import { REQUIRE_MODES } from './changesets-policy-constants.js';
+import { CONSUMED_MATCHES, REQUIRE_MODES } from './changesets-policy-constants.js';
 import type { ParsedActionInputs, RequireMode } from './changesets-policy.types.js';
 
 /**
@@ -20,6 +21,7 @@ export function parseActionInputs(): ParsedActionInputs {
     allowEmpty: parseBoolean('allow-empty', false),
     allowChanged: parseBoolean('allow-changed', false),
     forbidConsumed: parseBoolean('forbid-consumed', true),
+    consumedMatch: parseOption<ConsumedChangesetMatch>('consumed-match', CONSUMED_MATCHES, 'contents'),
     releasedBranches: parseList('released-branches'),
     failOnViolations: parseBoolean('fail-on-violations', true),
   };
