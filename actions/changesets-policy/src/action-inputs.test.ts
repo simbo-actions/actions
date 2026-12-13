@@ -26,7 +26,7 @@ describe('parseActionInputs', () => {
     vi.stubEnv('INPUT_WORKING-DIRECTORY', 'repo');
     vi.stubEnv('INPUT_BASE', 'origin/main');
     vi.stubEnv('INPUT_REQUIRE', 'Always');
-    vi.stubEnv('INPUT_EXEMPT-AUTHORS', 'dependabot[bot]\n\n  renovate[bot]  \n');
+    vi.stubEnv('INPUT_EXEMPT-AUTHORS', 'dependabot[bot]\r\n\n  renovate[bot]  \r');
     vi.stubEnv('INPUT_EXEMPT-LABELS', 'no-release');
     vi.stubEnv('INPUT_ALLOW-EMPTY', 'true');
     vi.stubEnv('INPUT_ALLOW-CHANGED', 'true');

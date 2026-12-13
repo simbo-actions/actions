@@ -1,5 +1,5 @@
-import { getInput, getMultilineInput } from '@actions/core';
-import { parseBoolean, parseOption } from '@simbo/github-actions-utils';
+import { getInput } from '@actions/core';
+import { parseBoolean, parseList, parseOption } from '@simbo/github-actions-utils';
 
 import { REQUIRE_MODES } from './changesets-policy-constants.js';
 import type { ParsedActionInputs, RequireMode } from './changesets-policy.types.js';
@@ -15,12 +15,12 @@ export function parseActionInputs(): ParsedActionInputs {
     workingDirectory: getInput('working-directory') || '.',
     base: getInput('base'),
     require: parseOption<RequireMode>('require', REQUIRE_MODES, 'changed-packages'),
-    exemptAuthors: getMultilineInput('exempt-authors'),
-    exemptLabels: getMultilineInput('exempt-labels'),
+    exemptAuthors: parseList('exempt-authors'),
+    exemptLabels: parseList('exempt-labels'),
     allowEmpty: parseBoolean('allow-empty', false),
     allowChanged: parseBoolean('allow-changed', false),
     forbidConsumed: parseBoolean('forbid-consumed', true),
-    releasedBranches: getMultilineInput('released-branches'),
+    releasedBranches: parseList('released-branches'),
     failOnViolations: parseBoolean('fail-on-violations', true),
   };
 }
