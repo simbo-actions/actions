@@ -166,13 +166,13 @@ license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
 
 [[PackageOverrides]]
-name = "@simbo/github-repository"
+name = "@simbo/github-tags"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
 
 [[PackageOverrides]]
-name = "@simbo/github-tags"
+name = "@simbo/github-utils"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
