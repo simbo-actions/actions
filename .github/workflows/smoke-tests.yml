@@ -952,6 +952,112 @@ jobs:
 
   # Creates the sandbox if it is missing; the app simbo-actions-sandbox is
   # installed only on the sandbox and cannot create it.
+  verify-release-assets:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # A public, immutable release of this organization with an annotated tag:
+      # SHA256SUMS and one archive. It must stay; immutable releases cannot be
+      # changed.
+      - name: 📥 Verify All Assets
+        id: all
+        uses: ./smoke/actions/verify-release-assets
+        with:
+          repository: simbo-actions/staged-release
+          tag: v1.0.8
+          expected-release-id: '468275684'
+          require-immutable: true
+
+      - name: 📥 Verify Only the Archive
+        id: archive
+        uses: ./smoke/actions/verify-release-assets
+        with:
+          repository: simbo-actions/staged-release
+          tag: refs/tags/v1.0.8
+          assets: '*.tar.gz'
+          directory: archive
+
+      - name: 🔍 Verify Results
+        env:
+          ALL: >-
+            ${{ steps.all.outputs.release-id }} ${{ steps.all.outputs.tag }}
+            ${{ steps.all.outputs.immutable }} ${{ steps.all.outputs.commit }}
+            ${{ steps.all.outputs.url }}
+          ALL_FILES: ${{ steps.all.outputs.files }}
+          ALL_DIRECTORY: ${{ steps.all.outputs.directory }}
+          ARCHIVE_TAG: ${{ steps.archive.outputs.tag }}
+          ARCHIVE_FILES: ${{ steps.archive.outputs.files }}
+          ARCHIVE_DIRECTORY: ${{ steps.archive.outputs.directory }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'release' "$ALL" \
+            '468275684 v1.0.8 true b1c5e18e0e8cfa6a79ab99ada45b87706356b99b https://github.com/simbo-actions/staged-release/releases/tag/v1.0.8'
+          expect 'all files' "$(jq -r 'map(.name) | join(" ")' <<< "$ALL_FILES")" 'SHA256SUMS staged-release-v1.0.8.tar.gz'
+          expect 'default directory' "$(dirname "$ALL_DIRECTORY")" "$(realpath "$RUNNER_TEMP")"
+          expect 'tag without refs/tags/' "$ARCHIVE_TAG" 'v1.0.8'
+          expect 'archive files' "$(jq -r 'map(.name) | join(" ")' <<< "$ARCHIVE_FILES")" 'staged-release-v1.0.8.tar.gz'
+          expect 'archive directory' "$ARCHIVE_DIRECTORY" "$(realpath "$GITHUB_WORKSPACE")/archive"
+          expect 'checksums file downloaded' "$(find "$ARCHIVE_DIRECTORY" -mindepth 1 -printf '%f\n' | LC_ALL=C sort | xargs)" \
+            'SHA256SUMS staged-release-v1.0.8.tar.gz'
+          for directory in "$ALL_DIRECTORY" "$ARCHIVE_DIRECTORY"; do
+            (cd "$directory" && sha256sum --check --strict SHA256SUMS) || failed=1
+          done
+          exit "$failed"
+
+      # Runs the bundle directly and captures its output, so that the error
+      # messages are checked without adding error annotations to a passing job.
+      - name: 🔍 Verify Error Messages
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          bundle=smoke/actions/verify-release-assets/dist/index.js
+          failed=0
+          expect_error() {
+            local output status=0
+            output="$(env INPUT_TOKEN="$TOKEN" INPUT_REPOSITORY=simbo-actions/staged-release \
+              'INPUT_CHECKSUMS-FILE=SHA256SUMS' "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
+              echo "✅ $1"
+            else
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
+              failed=1
+            fi
+          }
+
+          expect_error 'tag without release' \
+            'No published release for the tag "v0.0.0" in simbo-actions/staged-release.' \
+            INPUT_TAG=v0.0.0
+          expect_error 'another release ID' \
+            'The release of "v1.0.8" in simbo-actions/staged-release has the ID 468275684, expected 1:' \
+            INPUT_TAG=v1.0.8 'INPUT_EXPECTED-RELEASE-ID=1'
+          expect_error 'pattern without match' \
+            'No asset of the release of "v1.0.8" in simbo-actions/staged-release matches "*.zip".' \
+            INPUT_TAG=v1.0.8 'INPUT_ASSETS=*.zip'
+          expect_error 'missing checksums file' \
+            'The release of "v1.0.8" in simbo-actions/staged-release has no asset "SHA512SUMS".' \
+            INPUT_TAG=v1.0.8 'INPUT_CHECKSUMS-FILE=SHA512SUMS'
+          exit "$failed"
+
   sandbox:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

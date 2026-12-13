@@ -58,7 +58,7 @@ cannot.
 
 <!-- PACKAGES -->
 
-There are currently _**11**_ GitHub Actions in this organization.
+There are currently _**12**_ GitHub Actions in this organization.
 
 ---
 
@@ -219,6 +219,22 @@ Latest Version: `1.0.17`
 [README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 
 [CHANGELOG.md](https://github.com/simbo-actions/staged-release/blob/main/CHANGELOG.md)  • 
 [Releases](https://github.com/simbo-actions/staged-release/releases)
+
+---
+
+### Verify Release Assets
+
+> A GitHub Action to download the assets of a published GitHub release, verified
+> against GitHub's digests and SHA256SUMS.
+
+⚙️ **`simbo-actions/verify-release-assets@<SHA> # v0.0.0`**
+
+Latest Version: `0.0.0`
+
+[Repository](https://github.com/simbo-actions/verify-release-assets)  • 
+[README.md](https://github.com/simbo-actions/verify-release-assets/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/verify-release-assets/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/verify-release-assets/releases)
 
 ---
 

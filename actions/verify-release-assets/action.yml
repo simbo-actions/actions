@@ -1,0 +1,78 @@
+name: Verify Release Assets
+
+description: "A GitHub Action to download the assets of a published GitHub release, verified against GitHub's digests and SHA256SUMS."
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  token:
+    description: >
+      The token for the GitHub API. Any token works for public repositories;
+      private ones need "contents: read".
+    required: false
+    default: ${{ github.token }}
+  repository:
+    description: The repository of the release, in the format "owner/repo".
+    required: false
+    default: ${{ github.repository }}
+  tag:
+    description: The tag of the release; a leading "refs/tags/" is removed.
+    required: false
+    default: ${{ github.ref_name }}
+  assets:
+    description: >
+      The assets to download, one name or glob pattern per line. Every pattern
+      must match at least one asset. Empty downloads all assets.
+    required: false
+    default: ''
+  directory:
+    description: >
+      The directory to download into, inside the workspace or the temporary
+      directory of the runner. Empty creates a new directory in the temporary
+      directory of the runner.
+    required: false
+    default: ''
+  checksums-file:
+    description: >
+      The asset with the SHA-256 checksums, in the format of "sha256sum". Empty
+      turns the check off.
+    required: false
+    default: SHA256SUMS
+  allow-prerelease:
+    description: Whether to accept a prerelease.
+    required: false
+    default: 'false'
+  expected-release-id:
+    description: >
+      Fail unless the release has this ID. Defaults to the release of the
+      "release" event; empty for other events, which turns the check off.
+    required: false
+    default: ${{ github.event.release.id }}
+  require-immutable:
+    description: Whether to fail unless the release is immutable.
+    required: false
+    default: 'false'
+
+outputs:
+  release-id:
+    description: The ID of the release.
+  tag:
+    description: The tag of the release.
+  url:
+    description: The URL of the release page.
+  commit:
+    description: The SHA of the commit the tag points to.
+  immutable:
+    description: Whether the release is immutable, "true" or "false".
+  directory:
+    description: The absolute path of the directory with the downloaded files.
+  files:
+    description: 'The downloaded assets as JSON: [{"name": ..., "path": ..., "size": ..., "sha256": ...}].'
+
+runs:
+  using: node24
+  main: dist/index.js
