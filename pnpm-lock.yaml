@@ -269,8 +269,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -309,8 +309,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -358,8 +358,8 @@ importers:
         specifier: ^1.0.6
         version: 1.0.6
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -404,8 +404,8 @@ importers:
         specifier: ^1.0.6
         version: 1.0.6
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -450,8 +450,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -490,8 +490,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -551,8 +551,8 @@ importers:
         specifier: ^1.0.6
         version: 1.0.6
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -591,8 +591,8 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.16.0(jiti@2.6.1))(typescript@6.0.3)
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -661,8 +661,8 @@ importers:
         specifier: ^1.0.6
         version: 1.0.6
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -707,8 +707,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -771,8 +771,8 @@ importers:
         specifier: ^1.0.6
         version: 1.0.6
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
-        version: 3.0.3(rollup@4.70.2)(typescript@6.0.3)
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
         version: 5.0.1(typescript@6.0.3)
@@ -1980,8 +1980,8 @@ packages:
     resolution: {integrity: sha512-JEh9v3NYuRgX/39ec4p9ruOt0/Tw9oCUJ/LX9D8O13bxD6euFOYWAnvEwcwzox6yeeCSQM5rRdior9bj9QkOOQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/rollup-github-actions-config@3.0.3':
-    resolution: {integrity: sha512-tDu+4yAqccrCXDfru2Z62w9Kf5qY049Gye8zLQ6uQWkFjBmM6qGb9P84paxtyXsX4up5T+/zIfp9D0P8jWCuDQ==}
+  '@simbo/rollup-github-actions-config@3.0.4':
+    resolution: {integrity: sha512-JDjN3EssjfACBHSIK6QcOQStfdX/2MelmQQjgZv6Xc2K7u9QMEt04ILngZGEe+b3OrYzYbggMdSMfHRWaB1vng==}
     engines: {node: ^24.15.0 || >=26.0.0}
     peerDependencies:
       rollup: ^4.15.0
@@ -4787,7 +4787,7 @@ snapshots:
       '@simbo/git-refs': 1.1.0
       semver: 7.8.6
 
-  '@simbo/rollup-github-actions-config@3.0.3(rollup@4.70.2)(typescript@6.0.3)':
+  '@simbo/rollup-github-actions-config@3.0.4(rollup@4.70.2)(typescript@6.0.3)':
     dependencies:
       '@rollup/plugin-commonjs': 29.1.0(rollup@4.70.2)
       '@rollup/plugin-json': 6.2.0(rollup@4.70.2)

@@ -34,7 +34,7 @@
   "devDependencies": {
     "@simbo/eslint-config": "^7.0.2",
     "@simbo/git-fixture": "^1.0.6",
-    "@simbo/rollup-github-actions-config": "^3.0.3",
+    "@simbo/rollup-github-actions-config": "^3.0.4",
     "@simbo/tsconfig": "^5.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
