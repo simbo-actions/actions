@@ -1,26 +1,7 @@
 import { summary } from '@actions/core';
-import { code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
+import { code, escapeHtml, formatSize, headerRow, statusLine } from '@simbo/github-actions-report';
 
 import type { UploadedAsset } from './staged-release.types.js';
-
-/**
- * Bytes per kibibyte, for asset sizes.
- */
-const BYTES_PER_KIB = 1024;
-
-/**
- * Formats a file size.
- *
- * @param bytes - The size in bytes.
- * @returns For example `512 B`, `3.4 KiB`, or `1.2 MiB`.
- */
-export function formatSize(bytes: number): string {
-  if (bytes < BYTES_PER_KIB) {
-    return `${bytes} B`;
-  }
-  const kib = bytes / BYTES_PER_KIB;
-  return kib < BYTES_PER_KIB ? `${kib.toFixed(1)} KiB` : `${(kib / BYTES_PER_KIB).toFixed(1)} MiB`;
-}
 
 /**
  * Writes the result to the job summary: the release with its state, and the

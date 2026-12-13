@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { formatSize, writeSummary } from './summary.js';
+import { writeSummary } from './summary.js';
 
 const summary = vi.hoisted(() => {
   const fake = { addHeading: vi.fn(), addRaw: vi.fn(), addTable: vi.fn(), write: vi.fn() };
@@ -20,14 +20,6 @@ const params = {
   labels: ['latest'],
   assets: [{ name: 'a.tar.gz', size: 3584, url: 'https://download' }],
 };
-
-describe('formatSize', () => {
-  it('formats bytes, kibibytes, and mebibytes', () => {
-    expect(formatSize(512)).toBe('512 B');
-    expect(formatSize(3584)).toBe('3.5 KiB');
-    expect(formatSize(1_258_291)).toBe('1.2 MiB');
-  });
-});
 
 describe('writeSummary', () => {
   beforeEach(() => {
