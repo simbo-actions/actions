@@ -1,5 +1,13 @@
 # changelog
 
+## 0.2.42
+
+### Patch Changes
+
+- 57fc424: Update `@simbo/rollup-github-actions-config` to ^3.0.4, which
+  suppresses the warnings about top-level `this` in `@actions/*` packages during
+  builds.
+
 ## 0.2.41
 
 ### Patch Changes
