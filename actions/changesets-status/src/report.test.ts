@@ -17,6 +17,8 @@ vi.mock('@actions/core', () => ({ error: vi.fn(), summary, warning: vi.fn() }));
 const empty: ChangesetStatus = {
   rootDir: '/work',
   files: [],
+  added: [],
+  changed: [],
   problems: [],
   releases: [],
   releasing: false,
@@ -26,6 +28,8 @@ const empty: ChangesetStatus = {
 const releasing: ChangesetStatus = {
   rootDir: '/work',
   files: ['.changeset/brave-cats.md'],
+  added: ['.changeset/brave-cats.md'],
+  changed: [],
   problems: [],
   releases: [
     {
@@ -45,6 +49,7 @@ const releasing: ChangesetStatus = {
 const broken: ChangesetStatus = {
   ...empty,
   files: ['.changeset/broken.md'],
+  added: ['.changeset/broken.md'],
   problems: [
     { file: '.changeset/broken.md', message: 'Invalid <front matter>' },
     { message: 'Something without a file' },
