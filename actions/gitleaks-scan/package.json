@@ -27,11 +27,11 @@
     "@actions/core": "^3.0.1",
     "@actions/exec": "^3.0.0",
     "@simbo/accessible": "^3.2.0",
-    "@simbo/git-repository": "^2.3.0",
+    "@simbo/git-repository": "^2.5.0",
     "@simbo/github-actions-report": "^1.2.0",
-    "@simbo/github-actions-tool-install": "^1.0.1",
+    "@simbo/github-actions-tool-install": "^1.1.0",
     "@simbo/github-actions-utils": "^2.0.0",
-    "@simbo/github-event-commits": "^1.0.9",
+    "@simbo/github-event-commits": "^1.0.11",
     "@simbo/plural": "^3.1.0",
     "@simbo/sarif": "^1.0.1"
   },
@@ -41,7 +41,7 @@
     "@simbo/rollup-github-actions-config": "^3.0.4",
     "@simbo/tsconfig": "^5.0.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "rollup": "^4.70.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
