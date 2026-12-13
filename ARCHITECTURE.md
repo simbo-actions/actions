@@ -110,7 +110,14 @@ The release and publish workflows use the published actions of this
 organization, pinned by SHA: [`signed-commit`](actions/signed-commit/README.md),
 [`apply-repository-settings`](actions/apply-repository-settings/README.md),
 [`staged-release`](actions/staged-release/README.md), and
-[`floating-version-tags`](actions/floating-version-tags/README.md).  
+[`floating-version-tags`](actions/floating-version-tags/README.md); their jobs
+without credentials use [`version-bumps`](actions/version-bumps/README.md),
+[`parse-release-tag`](actions/parse-release-tag/README.md), and
+[`changelog-section`](actions/changelog-section/README.md). The checks use
+[`gitleaks-scan`](actions/gitleaks-scan/README.md),
+[`changesets-required`](actions/changesets-required/README.md), and
+[`changesets-status`](actions/changesets-status/README.md), so that a pull
+request cannot change the checks it is tested by.  
 A new version reaches the release process through a Dependabot pull request that
 a maintainer reviews, like any other dependency.
 

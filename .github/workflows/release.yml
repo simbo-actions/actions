@@ -56,7 +56,7 @@ jobs:
       contents: read
     outputs:
       base-sha: ${{ steps.patch.outputs.base-sha }}
-      packages: ${{ steps.bumped-packages.outputs.packages }}
+      packages: ${{ steps.bumped-packages.outputs.tags }}
     steps:
       - name: 🛎️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,39 +107,14 @@ jobs:
           # Update the versions in the list of actions in the organization profile
           pnpm run actions-list
 
+      # The published action, pinned by SHA, so that the change it releases
+      # cannot change how its tags are found.
       - name: 🧾 Collect Bumped Packages
         id: bumped-packages
-        run: |
-          set -euo pipefail
-
-          # Get the names of changes files
-          changedFiles=$(git diff --name-only HEAD)
-
-          # Initialize an array of package versions for release
-          packages=()
-
-          # Loop through the changed files and check for package.json files.
-          # Check if the package.json has a version change, extract the package folder name and version.
-          # Join them with a slash and add it to the released packages list.
-          for file in $changedFiles; do
-            if [[ "$file" =~ ^(actions/[^/]+|changelog)/package\.json$ ]]; then
-              oldVersion=$(git show HEAD:"$file" | jq -r .version 2>/dev/null || echo)
-              newVersion=$(jq -r .version "$file")
-              if [[ -n "$oldVersion" && -n "$newVersion" && "$oldVersion" != "$newVersion" ]]; then
-                packageName=$(jq -r .name "$file")
-                packages+=("${packageName}/v${newVersion}")
-              fi
-            fi
-          done
-
-          # Fail if no packages are found
-          if [[ ${#packages[@]} -eq 0 ]]; then
-            echo "::error title=No Packages Found::No packages were found to release."
-            exit 1
-          fi
-
-          # Output the packages
-          echo "packages=${packages[*]}" >> "$GITHUB_OUTPUT"
+        uses: simbo-actions/version-bumps@c168a96c89bb93d275e319842cfb2361e7860704 # v1.0.0
+        with:
+          tag-format: '{name}/v{version}'
+          allow-prerelease: true
 
       - name: 🩹 Create Release Patch
         id: patch

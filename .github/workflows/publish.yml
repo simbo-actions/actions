@@ -37,44 +37,24 @@ jobs:
     permissions:
       contents: read
     outputs:
-      package: ${{ steps.options.outputs.package }}
-      version: ${{ steps.options.outputs.version }}
-      tag: ${{ steps.options.outputs.tag }}
-      repository: ${{ steps.options.outputs.repository }}
+      package: ${{ steps.tag.outputs.name }}
+      version: ${{ steps.tag.outputs.version }}
+      tag: v${{ steps.tag.outputs.version }}
+      repository: ${{ github.repository_owner }}/${{ steps.tag.outputs.name }}
       description: ${{ steps.content.outputs.description }}
     steps:
-      - name: 🔍 Parse Options
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        id: options
-        env:
-          OWNER: ${{ github.repository_owner }}
-          REF_NAME: ${{ github.ref_name }}
+      - name: 🔍 Parse Release Tag
+        id: tag
+        uses: simbo-actions/parse-release-tag@0afe686749f5cf6815f1a4768bbe72bdb648de2e # v1.0.4
         with:
-          script: |
-            const ref = process.env.REF_NAME.trim();
-            const [package, version = ''] = ref.split('/v');
-
-            if (!/^[\w-]+$/.test(package) || package === 'changelog') {
-              throw new Error(`Invalid package name: "${package}"`);
-            }
-            if (!/^\d+\.\d+\.\d+(-.+)?$/.test(version)) {
-              throw new Error(`Invalid version: "${version}"`);
-            }
-            if (ref !== `${package}/v${version}`) {
-              throw new Error(`Invalid ref: "${ref}" (expected: "${package}/v${version}")`);
-            }
-
-            core.setOutput('package', package);
-            core.setOutput('version', version);
-            core.setOutput('ref', ref);
-            core.setOutput('tag', `v${version}`);
-            core.setOutput('repository', `${process.env.OWNER}/${package}`);
+          tag-format: '{name}/v{version}'
+          allow-prerelease: true
 
       - name: 🛎️ Checkout Monorepo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: monorepo
-          ref: refs/tags/${{ steps.options.outputs.ref }}
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
           persist-credentials: false
 
       - name: 📦 Install pnpm, Node.js, and Dependencies
@@ -87,21 +67,21 @@ jobs:
       - name: 👷 Build
         working-directory: monorepo
         env:
-          PACKAGE: ${{ steps.options.outputs.package }}
+          PACKAGE: ${{ steps.tag.outputs.name }}
         run: pnpm exec turbo run build --filter="$PACKAGE"
 
       - name: 🎁 Bundle
         working-directory: monorepo
         env:
-          PACKAGE: ${{ steps.options.outputs.package }}
+          PACKAGE: ${{ steps.tag.outputs.name }}
         run: pnpm run --filter "$PACKAGE" --if-present bundle
 
       - name: 🧩 Assemble Release Content
         id: content
         env:
-          FROM: monorepo/actions/${{ steps.options.outputs.package }}
-          PACKAGE: ${{ steps.options.outputs.package }}
-          VERSION: ${{ steps.options.outputs.version }}
+          FROM: monorepo/actions/${{ steps.tag.outputs.name }}
+          PACKAGE: ${{ steps.tag.outputs.name }}
+          VERSION: ${{ steps.tag.outputs.version }}
         run: |
           set -euo pipefail
 
@@ -112,7 +92,6 @@ jobs:
 
           content=release/content
           assets=release/assets
-          notes=release/notes.md
           mkdir -p "$content" "$assets"
 
           # Copy distribution artifacts
@@ -132,17 +111,6 @@ jobs:
           tar --create --gzip --file "${assets}/${archive}" --directory "$content" --sort=name --owner=0 --group=0 --numeric-owner .
           (cd "$assets" && sha256sum "$archive" > SHA256SUMS)
 
-          # Extract the release notes of this version from the changelog
-          awk -v version="$VERSION" '
-            $0 ~ "^## " version "$" { found = 1; next }
-            found && /^## / { exit }
-            found { print }
-          ' "${FROM}/CHANGELOG.md" > "$notes"
-          if [[ ! -s "$notes" ]]; then
-            echo "::error title=Missing Release Notes::No changelog section found for version ${VERSION}."
-            exit 1
-          fi
-
           # The description may contain any characters; a random delimiter keeps the
           # output intact.
           delimiter="EOF_$(openssl rand -hex 16)"
@@ -152,8 +120,21 @@ jobs:
             echo "${delimiter}"
           } >> "$GITHUB_OUTPUT"
 
-      - name: 🧰 Add Settings
-        run: cp monorepo/.github/managed-repository-settings.yml release/
+      - name: 📝 Read Release Notes
+        id: notes
+        uses: simbo-actions/changelog-section@3fd63a56c917f45cd6aca5b931f21345639338ea # v1.0.5
+        with:
+          version: ${{ steps.tag.outputs.version }}
+          file: monorepo/actions/${{ steps.tag.outputs.name }}/CHANGELOG.md
+          heading-level: 2
+
+      - name: 🧰 Add Settings and Release Notes
+        env:
+          NOTES: ${{ steps.notes.outputs.body-file }}
+        run: |
+          set -euo pipefail
+          cp monorepo/.github/managed-repository-settings.yml release/
+          cp "$NOTES" release/notes.md
 
       - name: 📤 Upload Release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
