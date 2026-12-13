@@ -42,8 +42,10 @@ const passed: PolicyResult = {
     countingFiles: ['.changeset/fix.md'],
     releasing: true,
   },
+  consumedChecked: true,
   consumedFiles: [],
   unreleasedBaseFiles: [],
+  baseProblems: 0,
   releasedBranch: 'main',
   violations: [],
 };
@@ -171,5 +173,14 @@ describe('writeSummary', () => {
       'Not checked for this base.',
     ]);
     expect(summary.addTable).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports consumed changesets and the base as not checked when they cannot be', async () => {
+    await writeSummary({ ...passed, consumedChecked: false, baseProblems: 2 }, true);
+    const [rules] = summary.addTable.mock.calls.map(([rows]) => rows as unknown[][]);
+    expect(rules.slice(3)).toEqual([
+      ['ℹ️ Not consumed', 'Not checked: "forbid-consumed" is off.'],
+      ['ℹ️ Released base', 'Not checked: <code>main</code> has 2 invalid changesets.'],
+    ]);
   });
 });

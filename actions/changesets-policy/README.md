@@ -42,16 +42,20 @@ For a single part of this, use
 2. Reads all changesets and checks them, `.changeset/config.json`, and
    `.changeset/pre.json`; with a base, it also tells apart the changesets added
    since the merge base and those that exist on the base and are changed.
-3. Finds consumed changesets: those whose path was deleted in the history of
-   `HEAD` or the base, as `changeset version` does, or, in pre mode, that
-   `.changeset/pre.json` of the base lists.
-4. With a base, decides whether a changeset is required, with the rule of
-   `changeset status` and the exemptions, and whether a valid, unconsumed, added
-   changeset satisfies it.
+3. Finds consumed changesets: with a base, added changesets whose path was
+   deleted in the history of the base, as `changeset version` does; without a
+   base, pending changesets whose path was deleted in the history of `HEAD`; in
+   pre mode also those that `.changeset/pre.json` lists.
+4. With a base, decides whether a changeset is required, with the exemptions
+   first and then the rule of `changeset status`, and whether a valid,
+   unconsumed, added changeset satisfies it.
 5. If the base branch matches `released-branches`, reads the changesets of the
-   base and finds those that `changeset version` would consume.
-6. Sets the outputs, annotates every violation, writes the job summary, and
-   fails if there is a violation, unless `fail-on-violations` is `false`.
+   base and finds those that `changeset version` would consume and that still
+   exist in the working tree.
+
+Steps 3 to 5 run in parallel. 6. Sets the outputs, annotates every violation,
+writes the job summary, and fails if there is a violation, unless
+`fail-on-violations` is `false`.
 
 ## Usage
 
@@ -207,21 +211,27 @@ bundled through
   stacked branch does not describe a new change.  
   Invalid and consumed changesets never count. A changeset that releases no
   package, such as an empty one, counts only with `allow-empty`.
-- **Not consumed:** a changeset whose path was deleted in the history of `HEAD`
-  or the base was released already; it comes back, for example, when a stacked
-  branch merges after the branch below it was released.  
+- **Not consumed:** an added changeset whose path was deleted in the history of
+  the base was released already; it comes back, for example, when a stacked
+  branch merges or is rebased after the branch below it was released.  
   Releasing it again would repeat its changes in the changelog.  
-  Without a base, the pending changesets are checked against the history of
-  `HEAD`.
+  A changeset that only the branch itself deleted and added again is not
+  consumed. Without a base, the pending changesets are checked against the
+  history of `HEAD`.
 - **Released base:** a pull request or merge group to a branch in
   `released-branches` must not merge on top of unreleased changesets: the last
   merge is then not released yet, and both would be released together.  
   The check passes once the branch is updated after the release.  
-  Invalid changesets on the base do not count here, so that a pull request can
-  fix them; the rule "Valid" reports them.  
+  A pull request that deletes the unreleased changesets, such as a version pull
+  request of Changesets, releases them and passes.  
+  If the base has invalid changesets, the base is not checked, so that a pull
+  request can fix them; the rule "Valid" reports them, and the job summary shows
+  the rule as not checked.  
   In patterns, `*` matches within a path segment and `**` across segments.
 - **Exemptions:** both the pull request author and the actor of the run must be
-  listed in `exempt-authors`; exemptions apply only to the requirement.
+  listed in `exempt-authors`; exemptions apply only to the requirement. With
+  `require: never` or an exemption, the changed packages are not read, so the
+  job summary does not list them.
 
 ## Token and Permissions
 
@@ -258,7 +268,8 @@ The job needs `contents: read` for the checkout.
   message.
 - It reads the working tree: changes made by earlier steps count.
 - Consumed changesets are found by their path: a changeset that comes back under
-  a new name is not recognized.
+  a new name is not recognized, and a new changeset that reuses the name of a
+  released one is reported as consumed.
 - It does not check whether every changed package is released, only whether the
   added changesets release anything.
 - Workspaces are detected with

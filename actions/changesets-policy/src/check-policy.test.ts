@@ -177,6 +177,26 @@ describe('checkPolicy', () => {
     expect((await checkPolicy(inputs({ base: 'released', forbidConsumed: false }), noContext)).violations).toEqual([]);
   });
 
+  it('reports a consumed changeset of a stacked branch rebased onto the release', async () => {
+    await repo.commit('feature a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
+    await release('.changeset/fix-a.md');
+    base = await repo.git(['rev-parse', 'HEAD']);
+    await repo.commit('feature b, replayed with a', { '.changeset/fix-a.md': RELEASING, 'packages/a/src/b.ts': '' });
+
+    expect((await checkPolicy(inputs(), noContext)).consumedFiles).toEqual(['.changeset/fix-a.md']);
+  });
+
+  it('does not report a changeset that only the branch itself deleted and added again', async () => {
+    await repo.commit('feature a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
+    await repo.git(['rm', '--quiet', '.changeset/fix-a.md']);
+    await repo.git(['commit', '--quiet', '-m', 'drop changeset']);
+    await repo.commit('add it again', { '.changeset/fix-a.md': RELEASING });
+
+    const result = await checkPolicy(inputs(), noContext);
+    expect(result.consumedFiles).toEqual([]);
+    expect(result.violations).toEqual([]);
+  });
+
   it('checks only validity and consumed changesets without a base', async () => {
     await repo.commit('feature a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
     await release('.changeset/fix-a.md');
@@ -214,6 +234,17 @@ describe('checkPolicy', () => {
 
     const result = await checkPolicy(inputs(), { ...noContext, baseBranch: 'main' });
     expect(result.unreleasedBaseFiles).toEqual([]);
+    expect(result.baseProblems).toBe(1);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('lets a pull request release the unreleased changesets of the base', async () => {
+    await repo.commit('merged before', { ...CHANGE_A, '.changeset/previous.md': RELEASING });
+    base = await repo.git(['rev-parse', 'HEAD']);
+    await release('.changeset/previous.md');
+
+    const result = await checkPolicy(inputs(), { ...noContext, baseBranch: 'main' });
+    expect(result.unreleasedBaseFiles).toEqual([]);
     expect(result.violations).toEqual([]);
   });
 
@@ -234,18 +265,18 @@ describe('checkPolicy', () => {
     });
   });
 
-  it('requires no changeset with "never" or an exemption, but names the changed packages', async () => {
+  it('requires no changeset with "never" or an exemption, without reading the changed packages', async () => {
     await repo.commit('change a', CHANGE_A);
     expect((await checkPolicy(inputs({ require: 'never' }), noContext)).requirement).toMatchObject({
       required: false,
       reason: 'never',
-      packages: [{ name: 'a' }],
+      packages: [],
     });
     const labeled = { ...noContext, labels: ['no-release'] };
     expect((await checkPolicy(inputs({ require: 'always' }), labeled)).requirement).toMatchObject({
       required: false,
       reason: 'exempt-label',
-      packages: [{ name: 'a' }],
+      packages: [],
     });
   });
 });

@@ -77,6 +77,40 @@ function ruleRow(rule: string, ok: boolean | undefined, html: string, failing: b
 }
 
 /**
+ * Describes the result of the rule for consumed changesets.
+ *
+ * @param result - The result of the policy.
+ * @returns The HTML text.
+ */
+function consumedText(result: PolicyResult): string {
+  if (!result.consumedChecked) {
+    return 'Not checked: "forbid-consumed" is off.';
+  }
+  return result.consumedFiles.length === 0
+    ? 'No changeset was released before.'
+    : `Released before: ${result.consumedFiles.map(file => code(file)).join(', ')}.`;
+}
+
+/**
+ * Describes the result of the rule for a released base.
+ *
+ * @param result - The result of the policy.
+ * @returns The HTML text.
+ */
+function baseText(result: PolicyResult): string {
+  const { releasedBranch, baseProblems, unreleasedBaseFiles } = result;
+  if (!releasedBranch) {
+    return 'Not checked for this base.';
+  }
+  if (baseProblems > 0) {
+    return `Not checked: ${code(releasedBranch)} has ${plural(baseProblems, 'invalid changeset')}.`;
+  }
+  return unreleasedBaseFiles.length > 0
+    ? `${code(releasedBranch)} has ${plural(unreleasedBaseFiles.length, 'unreleased changeset')}.`
+    : `${code(releasedBranch)} has no unreleased changesets.`;
+}
+
+/**
  * Builds the table rows of all rules.
  *
  * @param result - The result of the policy.
@@ -93,10 +127,6 @@ function ruleRows(result: PolicyResult, failing: boolean): string[][] {
   const requirementText = requirement.required
     ? `Required (${REASONS[requirement.reason]}); ${requirement.satisfied ? 'added' : 'missing'}.`
     : `Not required: ${REASONS[requirement.reason]}.`;
-  const consumedFiles = result.consumedFiles.map(file => code(file)).join(', ');
-  const baseText = unreleased
-    ? `has ${plural(result.unreleasedBaseFiles.length, 'unreleased changeset')}`
-    : 'has no unreleased changesets';
 
   return [
     ruleRow(
@@ -111,16 +141,11 @@ function ruleRows(result: PolicyResult, failing: boolean): string[][] {
       escapeHtml(requirementText),
       failing,
     ),
-    ruleRow(
-      'Not consumed',
-      consumed === 0,
-      consumed === 0 ? 'No changeset was released before.' : `Released before: ${consumedFiles}.`,
-      failing,
-    ),
+    ruleRow('Not consumed', result.consumedChecked ? consumed === 0 : undefined, consumedText(result), failing),
     ruleRow(
       'Released base',
-      releasedBranch ? !unreleased : undefined,
-      releasedBranch ? `${code(releasedBranch)} ${baseText}.` : 'Not checked for this base.',
+      releasedBranch && result.baseProblems === 0 ? !unreleased : undefined,
+      baseText(result),
       failing,
     ),
   ];

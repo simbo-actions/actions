@@ -231,6 +231,49 @@ jobs:
           expect 'consumed changeset, no failure' "$CONSUMED_WARNING" 'success false'
           exit "$failed"
 
+      # The released base needs a pull request event with a base branch. This
+      # step runs the bundle directly with an event file of its own, so that the
+      # check of the base in a temporary worktree runs on a real runner.
+      - name: 🔍 Verify the Released Base
+        run: |
+          set -euo pipefail
+
+          git -C repo rm --quiet .changeset/add-index.md
+          printf '%s\n' '---' "'smoke-pkg': patch" '---' '' 'Merged, not released.' > repo/.changeset/unreleased.md
+          printf '%s\n' 'export const a = 2;' > repo/packages/smoke-pkg/index.ts
+          git -C repo add .
+          git -C repo commit --quiet --message 'feat: merge without a release'
+          printf '%s\n' '---' "'smoke-pkg': patch" '---' '' 'Next change.' > repo/.changeset/next.md
+          printf '%s\n' 'export const a = 3;' > repo/packages/smoke-pkg/index.ts
+          git -C repo add .
+          git -C repo commit --quiet --message 'feat: next change'
+          printf '%s\n' '{ "pull_request": { "base": { "ref": "main" }, "user": { "login": "smoke" }, "labels": [] } }' \
+            > event.json
+
+          bundle=smoke/actions/changesets-policy/dist/index.js
+          failed=0
+          check() {
+            local status=0 output_file
+            output_file="$(mktemp)"
+            env "GITHUB_EVENT_PATH=$PWD/event.json" "GITHUB_OUTPUT=$output_file" "GITHUB_STEP_SUMMARY=$(mktemp)" \
+              INPUT_WORKING-DIRECTORY=repo "INPUT_BASE=$2" INPUT_RELEASED-BRANCHES=main \
+              node "$bundle" > /dev/null || status=$?
+            local unreleased
+            unreleased="$(grep --quiet --fixed-strings '"rule":"unreleased-base"' "$output_file" && echo true || echo false)"
+            if [[ "$status $unreleased" == "$3" ]]; then
+              echo "✅ $1: $status $unreleased"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$status $unreleased\""
+              failed=1
+            fi
+          }
+
+          check 'unreleased base' HEAD~1 '1 true'
+          git -C repo rm --quiet .changeset/unreleased.md
+          git -C repo commit --quiet --message 'ci(release): smoke-pkg/v1.1.1'
+          check 'pull request that releases the base' HEAD~2 '0 false'
+          exit "$failed"
+
   changesets-status:
     needs: build
     permissions: {}

@@ -8,17 +8,19 @@ import type { Requirement } from './changesets-policy.types.js';
  * changeset and why the changesets there do not count.
  *
  * @param requirement - The requirement.
- * @param params - The changesets added or changed since the base.
- * @param params.added - The changeset files added since the base.
+ * @param params - The changesets that could count.
+ * @param params.candidates - The changeset files that count if they are valid and not consumed: added, and with "allow-changed" also changed.
  * @param params.changed - The changeset files that exist on the base and are changed.
  * @param params.allowChanged - Whether changed changesets count.
  * @returns The message.
  */
 export function missingMessage(
   requirement: Requirement,
-  params: { added: string[]; changed: string[]; allowChanged: boolean },
+  params: { candidates: string[]; changed: string[]; allowChanged: boolean },
 ): string {
-  const missing = requirement.countingFiles.length > 0 ? 'none that releases a package was added' : 'none was added';
+  const kind = params.allowChanged ? 'added or changed' : 'added';
+  const missing =
+    requirement.countingFiles.length > 0 ? `none that releases a package was ${kind}` : `none was ${kind}`;
   const lines =
     requirement.reason === 'always'
       ? [`A changeset is required for every change, but ${missing}.`]
@@ -28,7 +30,7 @@ export function missingMessage(
         ];
   if (requirement.countingFiles.length > 0) {
     lines.push(
-      `The added changesets release no package: ${requirement.countingFiles.join(', ')}. Name a package with a version type other than "none", or allow empty changesets.`,
+      `These changesets release no package: ${requirement.countingFiles.join(', ')}. Name a package with a version type other than "none", or allow empty changesets.`,
     );
   }
   if (!params.allowChanged && params.changed.length > 0) {
@@ -36,7 +38,7 @@ export function missingMessage(
       `Changesets that exist on the base and are only changed do not count: ${params.changed.join(', ')}. Add a new changeset.`,
     );
   }
-  const ignored = params.added.filter(file => !requirement.countingFiles.includes(file));
+  const ignored = params.candidates.filter(file => !requirement.countingFiles.includes(file));
   if (ignored.length > 0) {
     lines.push(`Invalid or consumed changesets do not count: ${ignored.join(', ')}.`);
   }

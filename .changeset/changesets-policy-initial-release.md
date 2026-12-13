@@ -12,10 +12,11 @@ configurable policy, instead of several actions and script steps.
   and `allow-empty`; only added changesets count, changed ones of the base only
   with `allow-changed`.
 - Finds changesets that a release consumed already, for example brought back by
-  a stacked branch, by their deletion in the history of `HEAD` or the base, or
-  in `.changeset/pre.json`; `forbid-consumed` turns this off.
+  a stacked branch, by their deletion in the history of the base, or in
+  `.changeset/pre.json`; `forbid-consumed` turns this off.
 - Lets pull requests to `released-branches`, by default the default branch,
-  merge only on top of a base without unreleased changesets.
+  merge only on top of a base without unreleased changesets, unless they release
+  them, as a version pull request does.
 - Without a base, as on a push, checks validity and consumed changesets and
   outputs the pending changesets for the release decision.
 - Reports every violation as annotation and in the job summary, and outputs them

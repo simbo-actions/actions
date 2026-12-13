@@ -1,4 +1,4 @@
-import type { ChangesetStatus } from '@simbo/changesets-utils';
+import type { ChangesetStatus, PackageRequiringChangesets } from '@simbo/changesets-utils';
 
 import type { REQUIRE_MODES } from './changesets-policy-constants.js';
 
@@ -148,7 +148,7 @@ export interface Requirement {
   /**
    * The changed packages that Changesets would version, with their changed files.
    */
-  packages: { name: string; files: string[] }[];
+  packages: Pick<PackageRequiringChangesets, 'name' | 'files'>[];
 
   /**
    * The changesets that count for the requirement: valid, not consumed, added
@@ -182,15 +182,26 @@ export interface PolicyResult {
   requirement: Requirement;
 
   /**
+   * Whether consumed changesets were looked for.
+   */
+  consumedChecked: boolean;
+
+  /**
    * The changeset files that a release consumed already.
    */
   consumedFiles: string[];
 
   /**
-   * The unreleased changeset files of the base, if the base branch must be
-   * released and is checked.
+   * The unreleased changeset files of the base that are still pending at
+   * `HEAD`, if the base branch must be released and is checked.
    */
   unreleasedBaseFiles: string[];
+
+  /**
+   * The number of problems of the changesets on the base, which keep the base
+   * from being checked for unreleased changesets; 0 if it is not checked.
+   */
+  baseProblems: number;
 
   /**
    * The base branch, if it must be released; otherwise an empty string.

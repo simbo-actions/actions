@@ -1,4 +1,4 @@
-import { getPackagesRequiringChangesets, type ChangesetStatus } from '@simbo/changesets-utils';
+import type { ChangesetStatus } from '@simbo/changesets-utils';
 
 import type { ParsedActionInputs, PullRequestContext, Reason, Requirement } from './changesets-policy.types.js';
 
@@ -28,38 +28,59 @@ export function findExemption(
 }
 
 /**
+ * Finds the reason why no changeset is required, before the changed packages
+ * are read: no base, `require: never`, or an exemption.
+ *
+ * @param inputs - The parsed inputs.
+ * @param context - The pull request context.
+ * @param base - The ref to compare with, or an empty string without a base.
+ * @returns The reason, or `undefined` if the changed packages decide.
+ */
+export function findSkipReason(
+  inputs: ParsedActionInputs,
+  context: PullRequestContext,
+  base: string,
+): Reason | undefined {
+  if (!base) {
+    return 'no-base';
+  }
+  if (inputs.require === 'never') {
+    return 'never';
+  }
+  return findExemption(inputs, context);
+}
+
+/**
  * Checks whether the changes since the base need a changeset, and whether one
  * is there that counts: valid, not consumed, and added, or changed if allowed.
  *
  * @param inputs - The parsed inputs.
- * @param context - The pull request context.
- * @param params - The base and what is known about the changesets.
- * @param params.base - The ref to compare with, or an empty string without a base.
+ * @param params - What is known about the changes and the changesets.
+ * @param params.skipReason - The reason from `findSkipReason()`, if there is one.
+ * @param params.packages - The changed packages that Changesets would version; empty with a skip reason.
  * @param params.status - The status of the changesets since the base.
  * @param params.consumedFiles - The changeset files that a release consumed already.
  * @returns The requirement.
- * @throws {Error} if the repository cannot be read.
  */
-export async function checkRequirement(
+export function checkRequirement(
   inputs: ParsedActionInputs,
-  context: PullRequestContext,
-  params: { base: string; status: ChangesetStatus; consumedFiles: string[] },
-): Promise<Requirement> {
-  const { base, status, consumedFiles } = params;
-  if (!base) {
-    return { required: false, satisfied: true, reason: 'no-base', packages: [], countingFiles: [], releasing: false };
-  }
-  const changed = await getPackagesRequiringChangesets({ cwd: inputs.workingDirectory, base });
-  const packages = changed.map(({ name, files }) => ({ name, files }));
-
-  const reason = decideReason(inputs, context, packages.length > 0);
+  params: {
+    skipReason: Reason | undefined;
+    packages: Requirement['packages'];
+    status: ChangesetStatus;
+    consumedFiles: string[];
+  },
+): Requirement {
+  const { skipReason, packages, status, consumedFiles } = params;
+  const reason =
+    skipReason ??
+    (inputs.require === 'always' ? 'always' : packages.length > 0 ? 'changed-packages' : 'no-changed-packages');
   if (reason !== 'always' && reason !== 'changed-packages') {
     return { required: false, satisfied: true, reason, packages, countingFiles: [], releasing: false };
   }
 
   const excluded = new Set([...status.problems.flatMap(problem => problem.file ?? []), ...consumedFiles]);
-  const candidates = inputs.allowChanged ? [...status.added, ...status.changed] : status.added;
-  const countingFiles = candidates.filter(file => !excluded.has(file));
+  const countingFiles = candidateFiles(inputs, status).filter(file => !excluded.has(file));
   const counting = new Set(countingFiles);
   const releasing = status.releases.some(release => release.changesets.some(file => counting.has(file)));
   return {
@@ -73,23 +94,16 @@ export async function checkRequirement(
 }
 
 /**
- * Decides why a changeset is required or not.
+ * Returns the changesets that can count for the requirement: added, and with
+ * "allow-changed" also changed.
  *
  * @param inputs - The parsed inputs.
- * @param context - The pull request context.
- * @param hasChangedPackages - Whether packages changed that Changesets would version.
- * @returns The reason.
+ * @param status - The status of the changesets since the base.
+ * @returns The changeset files.
  */
-function decideReason(inputs: ParsedActionInputs, context: PullRequestContext, hasChangedPackages: boolean): Reason {
-  if (inputs.require === 'never') {
-    return 'never';
-  }
-  const exemption = findExemption(inputs, context);
-  if (exemption) {
-    return exemption;
-  }
-  if (inputs.require === 'always') {
-    return 'always';
-  }
-  return hasChangedPackages ? 'changed-packages' : 'no-changed-packages';
+export function candidateFiles(
+  inputs: Pick<ParsedActionInputs, 'allowChanged'>,
+  status: Pick<ChangesetStatus, 'added' | 'changed'>,
+): string[] {
+  return inputs.allowChanged ? [...status.added, ...status.changed] : status.added;
 }

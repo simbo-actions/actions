@@ -66,8 +66,10 @@ const passed: PolicyResult = {
     countingFiles: ['.changeset/fix.md'],
     releasing: true,
   },
+  consumedChecked: true,
   consumedFiles: [],
   unreleasedBaseFiles: [],
+  baseProblems: 0,
   releasedBranch: 'main',
   violations: [],
 };
