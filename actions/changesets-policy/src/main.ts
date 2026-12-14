@@ -31,6 +31,7 @@ export async function main(): Promise<void> {
   setOutput('packages', JSON.stringify(requirement.packages.map(({ name }) => name)));
   setOutput('added-files', JSON.stringify(status.added));
   setOutput('changed-files', JSON.stringify(status.changed));
+  setOutput('consumed-checked', String(result.consumedChecked));
   setOutput('consumed-files', JSON.stringify(result.consumedFiles));
   setOutput(
     'releases',
@@ -38,6 +39,8 @@ export async function main(): Promise<void> {
       status.releases.map(({ name, type, oldVersion, newVersion }) => ({ name, type, oldVersion, newVersion })),
     ),
   );
+  setOutput('unreleased-base-files', JSON.stringify(result.unreleasedBaseFiles));
+  setOutput('dropped-base-files', JSON.stringify(result.droppedBaseFiles));
   setOutput('pending', JSON.stringify(status.pending));
 
   info(describeResult(result));

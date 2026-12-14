@@ -7,7 +7,6 @@ import {
   type ChangesetStatus,
   type PackageRelease,
 } from '@simbo/changesets-utils';
-import { readPackageJson } from '@simbo/package-json';
 
 import { findBranchOfRef, matchesBranch } from './branch-patterns.js';
 import type {
@@ -20,6 +19,7 @@ import type {
 } from './changesets-policy.types.js';
 import { candidateFiles, checkRequirement, findSkipReason } from './check-requirement.js';
 import { consumedMessage, droppedBaseMessage, missingMessage, unreleasedBaseMessage } from './messages.js';
+import { readVersion } from './read-version.js';
 
 /**
  * Checks the changesets against the policy of the inputs.
@@ -203,33 +203,4 @@ async function checkBase(cwd: string, base: string, headStatus: ChangesetStatus)
 async function findUnchangedReleases(rootDir: string, releases: PackageRelease[]): Promise<PackageRelease[]> {
   const versions = await Promise.all(releases.map(async release => readVersion(join(rootDir, release.dir))));
   return releases.filter((release, index) => versions[index] === release.oldVersion);
-}
-
-/**
- * Reads the version of a package.
- *
- * @param dir - The package directory.
- * @returns The version, or `undefined` if the package has no `package.json`, because the pull request removed or moved it.
- * @throws {Error} if the `package.json` exists but cannot be read or parsed.
- */
-async function readVersion(dir: string): Promise<string | undefined> {
-  try {
-    return (await readPackageJson(dir)).version;
-  } catch (error) {
-    if (isMissingFile(error)) {
-      return undefined;
-    }
-    throw error;
-  }
-}
-
-/**
- * Checks whether reading a file failed because it does not exist.
- *
- * @param error - The error of `readPackageJson()`, which keeps the error of the file system as its cause.
- * @returns Whether the file or a directory of its path is missing.
- */
-function isMissingFile(error: unknown): boolean {
-  const code = error instanceof Error ? (error.cause as NodeJS.ErrnoException | undefined)?.code : undefined;
-  return code === 'ENOENT' || code === 'ENOTDIR';
 }

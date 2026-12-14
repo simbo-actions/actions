@@ -173,20 +173,23 @@ Exemptions apply only to the requirement; the other rules still hold.
 
 ## Outputs
 
-| Output           | Description                                                                                     | Example                                |
-| ---------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `passed`         | Whether the policy has no violations                                                            | `true`                                 |
-| `violations`     | The violations as JSON array with `rule`, `message`, and `file` (if any)                        | `[{"rule":"missing","message":"…"}]`   |
-| `valid`          | Whether all changesets and the configuration are valid                                          | `true`                                 |
-| `required`       | Whether a changeset is required; always `false` without a base                                  | `true`                                 |
-| `satisfied`      | Whether no changeset is required or one is added that satisfies the requirement                 | `true`                                 |
-| `reason`         | Why a changeset is required or not, see [Rules](#rules)                                         | `changed-packages`                     |
-| `packages`       | The changed packages that Changesets would version, as JSON array                               | `["my-pkg"]`                           |
-| `added-files`    | The changeset files added since the base, as JSON array; without a base, all                    | `[".changeset/brave-cats-dance.md"]`   |
-| `changed-files`  | The changeset files that exist on the base and are changed, as JSON array                       | `[]`                                   |
-| `consumed-files` | The changeset files that a release consumed already, as JSON array                              | `[]`                                   |
-| `releases`       | The packages the changesets release, with `name`, `type`, `oldVersion`, and `newVersion`        | `[{"name":"my-pkg","type":"minor",…}]` |
-| `pending`        | The changeset files that `changeset version` would consume; with a base, those added or changed | `[".changeset/brave-cats-dance.md"]`   |
+| Output                  | Description                                                                                                                          | Example                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| `passed`                | Whether the policy has no violations                                                                                                 | `true`                                 |
+| `violations`            | The violations as JSON array with `rule`, `message`, and `file` (if any)                                                             | `[{"rule":"missing","message":"…"}]`   |
+| `valid`                 | Whether all changesets and the configuration are valid                                                                               | `true`                                 |
+| `required`              | Whether a changeset is required; always `false` without a base                                                                       | `true`                                 |
+| `satisfied`             | Whether no changeset is required or one is added that satisfies the requirement                                                      | `true`                                 |
+| `reason`                | Why a changeset is required or not, see [Rules](#rules)                                                                              | `changed-packages`                     |
+| `packages`              | The changed packages that Changesets would version, as JSON array; empty without a base, with `require: never`, or with an exemption | `["my-pkg"]`                           |
+| `added-files`           | The changeset files added since the base, as JSON array; without a base, all                                                         | `[".changeset/brave-cats-dance.md"]`   |
+| `changed-files`         | The changeset files that exist on the base and are changed, as JSON array                                                            | `[]`                                   |
+| `consumed-checked`      | Whether consumed changesets were looked for; `false` with `forbid-consumed: false`                                                   | `true`                                 |
+| `consumed-files`        | The changeset files that a release consumed already, as JSON array; empty if not checked                                             | `[]`                                   |
+| `releases`              | The packages the changesets release, with `name`, `type`, `oldVersion`, and `newVersion`                                             | `[{"name":"my-pkg","type":"minor",…}]` |
+| `unreleased-base-files` | The pending changeset files of the base that are still pending, as JSON array; empty if the base is not checked                      | `[".changeset/old-fix.md"]`            |
+| `dropped-base-files`    | The pending changeset files of the base that are removed without a version change, as JSON array; empty if the base is not checked   | `[]`                                   |
+| `pending`               | The changeset files that `changeset version` would consume; with a base, those added or changed                                      | `[".changeset/brave-cats-dance.md"]`   |
 
 The rules of `violations` are `invalid`, `missing`, `consumed`, and
 `unreleased-base`.  

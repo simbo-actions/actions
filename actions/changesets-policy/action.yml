@@ -96,15 +96,21 @@ outputs:
   reason:
     description: Why a changeset is required or not, one of "changed-packages", "always", "never", "no-changed-packages", "exempt-author", "exempt-label", "no-base".
   packages:
-    description: The changed packages that Changesets would version, as JSON array of names.
+    description: The changed packages that Changesets would version, as JSON array of names; empty without a base, with "require" "never", or with an exemption, as they are not read then.
   added-files:
     description: The changeset files added since the base, as JSON array; without a base, all changeset files.
   changed-files:
     description: The changeset files that exist on the base and are changed, as JSON array.
+  consumed-checked:
+    description: Whether consumed changesets were looked for ("true" or "false"); "false" with "forbid-consumed" "false".
   consumed-files:
-    description: The changeset files that a release consumed already, as JSON array.
+    description: The changeset files that a release consumed already, as JSON array; empty if not checked.
   releases:
     description: The packages that the changesets added or changed since the base release, as JSON array of objects with "name", "type", "oldVersion", and "newVersion"; without a base, of all changesets.
+  unreleased-base-files:
+    description: The pending changeset files of the base that are still pending, as JSON array; empty if the base is not checked.
+  dropped-base-files:
+    description: The pending changeset files of the base that are removed without changing the versions of their packages, as JSON array; empty if the base is not checked.
   pending:
     description: The changeset files that "changeset version" would consume, as JSON array; with a base, only those added or changed.
 

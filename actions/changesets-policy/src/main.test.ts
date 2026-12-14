@@ -98,8 +98,11 @@ describe('main', () => {
       ['packages', '["a"]'],
       ['added-files', '[".changeset/fix.md"]'],
       ['changed-files', '[".changeset/old.md"]'],
+      ['consumed-checked', 'true'],
       ['consumed-files', '[]'],
       ['releases', '[{"name":"a","type":"patch","oldVersion":"1.0.0","newVersion":"1.0.1"}]'],
+      ['unreleased-base-files', '[]'],
+      ['dropped-base-files', '[]'],
       ['pending', '[".changeset/fix.md",".changeset/old.md"]'],
     ]);
     expect(info).toHaveBeenCalled();
