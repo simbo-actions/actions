@@ -361,7 +361,7 @@ importers:
         specifier: ^1.0.6
         version: 1.0.6
       '@simbo/rollup-github-actions-config':
-        specifier: ^3.0.3
+        specifier: ^3.0.4
         version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
       '@simbo/tsconfig':
         specifier: ^5.0.1
@@ -370,7 +370,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       eslint:
-        specifier: ^10.16.0
+        specifier: ^10.17.0
         version: 10.17.0(jiti@2.6.1)
       rollup:
         specifier: ^4.70.2
