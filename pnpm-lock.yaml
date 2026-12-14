@@ -330,6 +330,64 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
 
+  actions/changesets-policy:
+    dependencies:
+      '@actions/core':
+        specifier: ^3.0.1
+        version: 3.0.1
+      '@simbo/changesets-utils':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@simbo/git-refs':
+        specifier: ^1.1.0
+        version: 1.1.0
+      '@simbo/git-repository':
+        specifier: ^2.5.0
+        version: 2.5.0
+      '@simbo/github-actions-report':
+        specifier: ^1.2.0
+        version: 1.2.0
+      '@simbo/github-actions-utils':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@simbo/github-utils':
+        specifier: ^1.1.0
+        version: 1.1.0
+      '@simbo/package-json':
+        specifier: ^2.3.1
+        version: 2.3.1
+      '@simbo/plural':
+        specifier: ^3.1.0
+        version: 3.1.0
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: ^7.0.2
+        version: 7.0.2(eslint@10.17.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/git-fixture':
+        specifier: ^1.0.6
+        version: 1.0.6
+      '@simbo/rollup-github-actions-config':
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
+      '@simbo/tsconfig':
+        specifier: ^5.0.1
+        version: 5.0.1(typescript@6.0.3)
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.6.1)
+      rollup:
+        specifier: ^4.70.2
+        version: 4.70.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+
   actions/changesets-required:
     dependencies:
       '@actions/core':
@@ -1867,6 +1925,10 @@ packages:
 
   '@simbo/changesets-utils@1.4.0':
     resolution: {integrity: sha512-7+VS1pmiIIfAxvreesdvPHDcX0E0b/BHL0daKLj1cYPUjT5iIG0fjU59Fz2qBAuTmFNVguQNAc0SGHzbGM4KvA==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/changesets-utils@1.5.0':
+    resolution: {integrity: sha512-JxHUzBqYyz2qEw1BMm5tqF+ylDK+ybNFekNIrFoyKmOtwo0T1rU8tZ/G/ws3OmFGIeXEhY+weAXD/Jb8gBSUdA==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/cli-output@3.0.1':
@@ -4593,6 +4655,22 @@ snapshots:
       '@changesets/config': 4.1.0
       '@changesets/git': 4.0.2
       '@changesets/pre': 3.0.1
+      '@changesets/read': 1.1.0
+      '@changesets/should-skip-package': 1.0.1
+      '@changesets/types': 7.1.0
+      '@manypkg/get-packages': 3.1.0
+      '@simbo/git-exec': 1.1.1
+      '@simbo/git-repository': 2.5.0
+      '@simbo/git-temporary-worktree': 1.0.3
+      '@simbo/stringify-error': 3.1.0
+      is-path-inside: 4.0.0
+      picomatch: 4.0.7
+
+  '@simbo/changesets-utils@1.5.0':
+    dependencies:
+      '@changesets/assemble-release-plan': 7.1.0
+      '@changesets/config': 4.1.0
+      '@changesets/git': 4.0.2
       '@changesets/read': 1.1.0
       '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0

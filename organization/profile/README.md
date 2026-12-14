@@ -58,7 +58,7 @@ cannot.
 
 <!-- PACKAGES -->
 
-There are currently _**12**_ GitHub Actions in this organization.
+There are currently _**13**_ GitHub Actions in this organization.
 
 ---
 
@@ -91,6 +91,22 @@ Latest Version: `1.0.5`
 [README.md](https://github.com/simbo-actions/changelog-section/blob/main/README.md)  • 
 [CHANGELOG.md](https://github.com/simbo-actions/changelog-section/blob/main/CHANGELOG.md)  • 
 [Releases](https://github.com/simbo-actions/changelog-section/releases)
+
+---
+
+### Changesets Policy
+
+> A GitHub Action to enforce a policy for changesets: valid, added when
+> required, and never released twice.
+
+⚙️ **`simbo-actions/changesets-policy@<SHA> # v0.0.0`**
+
+Latest Version: `0.0.0`
+
+[Repository](https://github.com/simbo-actions/changesets-policy)  • 
+[README.md](https://github.com/simbo-actions/changesets-policy/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/changesets-policy/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/changesets-policy/releases)
 
 ---
 

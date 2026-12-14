@@ -1,0 +1,197 @@
+name: 'Smoke Test: changesets-policy 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: changesets-policy" Workflow
+#
+# Runs the built action changesets-policy on the runner, read-only and without
+# secrets.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", so it has no trigger, run-name, or concurrency of
+# its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # A pnpm monorepo with the package "smoke-pkg". Later steps change the
+      # package, add a changeset, release it, and bring it back, as a stacked
+      # branch does.
+      - name: 🧪 Create Test Repository
+        run: |
+          set -euo pipefail
+
+          git init --quiet --initial-branch=main repo
+          git -C repo config user.name 'Smoke Test'
+          git -C repo config user.email 'smoke-test@example.com'
+          mkdir -p repo/.changeset repo/packages/smoke-pkg
+          printf '%s\n' '{ "name": "smoke-root", "private": true }' > repo/package.json
+          printf '%s\n' 'packages:' '  - packages/*' > repo/pnpm-workspace.yaml
+          printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.0" }' > repo/packages/smoke-pkg/package.json
+          printf '%s\n' '{ "changelog": false, "commit": false, "access": "restricted", "baseBranch": "main" }' \
+            > repo/.changeset/config.json
+          git -C repo add .
+          git -C repo commit --quiet --message 'test: add package'
+
+          printf '%s\n' 'export {};' > repo/packages/smoke-pkg/index.ts
+          git -C repo add .
+          git -C repo commit --quiet --message 'feat: add index'
+
+      # No author is exempt and no base branch must be released, so that the
+      # results do not depend on the event that runs this test.
+      - name: 🛡️ Check a Changed Package Without a Changeset
+        id: missing
+        continue-on-error: true
+        uses: ./smoke/actions/changesets-policy
+        with:
+          working-directory: repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+          released-branches: ''
+
+      - name: 🧪 Add a Changeset
+        run: |
+          set -euo pipefail
+          printf '%s\n' '---' "'smoke-pkg': minor" '---' '' 'Add an index.' > repo/.changeset/add-index.md
+          git -C repo add .
+          git -C repo commit --quiet --message 'test: add changeset'
+
+      - name: 🛡️ Check a Changed Package With a Changeset
+        id: added
+        uses: ./smoke/actions/changesets-policy
+        with:
+          working-directory: repo
+          base: HEAD~2
+          exempt-authors: smoke-test-nobody
+          released-branches: ''
+
+      # The release deletes the changeset; a stacked branch brings it back
+      # with a change of its own.
+      - name: 🧪 Release and Bring Back the Changeset
+        run: |
+          set -euo pipefail
+          git -C repo rm --quiet .changeset/add-index.md
+          git -C repo commit --quiet --message 'ci(release): smoke-pkg/v1.1.0'
+          printf '%s\n' '---' "'smoke-pkg': minor" '---' '' 'Add an index.' > repo/.changeset/add-index.md
+          printf '%s\n' 'export const a = 1;' > repo/packages/smoke-pkg/index.ts
+          git -C repo add .
+          git -C repo commit --quiet --message 'feat: change index'
+
+      - name: 🛡️ Check a Consumed Changeset
+        id: consumed
+        continue-on-error: true
+        uses: ./smoke/actions/changesets-policy
+        with:
+          working-directory: repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+          released-branches: ''
+
+      - name: 🛡️ Check a Consumed Changeset Without Failing
+        id: consumed-warning
+        uses: ./smoke/actions/changesets-policy
+        with:
+          working-directory: repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+          released-branches: ''
+          fail-on-violations: false
+
+      - name: 🛡️ Check a Consumed Changeset by Its Path
+        id: consumed-path
+        uses: ./smoke/actions/changesets-policy
+        with:
+          working-directory: repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+          released-branches: ''
+          consumed-match: path
+          fail-on-violations: false
+
+      - name: 🔍 Verify Results
+        env:
+          MISSING: ${{ steps.missing.outcome }} ${{ steps.missing.outputs.passed }} ${{ steps.missing.outputs.required }} ${{ steps.missing.outputs.satisfied }} ${{ steps.missing.outputs.reason }}
+          ADDED: ${{ steps.added.outputs.passed }} ${{ steps.added.outputs.satisfied }} ${{ steps.added.outputs.added-files }} ${{ steps.added.outputs.pending }}
+          CONSUMED: ${{ steps.consumed.outcome }} ${{ steps.consumed.outputs.passed }} ${{ steps.consumed.outputs.consumed-files }}
+          CONSUMED_RULES: ${{ steps.consumed.outputs.violations }}
+          CONSUMED_WARNING: ${{ steps.consumed-warning.outcome }} ${{ steps.consumed-warning.outputs.passed }}
+          CONSUMED_PATH: ${{ steps.consumed-path.outputs.consumed-files }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'changed package without changeset' "$MISSING" 'failure false true false changed-packages'
+          expect 'changed package with changeset' "$ADDED" 'true true [".changeset/add-index.md"] [".changeset/add-index.md"]'
+          expect 'consumed changeset' "$CONSUMED" 'failure false [".changeset/add-index.md"]'
+          expect 'consumed changeset rules' "$(jq -c '[.[].rule]' <<< "$CONSUMED_RULES")" '["consumed","missing"]'
+          expect 'consumed changeset, no failure' "$CONSUMED_WARNING" 'success false'
+          expect 'consumed changeset by path' "$CONSUMED_PATH" '[".changeset/add-index.md"]'
+          exit "$failed"
+
+      # The released base needs a pull request event with a base branch. This
+      # step runs the bundle directly with an event file of its own, so that the
+      # check of the base in a temporary worktree runs on a real runner.
+      - name: 🔍 Verify the Released Base
+        run: |
+          set -euo pipefail
+
+          git -C repo rm --quiet .changeset/add-index.md
+          printf '%s\n' '---' "'smoke-pkg': patch" '---' '' 'Merged, not released.' > repo/.changeset/unreleased.md
+          printf '%s\n' 'export const a = 2;' > repo/packages/smoke-pkg/index.ts
+          git -C repo add .
+          git -C repo commit --quiet --message 'feat: merge without a release'
+          printf '%s\n' '---' "'smoke-pkg': patch" '---' '' 'Next change.' > repo/.changeset/next.md
+          printf '%s\n' 'export const a = 3;' > repo/packages/smoke-pkg/index.ts
+          git -C repo add .
+          git -C repo commit --quiet --message 'feat: next change'
+          printf '%s\n' '{ "pull_request": { "base": { "ref": "main" }, "user": { "login": "smoke" }, "labels": [] } }' \
+            > event.json
+
+          bundle=smoke/actions/changesets-policy/dist/index.js
+          failed=0
+          check() {
+            local status=0 output_file
+            output_file="$(mktemp)"
+            env "GITHUB_EVENT_PATH=$PWD/event.json" "GITHUB_OUTPUT=$output_file" "GITHUB_STEP_SUMMARY=$(mktemp)" \
+              INPUT_WORKING-DIRECTORY=repo "INPUT_BASE=$2" INPUT_RELEASED-BRANCHES=main \
+              node "$bundle" > /dev/null || status=$?
+            local unreleased
+            unreleased="$(grep --quiet --fixed-strings '"rule":"unreleased-base"' "$output_file" && echo true || echo false)"
+            if [[ "$status $unreleased" == "$3" ]]; then
+              echo "✅ $1: $status $unreleased"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$status $unreleased\""
+              failed=1
+            fi
+          }
+
+          check 'unreleased base' HEAD~1 '1 true'
+          git -C repo rm --quiet .changeset/unreleased.md
+          git -C repo commit --quiet --message 'chore: remove the changeset of the base'
+          check 'pull request that drops the changeset of the base' HEAD~2 '1 true'
+          printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.1" }' > repo/packages/smoke-pkg/package.json
+          git -C repo add .
+          git -C repo commit --quiet --message 'ci(release): smoke-pkg/v1.0.1'
+          check 'pull request that releases the base' HEAD~3 '0 false'
+          exit "$failed"

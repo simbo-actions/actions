@@ -110,6 +110,11 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/smoke-test-changesets-required.yml
 
+  changesets-policy:
+    needs: build
+    permissions: {}
+    uses: ./.github/workflows/smoke-test-changesets-policy.yml
+
   changesets-status:
     needs: build
     permissions: {}

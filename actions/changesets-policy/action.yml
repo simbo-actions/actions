@@ -1,0 +1,119 @@
+name: Changesets Policy
+
+description: 'A GitHub Action to enforce a policy for changesets: valid, added when required, and never released twice.'
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  working-directory:
+    description: >
+      A directory inside the repository; the root with ".changeset/" is found
+      from there, as the Changesets CLI does.
+    required: false
+    default: .
+  base:
+    description: >
+      The Git ref to compare with: changes and changesets count since the merge
+      base of HEAD and this ref. Defaults to "origin/<base branch>" of a pull
+      request and to the base SHA of a merge group. Without a base, as on a
+      push, only valid and consumed changesets are checked. Needs the history,
+      for example "fetch-depth: 0".
+    required: false
+    default: ''
+  require:
+    description: >
+      When a changeset is required: "changed-packages" if packages changed that
+      Changesets would version, "always" for every change, "never" to check
+      only the other rules.
+    required: false
+    default: changed-packages
+  exempt-authors:
+    description: >
+      Pull request authors that need no changeset, one per line. Both the
+      author and the actor of the run must be listed.
+    required: false
+    default: dependabot[bot]
+  exempt-labels:
+    description: Pull request labels that exempt a pull request from changesets, one per line.
+    required: false
+    default: ''
+  allow-empty:
+    description: >
+      Whether an added changeset that releases no package satisfies the
+      requirement, such as an empty changeset ("true" or "false").
+    required: false
+    default: 'false'
+  allow-changed:
+    description: >
+      Whether a changeset that already exists on the base and is only changed
+      satisfies the requirement ("true" or "false").
+    required: false
+    default: 'false'
+  forbid-consumed:
+    description: >
+      Whether changesets that a release consumed already fail the policy
+      ("true" or "false"): deleted in the history of the base, or of HEAD
+      without a base, or, in pre mode, listed in ".changeset/pre.json".
+    required: false
+    default: 'true'
+
+  consumed-match:
+    description: >
+      How a consumed changeset is recognized: "contents" if a deleted file had
+      the same path and contents, "path" if it had the same path.
+    required: false
+    default: contents
+  released-branches:
+    description: >
+      Base branches of pull requests and merge groups that must have no
+      unreleased changesets, one pattern per line: "*" matches within a path
+      segment, "**" across segments. Empty to turn the rule off. Defaults to
+      the default branch.
+    required: false
+    default: ${{ github.event.repository.default_branch }}
+  fail-on-violations:
+    description: >
+      Whether a violation of the policy fails the action ("true" or "false").
+      With "false", violations are reported as warnings.
+    required: false
+    default: 'true'
+
+outputs:
+  passed:
+    description: Whether the policy has no violations ("true" or "false").
+  violations:
+    description: The violations as JSON array of objects with "rule" ("invalid", "missing", "consumed", or "unreleased-base"), "message", and "file" (if any).
+  valid:
+    description: Whether all changesets, ".changeset/config.json", and ".changeset/pre.json" are valid ("true" or "false").
+  required:
+    description: Whether a changeset is required ("true" or "false"); always "false" without a base.
+  satisfied:
+    description: Whether no changeset is required or a changeset is added that satisfies the requirement ("true" or "false").
+  reason:
+    description: Why a changeset is required or not, one of "changed-packages", "always", "never", "no-changed-packages", "exempt-author", "exempt-label", "no-base".
+  packages:
+    description: The changed packages that Changesets would version, as JSON array of names; empty without a base, with "require" "never", or with an exemption, as they are not read then.
+  added-files:
+    description: The changeset files added since the base, as JSON array; without a base, all changeset files.
+  changed-files:
+    description: The changeset files that exist on the base and are changed, as JSON array.
+  consumed-checked:
+    description: Whether consumed changesets were looked for ("true" or "false"); "false" with "forbid-consumed" "false".
+  consumed-files:
+    description: The changeset files that a release consumed already, as JSON array; empty if not checked.
+  releases:
+    description: The packages that the changesets added or changed since the base release, as JSON array of objects with "name", "type", "oldVersion", and "newVersion"; without a base, of all changesets.
+  unreleased-base-files:
+    description: The pending changeset files of the base that are still pending, as JSON array; empty if the base is not checked.
+  dropped-base-files:
+    description: The pending changeset files of the base that are removed without changing the versions of their packages, as JSON array; empty if the base is not checked.
+  pending:
+    description: The changeset files that "changeset version" would consume, as JSON array; with a base, only those added or changed.
+
+runs:
+  using: node24
+  main: dist/index.js
