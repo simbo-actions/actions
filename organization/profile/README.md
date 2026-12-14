@@ -99,9 +99,9 @@ Latest Version: `1.0.5`
 > A GitHub Action to enforce a policy for changesets: valid, added when
 > required, and never released twice.
 
-⚙️ **`simbo-actions/changesets-policy@<SHA> # v0.0.0`**
+⚙️ **`simbo-actions/changesets-policy@<SHA> # v1.0.0`**
 
-Latest Version: `0.0.0`
+Latest Version: `1.0.0`
 
 [Repository](https://github.com/simbo-actions/changesets-policy)  • 
 [README.md](https://github.com/simbo-actions/changesets-policy/blob/main/README.md)  • 
