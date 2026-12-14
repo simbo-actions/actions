@@ -1,7 +1,7 @@
 {
   "name": "changesets-status",
   "description": "A GitHub Action to check whether changesets are present and valid, and what they release, with the rules of Changesets.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "private": true,
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "@simbo/changesets-utils": "^1.2.6",
+    "@simbo/changesets-utils": "^1.4.0",
     "@simbo/github-actions-report": "^1.2.0",
     "@simbo/github-actions-utils": "^2.0.0",
     "@simbo/plural": "^3.1.0"
@@ -33,10 +33,10 @@
   "devDependencies": {
     "@simbo/eslint-config": "^7.0.2",
     "@simbo/git-fixture": "^1.0.6",
-    "@simbo/rollup-github-actions-config": "^3.0.3",
+    "@simbo/rollup-github-actions-config": "^3.0.4",
     "@simbo/tsconfig": "^5.0.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "rollup": "^4.70.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

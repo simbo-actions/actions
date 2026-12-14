@@ -136,6 +136,12 @@ license.override = ["MIT"]
 reason = "Own package, licensed under MIT."
 
 [[PackageOverrides]]
+name = "@simbo/git-temporary-worktree"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
 name = "@simbo/github-actions-octokit"
 ecosystem = "npm"
 license.override = ["MIT"]
@@ -263,6 +269,12 @@ reason = "Own package, licensed under MIT."
 
 [[PackageOverrides]]
 name = "@simbo/sarif"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "Own package, licensed under MIT."
+
+[[PackageOverrides]]
+name = "@simbo/sha256sums"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "Own package, licensed under MIT."

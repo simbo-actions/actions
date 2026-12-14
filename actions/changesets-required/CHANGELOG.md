@@ -1,5 +1,11 @@
 # changesets-required
 
+## 1.0.7
+
+### Patch Changes
+
+- 1a9387b: Update `@simbo/changesets-utils` to ^1.4.0.
+
 ## 1.0.6
 
 ### Patch Changes

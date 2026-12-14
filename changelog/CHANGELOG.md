@@ -1,5 +1,38 @@
 # changelog
 
+## 0.2.43
+
+### Patch Changes
+
+- 1a9387b: Keep the license overrides of the own packages in `osv-scanner.toml`
+  in line with the lockfile.
+
+  - Add `@simbo/git-temporary-worktree` and `@simbo/sha256sums`, which updated
+    `@simbo` packages now depend on.
+
+- 1a9387b: Update the dependencies where the published actions stay the same.
+
+  - `@changesets/cli` to ^3.2.0
+  - `@mdn/browser-compat-data` to ^8.1.13
+  - `@simbo/cspell-config` to ^3.1.6
+  - `@simbo/git-changes` to ^4.1.16
+  - `@simbo/git-repository` to ^2.5.0
+  - `@types/node` to ^24.19.5
+  - `eslint` to ^10.17.0
+  - `p-map` to ^7.1.2
+  - `rollup` to ^4.70.2
+  - The locked indirect dependencies to the newest versions within their ranges
+
+- 1a9387b: Update pnpm to 12.29.0.
+
+## 0.2.42
+
+### Patch Changes
+
+- 57fc424: Update `@simbo/rollup-github-actions-config` to ^3.0.4, which
+  suppresses the warnings about top-level `this` in `@actions/*` packages during
+  builds.
+
 ## 0.2.41
 
 ### Patch Changes

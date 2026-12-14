@@ -32,10 +32,10 @@
   },
   "devDependencies": {
     "@simbo/eslint-config": "^7.0.2",
-    "@simbo/rollup-github-actions-config": "^3.0.3",
+    "@simbo/rollup-github-actions-config": "^3.0.4",
     "@simbo/tsconfig": "^5.0.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "rollup": "^4.70.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

@@ -1,5 +1,15 @@
 # gitleaks-scan
 
+## 1.0.13
+
+### Patch Changes
+
+- 1a9387b: Update dependencies.
+
+  - `@simbo/git-repository` to ^2.5.0
+  - `@simbo/github-actions-tool-install` to ^1.1.0
+  - `@simbo/github-event-commits` to ^1.0.11
+
 ## 1.0.12
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # changesets-status
 
+## 1.0.9
+
+### Patch Changes
+
+- 1a9387b: Update `@simbo/changesets-utils` to ^1.4.0.
+
 ## 1.0.8
 
 ### Patch Changes
