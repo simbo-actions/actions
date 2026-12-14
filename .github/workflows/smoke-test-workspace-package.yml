@@ -1,0 +1,195 @@
+name: 'Smoke Test: workspace-package 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: workspace-package" Workflow
+#
+# Runs the built action workspace-package on the runner, read-only and without
+# secrets, also in a chain with parse-release-tag and changelog-section.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", so it has no trigger, run-name, or concurrency of
+# its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # A pnpm monorepo with "@smoke/a" at 1.2.3 with a changelog, the private
+      # "b" without version and changelog, and a private root package.
+      # A single package at 2.0.0, without "description" and README.
+      - name: 🧪 Create Test Repositories
+        run: |
+          set -euo pipefail
+
+          mkdir -p monorepo/packages/a monorepo/packages/b single
+          printf '%s\n' 'packages:' "  - 'packages/*'" > monorepo/pnpm-workspace.yaml
+          printf '{ "name": "root", "private": true }\n' > monorepo/package.json
+          printf '{ "name": "@smoke/a", "version": "1.2.3", "publishConfig": { "access": "public" } }\n' \
+            > monorepo/packages/a/package.json
+          printf '%s\n' '# @smoke/a' '' '## 1.2.3' '' '- Fix a bug.' '' '## 1.2.2' '' '- Older.' \
+            > monorepo/packages/a/CHANGELOG.md
+          printf '{ "name": "b", "private": true }\n' > monorepo/packages/b/package.json
+          printf '%s\n' '# root' '' '## 1.2.3' '' '- Not the notes of a package.' > monorepo/CHANGELOG.md
+          printf '{ "name": "single", "version": "2.0.0" }\n' > single/package.json
+
+      - name: 🏷️ Parse a Release Tag
+        id: tag
+        uses: ./smoke/actions/parse-release-tag
+        with:
+          tag: a/v1.2.3
+          tag-format: '{dir}/v{version}'
+
+      - name: 📦 Find a Package by the Tag
+        id: by-tag
+        uses: ./smoke/actions/workspace-package
+        with:
+          working-directory: monorepo
+          dir: ${{ steps.tag.outputs.dir }}
+          expect-version: ${{ steps.tag.outputs.version }}
+
+      - name: 📝 Read Its Release Notes
+        id: notes
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: ${{ steps.by-tag.outputs.changelog }}
+          version: ${{ steps.tag.outputs.version }}
+
+      - name: 📦 Find a Package by Name and Path
+        id: by-name
+        uses: ./smoke/actions/workspace-package
+        with:
+          working-directory: monorepo/packages
+          name: b
+          dir: packages/b
+
+      - name: 📝 Read the Missing Release Notes
+        id: missing-notes
+        continue-on-error: true
+        uses: ./smoke/actions/changelog-section
+        with:
+          file: ${{ steps.by-name.outputs.changelog }}
+          version: 1.2.3
+
+      - name: 📦 Find the Root Package
+        id: root
+        uses: ./smoke/actions/workspace-package
+        with:
+          working-directory: monorepo
+          name: root
+          include-root: true
+
+      - name: 📦 Find the Single Package
+        id: single
+        uses: ./smoke/actions/workspace-package
+        with:
+          working-directory: single
+          expect-version: v2.0.0
+
+      - name: 📦 Find a Package With Another Version
+        id: mismatch
+        continue-on-error: true
+        uses: ./smoke/actions/workspace-package
+        with:
+          working-directory: monorepo
+          slug: a
+          expect-version: 1.2.4
+
+      - name: 🔍 Verify Results
+        env:
+          BY_TAG: >-
+            ${{ steps.by-tag.outputs.name }} ${{ steps.by-tag.outputs.slug }} ${{ steps.by-tag.outputs.dir }}
+            ${{ steps.by-tag.outputs.path }} ${{ steps.by-tag.outputs.version }} ${{ steps.by-tag.outputs.private }}
+            ${{ steps.by-tag.outputs.has-changelog }} ${{ steps.by-tag.outputs.monorepo }}
+          MANIFEST: ${{ steps.by-tag.outputs.manifest }}
+          CHANGELOG: ${{ steps.by-tag.outputs.changelog }}
+          ROOT: ${{ steps.by-tag.outputs.root }}
+          ACCESS: ${{ fromJSON(steps.by-tag.outputs.package-json).publishConfig.access }}
+          NOTES: ${{ steps.notes.outputs.body }}
+          BY_NAME: >-
+            ${{ steps.by-name.outputs.name }} ${{ steps.by-name.outputs.path }}
+            [${{ steps.by-name.outputs.version }}] ${{ steps.by-name.outputs.private }}
+            ${{ steps.by-name.outputs.has-changelog }}
+          MISSING_NOTES: ${{ steps.missing-notes.outcome }}
+          ROOT_PACKAGE: >-
+            ${{ steps.root.outputs.name }} ${{ steps.root.outputs.path }} [${{ steps.root.outputs.dir }}]
+          SINGLE: >-
+            ${{ steps.single.outputs.name }} ${{ steps.single.outputs.path }} ${{ steps.single.outputs.version }}
+            ${{ steps.single.outputs.monorepo }}
+          MISMATCH: ${{ steps.mismatch.outcome }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'package by tag' "$BY_TAG" '@smoke/a a a packages/a 1.2.3 false true true'
+          expect 'manifest' "$MANIFEST" "$GITHUB_WORKSPACE/monorepo/packages/a/package.json"
+          expect 'changelog' "$CHANGELOG" "$GITHUB_WORKSPACE/monorepo/packages/a/CHANGELOG.md"
+          expect 'root' "$ROOT" "$GITHUB_WORKSPACE/monorepo"
+          expect 'package.json' "$ACCESS" 'public'
+          expect 'release notes' "$NOTES" '- Fix a bug.'
+          expect 'package by name and path' "$BY_NAME" 'b packages/b [] true false'
+          expect 'missing release notes' "$MISSING_NOTES" 'failure'
+          expect 'root package' "$ROOT_PACKAGE" 'root . []'
+          expect 'single package' "$SINGLE" 'single . 2.0.0 false'
+          expect 'another version' "$MISMATCH" 'failure'
+          exit "$failed"
+
+      # The failing step above shows only its outcome. This step runs the bundle
+      # directly and captures its output and job summary, so that the error
+      # messages and the ❌ in the summary are checked without adding error
+      # annotations or failure summaries to a passing job.
+      - name: 🔍 Verify Error Messages
+        run: |
+          set -euo pipefail
+
+          bundle=smoke/actions/workspace-package/dist/index.js
+          failed=0
+          expect_error() {
+            local output status=0 summary_file
+            summary_file="$(mktemp)"
+            output="$(env "GITHUB_STEP_SUMMARY=$summary_file" "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output" &&
+              grep --quiet --fixed-strings '❌' "$summary_file"; then
+              echo "✅ $1"
+            else
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\" and ❌ in the job summary"
+              failed=1
+            fi
+          }
+
+          expect_error 'another version' \
+            '@smoke/a (packages/a) has the version "1.2.3", not "1.2.4" as expected by "expect-version".' \
+            'INPUT_WORKING-DIRECTORY=monorepo' INPUT_SLUG=a 'INPUT_EXPECT-VERSION=1.2.4'
+          expect_error 'no match' \
+            'No package matches dir "c". Packages: @smoke/a (packages/a), b (packages/b).' \
+            'INPUT_WORKING-DIRECTORY=monorepo' INPUT_DIR=c
+          expect_error 'excluded root package' \
+            'The root package "root" counts only with "include-root: true".' \
+            'INPUT_WORKING-DIRECTORY=monorepo' INPUT_NAME=root
+          expect_error 'no selector' \
+            'Missing input: pass "name", "slug", or "dir" to select one of the 2 packages at "monorepo".' \
+            'INPUT_WORKING-DIRECTORY=monorepo'
+          expect_error 'outside the workspace' \
+            'is outside the workspace of the runner.' \
+            'INPUT_WORKING-DIRECTORY=/tmp'
+          exit "$failed"

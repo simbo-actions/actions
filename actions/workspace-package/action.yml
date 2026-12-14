@@ -1,0 +1,73 @@
+name: Workspace Package
+
+description: A GitHub Action to find one package of a workspace by name or folder, check its version, and output its metadata.
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: package
+  color: blue
+
+inputs:
+  name:
+    description: The package name, for example "@scope/name".
+    required: false
+    default: ''
+  slug:
+    description: The package name without scope, for example "name".
+    required: false
+    default: ''
+  dir:
+    description: >
+      The folder of the package: its folder name, for example "name", or with a
+      "/" its path relative to the root, for example "packages/name".
+    required: false
+    default: ''
+  expect-version:
+    description: >
+      The version the package must have, for example "1.2.3"; a leading "v" is
+      ignored. Empty: no check.
+    required: false
+    default: ''
+  working-directory:
+    description: >
+      A directory inside the repository; the root of the monorepo, or else the
+      nearest package, is found from there.
+    required: false
+    default: .
+  include-root:
+    description: >
+      Whether the root package of a monorepo can be selected ("true" or
+      "false"). Outside a monorepo, the root package is the only package.
+    required: false
+    default: 'false'
+
+outputs:
+  name:
+    description: The package name, for example "@scope/name".
+  slug:
+    description: The package name without scope, for example "name".
+  dir:
+    description: The folder name, the value of {dir} in a tag template; empty for the root package.
+  path:
+    description: The folder relative to the root, for example "packages/name"; "." for the root package.
+  version:
+    description: The version of the manifest, as written; empty if it has none.
+  private:
+    description: Whether the package is private ("true" or "false").
+  manifest:
+    description: The absolute path of the package.json.
+  changelog:
+    description: The absolute path of CHANGELOG.md in the package folder, also if it does not exist.
+  has-changelog:
+    description: Whether the changelog exists ("true" or "false").
+  root:
+    description: The absolute path of the root, the monorepo or the single package.
+  monorepo:
+    description: Whether the root is a monorepo ("true" or "false").
+  package-json:
+    description: The package.json as JSON, as read.
+
+runs:
+  using: node24
+  main: dist/index.js

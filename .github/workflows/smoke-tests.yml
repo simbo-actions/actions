@@ -140,6 +140,11 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/smoke-test-verify-release-assets.yml
 
+  workspace-package:
+    needs: build
+    permissions: {}
+    uses: ./.github/workflows/smoke-test-workspace-package.yml
+
   # Creates the sandbox if it is missing; the app simbo-actions-sandbox is
   # installed only on the sandbox and cannot create it.
   sandbox:
