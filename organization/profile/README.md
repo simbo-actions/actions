@@ -58,7 +58,7 @@ cannot.
 
 <!-- PACKAGES -->
 
-There are currently _**13**_ GitHub Actions in this organization.
+There are currently _**14**_ GitHub Actions in this organization.
 
 ---
 
@@ -267,6 +267,22 @@ Latest Version: `1.0.1`
 [README.md](https://github.com/simbo-actions/version-bumps/blob/main/README.md)  • 
 [CHANGELOG.md](https://github.com/simbo-actions/version-bumps/blob/main/CHANGELOG.md)  • 
 [Releases](https://github.com/simbo-actions/version-bumps/releases)
+
+---
+
+### Workspace Package
+
+> A GitHub Action to find one package of a workspace by name or folder, check
+> its version, and output its metadata.
+
+⚙️ **`simbo-actions/workspace-package@<SHA> # v0.0.0`**
+
+Latest Version: `0.0.0`
+
+[Repository](https://github.com/simbo-actions/workspace-package)  • 
+[README.md](https://github.com/simbo-actions/workspace-package/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/workspace-package/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/workspace-package/releases)
 
 ---
 
