@@ -1,8 +1,7 @@
-import { realpath } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { getPathType, isDirectory } from '@simbo/accessible';
-import { findRunnerDirectories, resolveInRunnerDirectory } from '@simbo/github-actions-utils';
+import { resolveInRunnerDirectory } from '@simbo/github-actions-utils';
 
 /**
  * Resolves the directory with the archive.
@@ -25,13 +24,9 @@ export async function resolveArchiveDirectory(input: string): Promise<string> {
   if (!(await isDirectory(path))) {
     throw invalid('is not a directory');
   }
-  const inside = await resolveInRunnerDirectory(path);
-  if (inside) {
-    return inside;
+  const inside = await resolveInRunnerDirectory(path, { allowRoots: true });
+  if (!inside) {
+    throw invalid('is outside of the workspace and the temporary directory of the runner');
   }
-  const real = await realpath(path);
-  if ((await findRunnerDirectories()).includes(real)) {
-    return real;
-  }
-  throw invalid('is outside of the workspace and the temporary directory of the runner');
+  return inside;
 }

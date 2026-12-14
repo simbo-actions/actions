@@ -798,8 +798,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/package-archive':
         specifier: ^1.1.0
         version: 1.1.0
@@ -2065,6 +2065,10 @@ packages:
 
   '@simbo/github-actions-utils@2.0.0':
     resolution: {integrity: sha512-SFhtmvZq0HeKAuYi+4XqQsPWpClgLqlzbsGiuX3+zyiQufNDSTIkbF9OGRFp25C5nbIVMO0ZJEJ9O7Y4H8JI5A==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/github-actions-utils@2.1.0':
+    resolution: {integrity: sha512-J8sMSQsxdJ0Df4ze85AJi/aEYAVZUPPrO6H7irjlSkvKwW38nYGADUpiwoX8oBWvXy6qLU4SkW1qEuoTvM1gfw==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/github-event-commits@1.0.11':
@@ -4847,6 +4851,13 @@ snapshots:
       '@simbo/sha256sums': 1.0.1
 
   '@simbo/github-actions-utils@2.0.0':
+    dependencies:
+      '@actions/core': 3.0.1
+      '@simbo/github-utils': 1.1.0
+      '@simbo/stringify-error': 3.1.0
+      is-path-inside: 4.0.0
+
+  '@simbo/github-actions-utils@2.1.0':
     dependencies:
       '@actions/core': 3.0.1
       '@simbo/github-utils': 1.1.0
