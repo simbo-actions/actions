@@ -227,9 +227,9 @@ Latest Version: `1.0.17`
 > A GitHub Action to download the assets of a published GitHub release, verified
 > against GitHub's digests and SHA256SUMS.
 
-⚙️ **`simbo-actions/verify-release-assets@<SHA> # v0.0.0`**
+⚙️ **`simbo-actions/verify-release-assets@<SHA> # v1.0.0`**
 
-Latest Version: `0.0.0`
+Latest Version: `1.0.0`
 
 [Repository](https://github.com/simbo-actions/verify-release-assets)  • 
 [README.md](https://github.com/simbo-actions/verify-release-assets/blob/main/README.md)  • 
