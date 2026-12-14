@@ -99,9 +99,9 @@ Latest Version: `1.0.5`
 > A GitHub Action to check whether a change needs a changeset and has one, with
 > the rules of Changesets.
 
-⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.6`**
+⚙️ **`simbo-actions/changesets-required@<SHA> # v1.0.7`**
 
-Latest Version: `1.0.6`
+Latest Version: `1.0.7`
 
 [Repository](https://github.com/simbo-actions/changesets-required)  • 
 [README.md](https://github.com/simbo-actions/changesets-required/blob/main/README.md)  • 
@@ -115,9 +115,9 @@ Latest Version: `1.0.6`
 > A GitHub Action to check whether changesets are present and valid, and what
 > they release, with the rules of Changesets.
 
-⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.8`**
+⚙️ **`simbo-actions/changesets-status@<SHA> # v1.0.9`**
 
-Latest Version: `1.0.8`
+Latest Version: `1.0.9`
 
 [Repository](https://github.com/simbo-actions/changesets-status)  • 
 [README.md](https://github.com/simbo-actions/changesets-status/blob/main/README.md)  • 
@@ -163,9 +163,9 @@ Latest Version: `1.0.13`
 > A GitHub Action to scan the Git history for secrets with Gitleaks, from a
 > pinned and checksum-verified binary, in one step.
 
-⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.12`**
+⚙️ **`simbo-actions/gitleaks-scan@<SHA> # v1.0.13`**
 
-Latest Version: `1.0.12`
+Latest Version: `1.0.13`
 
 [Repository](https://github.com/simbo-actions/gitleaks-scan)  • 
 [README.md](https://github.com/simbo-actions/gitleaks-scan/blob/main/README.md)  • 
