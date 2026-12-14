@@ -38,9 +38,14 @@ import { consumedMessage, droppedBaseMessage, missingMessage, unreleasedBaseMess
 export async function checkPolicy(inputs: ParsedActionInputs, context: PullRequestContext): Promise<PolicyResult> {
   const cwd = inputs.workingDirectory;
   const base = inputs.base || context.defaultBase;
-  const status = await getChangesetStatus(base ? { cwd, since: base } : { cwd });
+  // Only pull requests and merge groups have a base branch to merge into; an
+  // explicit "base" names it more precisely, but does not make a push one.
+  const [status, refBranch] = await Promise.all([
+    getChangesetStatus(base ? { cwd, since: base } : { cwd }),
+    context.baseBranch && inputs.base ? findBranchOfRef(cwd, inputs.base) : '',
+  ]);
   const skipReason = findSkipReason(inputs, context, base);
-  const baseBranch = (inputs.base && (await findBranchOfRef(cwd, inputs.base))) || context.baseBranch;
+  const baseBranch = refBranch || context.baseBranch;
   const releasedBranch = base && baseBranch && matchesBranch(baseBranch, inputs.releasedBranches) ? baseBranch : '';
 
   const [consumedFiles, packages, baseCheck] = await Promise.all([
@@ -204,12 +209,27 @@ async function findUnchangedReleases(rootDir: string, releases: PackageRelease[]
  * Reads the version of a package.
  *
  * @param dir - The package directory.
- * @returns The version, or `undefined` if the package has no readable `package.json`, for example because the pull request removed or moved it.
+ * @returns The version, or `undefined` if the package has no `package.json`, because the pull request removed or moved it.
+ * @throws {Error} if the `package.json` exists but cannot be read or parsed.
  */
 async function readVersion(dir: string): Promise<string | undefined> {
   try {
     return (await readPackageJson(dir)).version;
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (isMissingFile(error)) {
+      return undefined;
+    }
+    throw error;
   }
+}
+
+/**
+ * Checks whether reading a file failed because it does not exist.
+ *
+ * @param error - The error of `readPackageJson()`, which keeps the error of the file system as its cause.
+ * @returns Whether the file or a directory of its path is missing.
+ */
+function isMissingFile(error: unknown): boolean {
+  const code = error instanceof Error ? (error.cause as NodeJS.ErrnoException | undefined)?.code : undefined;
+  return code === 'ENOENT' || code === 'ENOTDIR';
 }

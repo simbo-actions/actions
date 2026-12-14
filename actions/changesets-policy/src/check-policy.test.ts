@@ -338,6 +338,21 @@ describe('checkPolicy', () => {
     });
     expect(released.releasedBranch).toBe('release');
     expect(released.unreleasedBaseFiles).toEqual(['.changeset/previous.md']);
+
+    const push = await checkPolicy(
+      inputs({ base: 'refs/remotes/origin/release', releasedBranches: ['release'] }),
+      noContext,
+    );
+    expect(push.releasedBranch).toBe('');
+  });
+
+  it('fails instead of passing if a package of a removed changeset of the base has an invalid package.json', async () => {
+    await repo.commit('merged before', { ...CHANGE_A, '.changeset/previous.md': RELEASING });
+    base = await repo.git(['rev-parse', 'HEAD']);
+    await repo.commit('break a', { 'packages/a/package.json': '{' });
+    await release('.changeset/previous.md');
+
+    await expect(checkPolicy(inputs(), releaseContext)).rejects.toThrow();
   });
 
   it('compares with the default base of the event', async () => {

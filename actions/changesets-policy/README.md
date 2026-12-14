@@ -241,7 +241,8 @@ bundled through
   The base branch is the branch of `base` if it names one: a remote-tracking
   branch of any remote (`<remote>/<branch>`, `refs/remotes/<remote>/<branch>`)
   or `refs/heads/<branch>`; otherwise, such as for a commit SHA, it is the base
-  branch of the pull request or merge group.  
+  branch of the pull request or merge group. Other events, such as a push, have
+  no base branch, so the rule is not checked there, even with `base`.  
   In patterns, `*` matches within a path segment and `**` across segments.  
   In a merge queue, the base of a merge group contains the groups before it, so
   only the first group passes while a group before it is not released: the rule

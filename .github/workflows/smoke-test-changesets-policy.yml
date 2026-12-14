@@ -109,6 +109,17 @@ jobs:
           released-branches: ''
           fail-on-violations: false
 
+      - name: 🛡️ Check a Consumed Changeset by Its Path
+        id: consumed-path
+        uses: ./smoke/actions/changesets-policy
+        with:
+          working-directory: repo
+          base: HEAD~1
+          exempt-authors: smoke-test-nobody
+          released-branches: ''
+          consumed-match: path
+          fail-on-violations: false
+
       - name: 🔍 Verify Results
         env:
           MISSING: ${{ steps.missing.outcome }} ${{ steps.missing.outputs.passed }} ${{ steps.missing.outputs.required }} ${{ steps.missing.outputs.satisfied }} ${{ steps.missing.outputs.reason }}
@@ -116,6 +127,7 @@ jobs:
           CONSUMED: ${{ steps.consumed.outcome }} ${{ steps.consumed.outputs.passed }} ${{ steps.consumed.outputs.consumed-files }}
           CONSUMED_RULES: ${{ steps.consumed.outputs.violations }}
           CONSUMED_WARNING: ${{ steps.consumed-warning.outcome }} ${{ steps.consumed-warning.outputs.passed }}
+          CONSUMED_PATH: ${{ steps.consumed-path.outputs.consumed-files }}
         run: |
           set -euo pipefail
 
@@ -134,6 +146,7 @@ jobs:
           expect 'consumed changeset' "$CONSUMED" 'failure false [".changeset/add-index.md"]'
           expect 'consumed changeset rules' "$(jq -c '[.[].rule]' <<< "$CONSUMED_RULES")" '["consumed","missing"]'
           expect 'consumed changeset, no failure' "$CONSUMED_WARNING" 'success false'
+          expect 'consumed changeset by path' "$CONSUMED_PATH" '[".changeset/add-index.md"]'
           exit "$failed"
 
       # The released base needs a pull request event with a base branch. This
