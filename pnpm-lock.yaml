@@ -335,12 +335,12 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
-      '@simbo/accessible':
-        specifier: ^3.2.0
-        version: 3.2.0
       '@simbo/changesets-utils':
         specifier: ^1.4.0
         version: 1.4.0
+      '@simbo/git-refs':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@simbo/github-actions-report':
         specifier: ^1.2.0
         version: 1.2.0
@@ -350,6 +350,9 @@ importers:
       '@simbo/github-utils':
         specifier: ^1.1.0
         version: 1.1.0
+      '@simbo/package-json':
+        specifier: ^2.3.1
+        version: 2.3.1
       '@simbo/plural':
         specifier: ^3.1.0
         version: 3.1.0

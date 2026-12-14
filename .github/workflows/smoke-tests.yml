@@ -270,8 +270,12 @@ jobs:
 
           check 'unreleased base' HEAD~1 '1 true'
           git -C repo rm --quiet .changeset/unreleased.md
-          git -C repo commit --quiet --message 'ci(release): smoke-pkg/v1.1.1'
-          check 'pull request that releases the base' HEAD~2 '0 false'
+          git -C repo commit --quiet --message 'chore: remove the changeset of the base'
+          check 'pull request that drops the changeset of the base' HEAD~2 '1 true'
+          printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.1" }' > repo/packages/smoke-pkg/package.json
+          git -C repo add .
+          git -C repo commit --quiet --message 'ci(release): smoke-pkg/v1.0.1'
+          check 'pull request that releases the base' HEAD~3 '0 false'
           exit "$failed"
 
   changesets-status:

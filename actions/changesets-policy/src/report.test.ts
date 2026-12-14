@@ -45,6 +45,7 @@ const passed: PolicyResult = {
   consumedChecked: true,
   consumedFiles: [],
   unreleasedBaseFiles: [],
+  droppedBaseFiles: [],
   baseProblems: 0,
   releasedBranch: 'main',
   violations: [],
@@ -56,6 +57,7 @@ const violated: PolicyResult = {
   requirement: { ...passed.requirement, satisfied: false, countingFiles: [], releasing: false },
   consumedFiles: ['.changeset/old.md'],
   unreleasedBaseFiles: ['.changeset/previous.md'],
+  droppedBaseFiles: ['.changeset/dropped.md'],
   violations: [
     { rule: 'invalid', message: 'Broken <yaml>.', file: '.changeset/<x>.md' },
     { rule: 'invalid', message: 'Invalid config.' },
@@ -136,7 +138,7 @@ describe('writeSummary', () => {
       '2 problems.',
       'Required (packages changed); missing.',
       'Released before: <code>.changeset/old.md</code>.',
-      '<code>main</code> has 1 unreleased changeset.',
+      '<code>main</code> has 1 unreleased changeset and would lose 1 unreleased changeset.',
     ]);
     expect(violations[1]).toEqual([
       'Invalid Changeset',
@@ -180,7 +182,7 @@ describe('writeSummary', () => {
     const [rules] = summary.addTable.mock.calls.map(([rows]) => rows as unknown[][]);
     expect(rules.slice(3)).toEqual([
       ['ℹ️ Not consumed', 'Not checked: "forbid-consumed" is off.'],
-      ['ℹ️ Released base', 'Not checked: <code>main</code> has 2 invalid changesets.'],
+      ['ℹ️ Released base', 'Not checked: the changesets have 2 problems.'],
     ]);
   });
 });

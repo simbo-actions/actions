@@ -197,14 +197,21 @@ export interface PolicyResult {
   consumedFiles: string[];
 
   /**
-   * The unreleased changeset files of the base that are still pending at
-   * `HEAD`, if the base branch must be released and is checked.
+   * The pending changeset files of the base that are still pending at `HEAD`,
+   * if the base branch must be released and is checked.
    */
   unreleasedBaseFiles: string[];
 
   /**
-   * The number of problems of the changesets on the base, which keep the base
-   * from being checked for unreleased changesets; 0 if it is not checked.
+   * The pending changeset files of the base that `HEAD` removes without
+   * releasing their packages, if the base branch must be released and is
+   * checked.
+   */
+  droppedBaseFiles: string[];
+
+  /**
+   * The number of problems of the changesets on the base or at `HEAD`, which
+   * keep the base from being checked; 0 if it is checked or not to be checked.
    */
   baseProblems: number;
 

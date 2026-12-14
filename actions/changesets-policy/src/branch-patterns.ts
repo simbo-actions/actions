@@ -1,3 +1,5 @@
+import { GIT_REFS_HEADS_PREFIX, GIT_REFS_REMOTES_PREFIX } from '@simbo/git-refs';
+
 /**
  * Turns a branch pattern into a regular expression: `**` matches any
  * characters, `*` any characters except `/`, everything else itself.
@@ -27,4 +29,22 @@ function patternToRegExp(pattern: string): RegExp {
  */
 export function matchesBranch(branch: string, patterns: readonly string[]): boolean {
   return patterns.some(pattern => patternToRegExp(pattern).test(branch));
+}
+
+/**
+ * Reads the branch name from a ref that names a branch: `refs/heads/<branch>`,
+ * `refs/remotes/<remote>/<branch>`, or `origin/<branch>`.
+ *
+ * @param ref - The ref, such as the input "base".
+ * @returns The branch name, or an empty string if the ref names no branch, such as a commit SHA.
+ */
+export function branchOfRef(ref: string): string {
+  if (ref.startsWith(GIT_REFS_HEADS_PREFIX)) {
+    return ref.slice(GIT_REFS_HEADS_PREFIX.length);
+  }
+  const remote = ref.startsWith(GIT_REFS_REMOTES_PREFIX) ? ref.slice(GIT_REFS_REMOTES_PREFIX.length) : '';
+  if (remote.includes('/')) {
+    return remote.slice(remote.indexOf('/') + 1);
+  }
+  return ref.startsWith('origin/') ? ref.slice('origin/'.length) : '';
 }

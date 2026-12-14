@@ -25,11 +25,12 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "@simbo/accessible": "^3.2.0",
     "@simbo/changesets-utils": "^1.4.0",
+    "@simbo/git-refs": "^1.1.0",
     "@simbo/github-actions-report": "^1.2.0",
     "@simbo/github-actions-utils": "^2.0.0",
     "@simbo/github-utils": "^1.1.0",
+    "@simbo/package-json": "^2.3.1",
     "@simbo/plural": "^3.1.0"
   },
   "devDependencies": {

@@ -17,7 +17,9 @@ configurable policy, instead of several actions and script steps.
   alone, and `forbid-consumed` turns this off.
 - Lets pull requests to `released-branches`, by default the default branch,
   merge only on top of a base without unreleased changesets, unless they release
-  them, as a version pull request does.
+  them, as a version pull request does, also in pre mode; removing them without
+  a version change fails. An explicit `base` that names a branch sets the base
+  branch.
 - Without a base, as on a push, checks validity and consumed changesets and
   outputs the pending changesets for the release decision.
 - Reports every violation as annotation and in the job summary, and outputs them

@@ -18,8 +18,13 @@ const RELEASING = "---\n'a': patch\n---\n\nFix a bug.\n";
 const EMPTY = '---\n---\n\nNothing to release.\n';
 const INVALID = "---\n'unknown': patch\n---\n\nFix.\n";
 const CHANGE_A = { 'packages/a/src/index.ts': 'export const a = 1;\n' };
+const A_RELEASED = JSON.stringify({ name: 'a', version: '1.0.1' });
 
 const noContext: PullRequestContext = { defaultBase: '', baseBranch: '', author: '', actor: '', labels: [] };
+
+// A version pull request changes package versions without a changeset, so it
+// needs an exemption, as a bot author would have.
+const releaseContext: PullRequestContext = { ...noContext, baseBranch: 'main', labels: ['no-release'] };
 
 /**
  * Expects exactly one violation of the rule, with a message that contains the text.
@@ -210,6 +215,17 @@ describe('checkPolicy', () => {
     expect(result.violations).toEqual([]);
   });
 
+  it('matches consumed changesets by path alone without a base, with "consumed-match: path"', async () => {
+    await repo.commit('feature a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
+    await release('.changeset/fix-a.md');
+    await repo.commit('reuse the name', { '.changeset/fix-a.md': `${RELEASING}Another fix.\n` });
+
+    expect((await checkPolicy(inputs({ base: '' }), noContext)).consumedFiles).toEqual([]);
+    expect((await checkPolicy(inputs({ base: '', consumedMatch: 'path' }), noContext)).consumedFiles).toEqual([
+      '.changeset/fix-a.md',
+    ]);
+  });
+
   it('checks only validity and consumed changesets without a base', async () => {
     await repo.commit('feature a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
     await release('.changeset/fix-a.md');
@@ -254,11 +270,64 @@ describe('checkPolicy', () => {
   it('lets a pull request release the unreleased changesets of the base', async () => {
     await repo.commit('merged before', { ...CHANGE_A, '.changeset/previous.md': RELEASING });
     base = await repo.git(['rev-parse', 'HEAD']);
+    await repo.commit('bump a', { 'packages/a/package.json': A_RELEASED });
+    await release('.changeset/previous.md');
+
+    const result = await checkPolicy(inputs(), releaseContext);
+    expect(result.unreleasedBaseFiles).toEqual([]);
+    expect(result.droppedBaseFiles).toEqual([]);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('lets a pull request release the unreleased changesets of the base in pre mode', async () => {
+    await repo.commit('merged before', { ...CHANGE_A, '.changeset/previous.md': RELEASING });
+    base = await repo.git(['rev-parse', 'HEAD']);
+    await repo.commit('version in pre mode', {
+      'packages/a/package.json': JSON.stringify({ name: 'a', version: '1.0.1-next.0' }),
+      '.changeset/pre.json': JSON.stringify({
+        mode: 'pre',
+        tag: 'next',
+        initialVersions: { a: '1.0.0', ignored: '1.0.0' },
+        changesets: ['previous'],
+      }),
+    });
+
+    const result = await checkPolicy(inputs(), releaseContext);
+    expect(result.baseProblems).toBe(0);
+    expect(result.unreleasedBaseFiles).toEqual([]);
+    expect(result.droppedBaseFiles).toEqual([]);
+    expect(result.violations).toEqual([]);
+  });
+
+  it('reports unreleased changesets of the base that a pull request removes without a release', async () => {
+    await repo.commit('merged before', { ...CHANGE_A, '.changeset/previous.md': RELEASING });
+    base = await repo.git(['rev-parse', 'HEAD']);
     await release('.changeset/previous.md');
 
     const result = await checkPolicy(inputs(), { ...noContext, baseBranch: 'main' });
     expect(result.unreleasedBaseFiles).toEqual([]);
-    expect(result.violations).toEqual([]);
+    expect(result.droppedBaseFiles).toEqual(['.changeset/previous.md']);
+    expect(result.violations.map(({ rule, file }) => [rule, file])).toEqual([
+      ['unreleased-base', '.changeset/previous.md'],
+    ]);
+  });
+
+  it('takes the base branch from the input "base" if it names one', async () => {
+    await repo.commit('merged before', { '.changeset/previous.md': RELEASING });
+    await repo.git(['update-ref', 'refs/remotes/origin/release', 'HEAD']);
+    await repo.commit('change a', { ...CHANGE_A, '.changeset/fix-a.md': RELEASING });
+
+    const remote = await checkPolicy(inputs({ base: 'refs/remotes/origin/release' }), {
+      ...noContext,
+      baseBranch: 'main',
+    });
+    expect(remote.releasedBranch).toBe('');
+    const released = await checkPolicy(inputs({ base: 'refs/remotes/origin/release', releasedBranches: ['release'] }), {
+      ...noContext,
+      baseBranch: 'main',
+    });
+    expect(released.releasedBranch).toBe('release');
+    expect(released.unreleasedBaseFiles).toEqual(['.changeset/previous.md']);
   });
 
   it('compares with the default base of the event', async () => {

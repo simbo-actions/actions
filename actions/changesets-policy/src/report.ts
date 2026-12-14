@@ -98,16 +98,18 @@ function consumedText(result: PolicyResult): string {
  * @returns The HTML text.
  */
 function baseText(result: PolicyResult): string {
-  const { releasedBranch, baseProblems, unreleasedBaseFiles } = result;
+  const { releasedBranch, baseProblems, unreleasedBaseFiles, droppedBaseFiles } = result;
   if (!releasedBranch) {
     return 'Not checked for this base.';
   }
   if (baseProblems > 0) {
-    return `Not checked: ${code(releasedBranch)} has ${plural(baseProblems, 'invalid changeset')}.`;
+    return `Not checked: the changesets have ${plural(baseProblems, 'problem')}.`;
   }
-  return unreleasedBaseFiles.length > 0
-    ? `${code(releasedBranch)} has ${plural(unreleasedBaseFiles.length, 'unreleased changeset')}.`
-    : `${code(releasedBranch)} has no unreleased changesets.`;
+  const parts = [
+    unreleasedBaseFiles.length > 0 && `has ${plural(unreleasedBaseFiles.length, 'unreleased changeset')}`,
+    droppedBaseFiles.length > 0 && `would lose ${plural(droppedBaseFiles.length, 'unreleased changeset')}`,
+  ].filter(Boolean);
+  return `${code(releasedBranch)} ${parts.length > 0 ? parts.join(' and ') : 'has no unreleased changesets'}.`;
 }
 
 /**

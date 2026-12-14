@@ -51,8 +51,9 @@ For a single part of this, use
    first and then the rule of `changeset status`, and whether a valid,
    unconsumed, added changeset satisfies it.
 5. If the base branch matches `released-branches`, reads the changesets of the
-   base and finds those that `changeset version` would consume and that still
-   exist in the working tree.
+   base and of `HEAD`, and finds the pending changesets of the base that are
+   still pending at `HEAD`, or that `HEAD` removes without changing the versions
+   of their packages.
 
 Steps 3 to 5 run in parallel. 6. Sets the outputs, annotates every violation,
 writes the job summary, and fails if there is a violation, unless
@@ -228,16 +229,28 @@ bundled through
   `released-branches` must not merge on top of unreleased changesets: the last
   merge is then not released yet, and both would be released together.  
   The check passes once the branch is updated after the release.  
-  A pull request that deletes the unreleased changesets, such as a version pull
-  request of Changesets, releases them and passes.  
-  If the base has invalid changesets, the base is not checked, so that a pull
-  request can fix them; the rule "Valid" reports them, and the job summary shows
-  the rule as not checked.  
-  In patterns, `*` matches within a path segment and `**` across segments.
+  A pull request that releases the unreleased changesets passes, such as a
+  version pull request of Changesets: it removes them, or lists them in
+  `.changeset/pre.json` in pre mode, and changes the versions of their packages.
+  A pull request that removes them without a version change fails, as their
+  changes would be missing from the changelog.  
+  If the base or the branch has invalid changesets, the base is not checked, so
+  that a pull request can fix them; the rule "Valid" reports them, and the job
+  summary shows the rule as not checked.  
+  The base branch is the branch of `base` if it names one (`origin/<branch>`,
+  `refs/heads/<branch>`, `refs/remotes/<remote>/<branch>`), otherwise the base
+  branch of the pull request or merge group.  
+  In patterns, `*` matches within a path segment and `**` across segments.  
+  In a merge queue, the base of a merge group contains the groups before it, so
+  only the first group passes while a group before it is not released: the rule
+  merges one release at a time. Set `released-branches: ''` for `merge_group`
+  events, or limit the queue to one group, if that is not wanted.
 - **Exemptions:** both the pull request author and the actor of the run must be
   listed in `exempt-authors`; exemptions apply only to the requirement. With
   `require: never` or an exemption, the changed packages are not read, so the
-  job summary does not list them.
+  job summary does not list them.  
+  A version pull request changes package versions without a changeset; exempt
+  its author, such as the bot that opens it, or give it an exempt label.
 
 ## Token and Permissions
 

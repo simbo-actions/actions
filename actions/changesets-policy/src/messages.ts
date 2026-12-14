@@ -64,3 +64,14 @@ export function consumedMessage(): string {
 export function unreleasedBaseMessage(branch: string, files: string[]): string {
   return `The base branch "${branch}" has unreleased changesets, so its last merge is not released yet: ${truncateList(files, MAX_FILES_IN_MESSAGE)}. Update the branch once the release is on "${branch}".`;
 }
+
+/**
+ * Builds the message for a pending changeset of the base that the pull request
+ * removes without releasing its packages.
+ *
+ * @param branch - The base branch.
+ * @returns The message.
+ */
+export function droppedBaseMessage(branch: string): string {
+  return `This changeset is unreleased on the base branch "${branch}", and the pull request removes it without changing the versions of its packages, so its changes would be missing from the changelog. Restore it, or release it with "changeset version".`;
+}

@@ -70,6 +70,7 @@ const passed: PolicyResult = {
   consumedChecked: true,
   consumedFiles: [],
   unreleasedBaseFiles: [],
+  droppedBaseFiles: [],
   baseProblems: 0,
   releasedBranch: 'main',
   violations: [],
