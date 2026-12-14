@@ -58,7 +58,7 @@ cannot.
 
 <!-- PACKAGES -->
 
-There are currently _**12**_ GitHub Actions in this organization.
+There are currently _**13**_ GitHub Actions in this organization.
 
 ---
 
