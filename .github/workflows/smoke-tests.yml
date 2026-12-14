@@ -135,6 +135,11 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/smoke-test-version-bumps.yml
 
+  verify-package-archive:
+    needs: build
+    permissions: {}
+    uses: ./.github/workflows/smoke-test-verify-package-archive.yml
+
   verify-release-assets:
     needs: build
     permissions: {}

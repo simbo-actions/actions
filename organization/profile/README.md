@@ -58,7 +58,7 @@ cannot.
 
 <!-- PACKAGES -->
 
-There are currently _**13**_ GitHub Actions in this organization.
+There are currently _**14**_ GitHub Actions in this organization.
 
 ---
 
@@ -235,6 +235,22 @@ Latest Version: `1.0.17`
 [README.md](https://github.com/simbo-actions/staged-release/blob/main/README.md)  • 
 [CHANGELOG.md](https://github.com/simbo-actions/staged-release/blob/main/CHANGELOG.md)  • 
 [Releases](https://github.com/simbo-actions/staged-release/releases)
+
+---
+
+### Verify Package Archive
+
+> A GitHub Action to verify an npm package archive against its SHA256SUMS and
+> the expected package name and version.
+
+⚙️ **`simbo-actions/verify-package-archive@<SHA> # v0.0.0`**
+
+Latest Version: `0.0.0`
+
+[Repository](https://github.com/simbo-actions/verify-package-archive)  • 
+[README.md](https://github.com/simbo-actions/verify-package-archive/blob/main/README.md)  • 
+[CHANGELOG.md](https://github.com/simbo-actions/verify-package-archive/blob/main/CHANGELOG.md)  • 
+[Releases](https://github.com/simbo-actions/verify-package-archive/releases)
 
 ---
 

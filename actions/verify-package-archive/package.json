@@ -1,0 +1,46 @@
+{
+  "name": "verify-package-archive",
+  "description": "A GitHub Action to verify an npm package archive against its SHA256SUMS and the expected package name and version.",
+  "version": "0.0.0",
+  "private": true,
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo-actions/verify-package-archive#readme",
+  "bugs": "https://github.com/simbo-actions/actions/issues",
+  "repository": "github:simbo-actions/actions",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "check": "pnpm run check:types && pnpm run check:eslint",
+    "check:eslint": "eslint --max-warnings 0",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:dist && pnpm run clean:coverage",
+    "clean:coverage": "rm -rf coverage",
+    "clean:dist": "rm -rf dist",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@simbo/accessible": "^3.2.0",
+    "@simbo/github-actions-report": "^1.2.0",
+    "@simbo/github-actions-utils": "^2.1.0",
+    "@simbo/package-archive": "^1.1.0",
+    "@simbo/package-json": "^2.3.1",
+    "@simbo/release-tag": "^1.2.1",
+    "@simbo/sha256sums": "^1.0.1"
+  },
+  "devDependencies": {
+    "@simbo/eslint-config": "^7.0.2",
+    "@simbo/rollup-github-actions-config": "^3.0.4",
+    "@simbo/tsconfig": "^5.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "rollup": "^4.70.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

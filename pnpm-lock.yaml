@@ -786,6 +786,58 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
 
+  actions/verify-package-archive:
+    dependencies:
+      '@actions/core':
+        specifier: ^3.0.1
+        version: 3.0.1
+      '@simbo/accessible':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@simbo/github-actions-report':
+        specifier: ^1.2.0
+        version: 1.2.0
+      '@simbo/github-actions-utils':
+        specifier: ^2.1.0
+        version: 2.1.0
+      '@simbo/package-archive':
+        specifier: ^1.1.0
+        version: 1.1.0
+      '@simbo/package-json':
+        specifier: ^2.3.1
+        version: 2.3.1
+      '@simbo/release-tag':
+        specifier: ^1.2.1
+        version: 1.2.1
+      '@simbo/sha256sums':
+        specifier: ^1.0.1
+        version: 1.0.1
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: ^7.0.2
+        version: 7.0.2(eslint@10.17.0(jiti@2.6.1))(typescript@6.0.3)
+      '@simbo/rollup-github-actions-config':
+        specifier: ^3.0.4
+        version: 3.0.4(rollup@4.70.2)(typescript@6.0.3)
+      '@simbo/tsconfig':
+        specifier: ^5.0.1
+        version: 5.0.1(typescript@6.0.3)
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.6.1)
+      rollup:
+        specifier: ^4.70.2
+        version: 4.70.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+
   actions/verify-release-assets:
     dependencies:
       '@actions/core':
@@ -2015,6 +2067,10 @@ packages:
     resolution: {integrity: sha512-SFhtmvZq0HeKAuYi+4XqQsPWpClgLqlzbsGiuX3+zyiQufNDSTIkbF9OGRFp25C5nbIVMO0ZJEJ9O7Y4H8JI5A==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
+  '@simbo/github-actions-utils@2.1.0':
+    resolution: {integrity: sha512-J8sMSQsxdJ0Df4ze85AJi/aEYAVZUPPrO6H7irjlSkvKwW38nYGADUpiwoX8oBWvXy6qLU4SkW1qEuoTvM1gfw==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
   '@simbo/github-event-commits@1.0.11':
     resolution: {integrity: sha512-wEWZrr53ktfZ31m6jSvUYen+WJmrnw1s2KPSPWDianNjUz57/HRox33uSVwwbFkyYEIFrMJlpb/Yyb2g/C9auQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
@@ -2046,6 +2102,10 @@ packages:
 
   '@simbo/monorepo-utils@5.0.2':
     resolution: {integrity: sha512-7d/JKXKfzx7qkmKDU4XZQcj6sa/k7q/MgqyRF4ndsnjfl1+Bc4rsA9wxcHP+K2Q6zDjt5H367hbdat5dnRKsBA==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/package-archive@1.1.0':
+    resolution: {integrity: sha512-KRZcAlaVsWssjcES2ojCUskUkn+ESVS0qIhc+WXBH2mLckEu4jpYSiJ/k76jsY8MSEGnUliziuFCieSX0+BOcg==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/package-json@2.3.1':
@@ -4797,6 +4857,13 @@ snapshots:
       '@simbo/stringify-error': 3.1.0
       is-path-inside: 4.0.0
 
+  '@simbo/github-actions-utils@2.1.0':
+    dependencies:
+      '@actions/core': 3.0.1
+      '@simbo/github-utils': 1.1.0
+      '@simbo/stringify-error': 3.1.0
+      is-path-inside: 4.0.0
+
   '@simbo/github-event-commits@1.0.11':
     dependencies:
       '@simbo/git-exec': 1.1.1
@@ -4857,6 +4924,14 @@ snapshots:
       '@simbo/plural': 3.1.0
       '@simbo/stringify-error': 3.1.0
       p-map: 7.1.2
+      type-fest: 5.10.0
+
+  '@simbo/package-archive@1.1.0':
+    dependencies:
+      '@simbo/exec-file': 1.0.2
+      '@simbo/monorepo-utils': 5.0.2
+      '@simbo/package-json': 2.3.1
+      '@simbo/sha256sums': 1.0.1
       type-fest: 5.10.0
 
   '@simbo/package-json@2.3.1':

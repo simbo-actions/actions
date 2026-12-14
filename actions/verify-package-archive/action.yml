@@ -1,0 +1,45 @@
+name: Verify Package Archive
+
+description: 'A GitHub Action to verify an npm package archive against its SHA256SUMS and the expected package name and version.'
+
+author: Simon Lepel <simbo@simbo.de> (https://simbo.de/)
+
+branding:
+  icon: package
+  color: green
+
+inputs:
+  directory:
+    description: >
+      The directory with the archive and its SHA256SUMS, inside the workspace
+      or the temporary directory of the runner.
+    required: true
+  name:
+    description: The expected package name, optionally with scope, such as "@scope/name".
+    required: true
+  version:
+    description: The expected package version; build metadata is ignored.
+    required: true
+  archive:
+    description: >
+      The expected file name of the archive. Empty derives it from "name" and
+      "version" as "pnpm pack" does: "@scope/name" 1.2.3 becomes
+      "scope-name-1.2.3.tgz".
+    required: false
+    default: ''
+
+outputs:
+  archive:
+    description: The absolute path of the archive.
+  digest:
+    description: The SHA-256 digest of the archive, in lowercase hexadecimal.
+  private:
+    description: Whether the packed package.json is private, "true" or "false".
+  name:
+    description: The name in the packed package.json.
+  version:
+    description: The version in the packed package.json.
+
+runs:
+  using: node24
+  main: dist/index.js
