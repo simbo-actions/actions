@@ -1,0 +1,127 @@
+name: 'Smoke Test: verify-package-archive 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: verify-package-archive" Workflow
+#
+# Runs the built action verify-package-archive on the runner against archives
+# packed in the job, without a token or secrets.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", so it has no trigger, run-name, or concurrency of
+# its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # Packs a manifest like "pnpm pack" into a directory, with SHA256SUMS.
+      - name: 📦 Pack Archives
+        run: |
+          set -euo pipefail
+
+          pack() {
+            local directory="$1" archive="$2" manifest="$3" source
+            source="$(mktemp -d)"
+            mkdir -p "$directory" "$source/package"
+            printf '%s\n' "$manifest" > "$source/package/package.json"
+            tar -czf "$directory/$archive" -C "$source" package
+            (cd "$directory" && sha256sum -- "$archive" > SHA256SUMS)
+          }
+
+          pack "$RUNNER_TEMP/valid" smoke-pkg-1.2.3.tgz '{"name":"@smoke/pkg","version":"1.2.3","private":true}'
+          pack public smoke-pkg-2.0.0.tgz '{"name":"@smoke/pkg","version":"2.0.0"}'
+          pack range smoke-pkg-1.2.3.tgz '{"name":"@smoke/pkg","version":"1.2.3","dependencies":{"other":"workspace:*"}}'
+          pack changed smoke-pkg-1.2.3.tgz '{"name":"@smoke/pkg","version":"1.2.3"}'
+          printf 'changed' >> changed/smoke-pkg-1.2.3.tgz
+
+      - name: 🔍 Verify a Private Archive
+        id: private
+        uses: ./smoke/actions/verify-package-archive
+        with:
+          directory: ${{ runner.temp }}/valid
+          name: '@smoke/pkg'
+          version: 1.2.3+build.1
+
+      - name: 🔍 Verify a Public Archive
+        id: public
+        uses: ./smoke/actions/verify-package-archive
+        with:
+          directory: public
+          name: '@smoke/pkg'
+          version: 2.0.0
+          archive: smoke-pkg-2.0.0.tgz
+
+      - name: 🔍 Verify Results
+        env:
+          PRIVATE: >-
+            ${{ steps.private.outputs.archive }} ${{ steps.private.outputs.private }}
+            ${{ steps.private.outputs.name }} ${{ steps.private.outputs.version }}
+          PRIVATE_DIGEST: ${{ steps.private.outputs.digest }}
+          PUBLIC: >-
+            ${{ steps.public.outputs.archive }} ${{ steps.public.outputs.private }}
+            ${{ steps.public.outputs.name }} ${{ steps.public.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'private archive' "$PRIVATE" \
+            "$(realpath "$RUNNER_TEMP")/valid/smoke-pkg-1.2.3.tgz true @smoke/pkg 1.2.3"
+          expect 'digest' "$PRIVATE_DIGEST" "$(cut -d ' ' -f 1 "$RUNNER_TEMP/valid/SHA256SUMS")"
+          expect 'public archive' "$PUBLIC" \
+            "$(realpath "$GITHUB_WORKSPACE")/public/smoke-pkg-2.0.0.tgz false @smoke/pkg 2.0.0"
+          exit "$failed"
+
+      # Runs the bundle directly and captures its output, so that the error
+      # messages are checked without adding error annotations to a passing job.
+      - name: 🔍 Verify Error Messages
+        run: |
+          set -euo pipefail
+
+          bundle=smoke/actions/verify-package-archive/dist/index.js
+          workspace="$(realpath "$GITHUB_WORKSPACE")"
+          failed=0
+          expect_error() {
+            local output status=0
+            output="$(env INPUT_NAME=@smoke/pkg INPUT_VERSION=1.2.3 INPUT_ARCHIVE= "${@:3}" node "$bundle")" || status=$?
+            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
+              echo "✅ $1"
+            else
+              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
+              failed=1
+            fi
+          }
+
+          expect_error 'another version' \
+            'SHA256SUMS in public lists "smoke-pkg-2.0.0.tgz", expected "smoke-pkg-1.2.3.tgz".' \
+            INPUT_DIRECTORY=public
+          expect_error 'workspace range' \
+            "The archive $workspace/range/smoke-pkg-1.2.3.tgz has the range \"workspace:*\" for \"other\" in \"dependencies\"" \
+            INPUT_DIRECTORY=range
+          expect_error 'changed archive' \
+            "The archive $workspace/changed/smoke-pkg-1.2.3.tgz does not match SHA256SUMS" \
+            INPUT_DIRECTORY=changed
+          expect_error 'directory outside' \
+            'Invalid input "directory": "/etc" is outside of the workspace and the temporary directory of the runner.' \
+            INPUT_DIRECTORY=/etc
+          exit "$failed"
