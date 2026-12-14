@@ -245,7 +245,7 @@ jobs:
           permission-administration: write
 
       - name: ⚙️ Apply Repository Settings
-        uses: simbo-actions/apply-repository-settings@2cf8411025ce1d082c969ad339fa762d42ac01bd # v1.0.10
+        uses: simbo-actions/apply-repository-settings@aa06ca4059bda4e7ca0d7a57b00dfbc4e7c43b9c # v1.0.14
         with:
           token: ${{ steps.app-token-configure.outputs.token }}
           repository: ${{ needs.build.outputs.repository }}
@@ -281,7 +281,7 @@ jobs:
           cp -R "${FROM}/." "${TO}/"
 
       - name: 💾 Commit and Tag
-        uses: simbo-actions/signed-commit@2611dde080d4b1d2476430329570f6d86d1945ff # v2.0.8
+        uses: simbo-actions/signed-commit@9f6f9c7764c42ce55a524cc6fc44952b3d88f007 # v2.0.16
         with:
           token: ${{ steps.app-token.outputs.token }}
           repository: ${{ needs.build.outputs.repository }}
@@ -295,7 +295,7 @@ jobs:
           sync: false
 
       - name: 🎁 Create GitHub Release
-        uses: simbo-actions/staged-release@8fc9b0fa11a7f56494be0baa7da3fef9f3275552 # v1.0.9
+        uses: simbo-actions/staged-release@07285083390598bedf13986dfa7bb0b0cee052b9 # v1.0.17
         with:
           token: ${{ steps.app-token.outputs.token }}
           repository: ${{ needs.build.outputs.repository }}
@@ -311,7 +311,7 @@ jobs:
 
       - name: 🏷️ Move Floating Version Tags
         if: ${{ !contains(needs.build.outputs.version, '-') }}
-        uses: simbo-actions/floating-version-tags@d52373cd9a1e6a4b9440651cefb8262a95078b06 # v1.0.9
+        uses: simbo-actions/floating-version-tags@df1b485b8994c135d56802da4b5780c2182aab06 # v1.0.16
         with:
           token: ${{ steps.app-token.outputs.token }}
           repository: ${{ needs.build.outputs.repository }}
