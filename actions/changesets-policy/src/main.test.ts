@@ -54,6 +54,7 @@ const status: ChangesetStatus = {
   ],
   releasing: true,
   pending: ['.changeset/fix.md', '.changeset/old.md'],
+  allPending: ['.changeset/fix.md', '.changeset/old.md'],
 };
 
 const passed: PolicyResult = {

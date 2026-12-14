@@ -46,7 +46,7 @@ export async function checkPolicy(inputs: ParsedActionInputs, context: PullReque
   const [consumedFiles, packages, baseCheck] = await Promise.all([
     inputs.forbidConsumed ? findConsumed(inputs, base, status) : [],
     skipReason ? [] : findChangedPackages(cwd, base),
-    releasedBranch ? checkBase(cwd, base) : { unreleased: [], dropped: [], problems: 0 },
+    releasedBranch ? checkBase(cwd, base, status) : { unreleased: [], dropped: [], problems: 0 },
   ]);
 
   const requirement = checkRequirement(inputs, { skipReason, packages, status, consumedFiles });
@@ -167,18 +167,16 @@ async function findChangedPackages(cwd: string, base: string): Promise<Requireme
  *
  * @param cwd - A directory inside the repository.
  * @param base - The ref of the base.
+ * @param headStatus - The status of the changesets at `HEAD`, with all pending changesets.
  * @returns The unreleased and the dropped changeset files, and the number of problems.
  */
-async function checkBase(cwd: string, base: string): Promise<BaseCheck> {
-  const [baseStatus, headStatus] = await Promise.all([
-    getChangesetStatus({ cwd, ref: base }),
-    getChangesetStatus({ cwd }),
-  ]);
+async function checkBase(cwd: string, base: string, headStatus: ChangesetStatus): Promise<BaseCheck> {
+  const baseStatus = await getChangesetStatus({ cwd, ref: base });
   const problems = baseStatus.problems.length + headStatus.problems.length;
   if (problems > 0) {
     return { unreleased: [], dropped: [], problems };
   }
-  const headPending = new Set(headStatus.pending);
+  const headPending = new Set(headStatus.allPending);
   const unreleased = baseStatus.pending.filter(file => headPending.has(file));
   const removed = new Set(baseStatus.pending.filter(file => !headPending.has(file)));
   const unchanged = await findUnchangedReleases(

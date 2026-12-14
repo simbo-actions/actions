@@ -336,8 +336,8 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       '@simbo/changesets-utils':
-        specifier: ^1.4.0
-        version: 1.4.0
+        specifier: ^1.5.0
+        version: 1.5.0
       '@simbo/git-refs':
         specifier: ^1.1.0
         version: 1.1.0
@@ -1925,6 +1925,10 @@ packages:
 
   '@simbo/changesets-utils@1.4.0':
     resolution: {integrity: sha512-7+VS1pmiIIfAxvreesdvPHDcX0E0b/BHL0daKLj1cYPUjT5iIG0fjU59Fz2qBAuTmFNVguQNAc0SGHzbGM4KvA==}
+    engines: {node: ^24.15.0 || >=26.0.0}
+
+  '@simbo/changesets-utils@1.5.0':
+    resolution: {integrity: sha512-JxHUzBqYyz2qEw1BMm5tqF+ylDK+ybNFekNIrFoyKmOtwo0T1rU8tZ/G/ws3OmFGIeXEhY+weAXD/Jb8gBSUdA==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/cli-output@3.0.1':
@@ -4651,6 +4655,22 @@ snapshots:
       '@changesets/config': 4.1.0
       '@changesets/git': 4.0.2
       '@changesets/pre': 3.0.1
+      '@changesets/read': 1.1.0
+      '@changesets/should-skip-package': 1.0.1
+      '@changesets/types': 7.1.0
+      '@manypkg/get-packages': 3.1.0
+      '@simbo/git-exec': 1.1.1
+      '@simbo/git-repository': 2.5.0
+      '@simbo/git-temporary-worktree': 1.0.3
+      '@simbo/stringify-error': 3.1.0
+      is-path-inside: 4.0.0
+      picomatch: 4.0.7
+
+  '@simbo/changesets-utils@1.5.0':
+    dependencies:
+      '@changesets/assemble-release-plan': 7.1.0
+      '@changesets/config': 4.1.0
+      '@changesets/git': 4.0.2
       '@changesets/read': 1.1.0
       '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0
