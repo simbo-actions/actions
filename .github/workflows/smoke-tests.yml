@@ -32,7 +32,7 @@ on:
       SIMBO_ACTIONS_APP_PRIVATE_KEY:
         required: true
       # Environments "smoke-test" (main) and "smoke-test-pr" (with approval);
-      # passed on only to the write tests.
+      # used by the job "sandbox-cleanup" and passed on only to the write tests.
       SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY:
         required: true
 
@@ -190,8 +190,12 @@ jobs:
 
   sandbox-cleanup:
     needs: [build, sandbox]
-    if: >
+    # Runs after a successful build, if the write tests run, and if the sandbox
+    # exists; "sandbox" is skipped outside of main. The write tests below use
+    # the same condition.
+    if: &write-tests >
       !cancelled() &&
+      needs.build.result == 'success' &&
       needs.build.outputs.write-tests == 'true' &&
       contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
     runs-on: ubuntu-latest
@@ -262,10 +266,7 @@ jobs:
 
   apply-repository-settings-sandbox:
     needs: [build, sandbox]
-    if: >
-      !cancelled() &&
-      needs.build.outputs.write-tests == 'true' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
+    if: *write-tests
     permissions: {}
     uses: ./.github/workflows/smoke-test-apply-repository-settings-sandbox.yml
     secrets:
@@ -273,10 +274,7 @@ jobs:
 
   signed-commit-sandbox:
     needs: [build, sandbox]
-    if: >
-      !cancelled() &&
-      needs.build.outputs.write-tests == 'true' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
+    if: *write-tests
     permissions: {}
     uses: ./.github/workflows/smoke-test-signed-commit-sandbox.yml
     secrets:
@@ -284,10 +282,7 @@ jobs:
 
   staged-release-sandbox:
     needs: [build, sandbox]
-    if: >
-      !cancelled() &&
-      needs.build.outputs.write-tests == 'true' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
+    if: *write-tests
     permissions: {}
     uses: ./.github/workflows/smoke-test-staged-release-sandbox.yml
     secrets:
@@ -295,10 +290,7 @@ jobs:
 
   floating-version-tags-sandbox:
     needs: [build, sandbox]
-    if: >
-      !cancelled() &&
-      needs.build.outputs.write-tests == 'true' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
+    if: *write-tests
     permissions: {}
     uses: ./.github/workflows/smoke-test-floating-version-tags-sandbox.yml
     secrets:

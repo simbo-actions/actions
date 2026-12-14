@@ -249,9 +249,10 @@ tests the change on a branch of this repository.
    or in addition: the same environment, a token of the sandbox app, names with
    the run ID, no npm code, and a cleanup step that runs also on failure.  
    Call each from a job of the same name in
-   [`smoke-tests.yml`](.github/workflows/smoke-tests.yml), `<name>` or
-   `<name>-sandbox`, with the same `needs`, condition, and secret as the
-   existing ones.  
+   [`smoke-tests.yml`](.github/workflows/smoke-tests.yml): `<name>` like the
+   other read-only tests, with `needs: build` and no secrets; `<name>-sandbox`
+   like the other write tests, with `needs: [build, sandbox]`,
+   `if: *write-tests`, and the key of the sandbox app.  
    Add the new checks, `smoke-tests / <job> / test`, to the required checks of
    the ruleset "Main Branch".
 8. Add a changeset with a major bump for the first release (1.0.0), and run

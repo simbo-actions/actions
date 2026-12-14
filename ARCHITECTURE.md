@@ -156,9 +156,9 @@ The write tests run the actions built in the same run, because they test this
 code; like the privileged jobs of the release, they run no npm code, and every
 token is restricted to the sandbox.  
 `checks` passes both keys to `smoke-tests` by name: a called workflow gets an
-environment secret only if its caller passes it. `smoke-tests` passes the
-sandbox key on only to the workflows of the write tests. Each key resolves only
-in the jobs whose environment holds it.
+environment secret only if its caller passes it. `smoke-tests` uses the sandbox
+key in its job `sandbox-cleanup` and passes it on only to the workflows of the
+write tests. Each key resolves only in the jobs whose environment holds it.
 
 Runs may overlap, for example several pull requests and `main`.  
 Every name carries the run ID: branches and tags under `smoke/<run>-<attempt>/`,
