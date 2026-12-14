@@ -1,0 +1,125 @@
+name: 'Smoke Test: staged-release (Sandbox) 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: staged-release (Sandbox)" Workflow
+#
+# Runs the built action staged-release with write access
+# against the repository simbo-actions/sandbox, as the GitHub App
+# simbo-actions-sandbox, which is installed only there: on main in the
+# environment "smoke-test", on pull requests from this repository in the
+# environment "smoke-test-pr", which needs the approval of a maintainer. Runs
+# no npm code, isolates the run by its ID, and removes what it created.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", creates the sandbox if it is missing, and decides
+# whether the write tests run, so it has no trigger, run-name, or concurrency
+# of its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+    # The caller must pass the secret, or it stays empty. It resolves only in
+    # the environments "smoke-test" (main) and "smoke-test-pr" (with approval).
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
+      deployment: false
+    permissions: {}
+    env:
+      SANDBOX: ${{ github.repository_owner }}/sandbox
+      TAG: smoke/${{ github.run_id }}-${{ github.run_attempt }}/release
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      - name: 🔑 Get App Token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
+          repositories: sandbox
+          permission-contents: write
+
+      - name: 🧪 Create Tag and Asset
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/${SANDBOX}/git/ref/heads/main" --jq '.object.sha')"
+          gh api --method POST "repos/${SANDBOX}/git/refs" --silent -f "ref=refs/tags/${TAG}" -f "sha=${sha}"
+          mkdir assets
+          echo 'release asset' > assets/smoke.txt
+
+      - name: 📦 Create Release
+        id: release
+        uses: ./smoke/actions/staged-release
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          tag: ${{ env.TAG }}
+          body: Created by the smoke tests.
+          generate-release-notes: true
+          assets: assets/smoke.txt
+          prerelease: true
+          make-latest: false
+
+      - name: 📦 Create the Release Again
+        id: again
+        uses: ./smoke/actions/staged-release
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          tag: ${{ env.TAG }}
+          if-released: skip
+
+      - name: 🔍 Verify Release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ID: ${{ steps.release.outputs.release-id }}
+          ASSETS: ${{ steps.release.outputs.assets }}
+          AGAIN_ID: ${{ steps.again.outputs.release-id }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          release="$(gh api "repos/${SANDBOX}/releases/${ID}")"
+          expect 'published prerelease' "$(jq -r '"\(.draft) \(.prerelease) \(.tag_name)"' <<< "$release")" "false true ${TAG}"
+          expect 'asset' "$(jq -r '[.assets[].name] | join(",")' <<< "$release")" 'smoke.txt'
+          expect 'asset output' "$(jq -r '.[0].name' <<< "$ASSETS")" 'smoke.txt'
+          expect 'body first, generated notes after it' \
+            "$(jq -r '(.body | startswith("Created by the smoke tests.")) and (.body | length > 30)' <<< "$release")" 'true'
+          expect 'skipped re-run' "$AGAIN_ID" "$ID"
+          exit "$failed"
+
+      - name: 🧹 Remove Release and Tag
+        if: always() && steps.app-token.outputs.token
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          if gh release delete "$TAG" --repo "$SANDBOX" --yes 2>/dev/null; then
+            echo 'Removed the release.'
+          fi
+          if gh api --method DELETE "repos/${SANDBOX}/git/refs/tags/${TAG}" --silent 2>/dev/null; then
+            echo 'Removed the tag.'
+          fi

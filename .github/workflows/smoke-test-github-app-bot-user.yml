@@ -1,0 +1,63 @@
+name: 'Smoke Test: github-app-bot-user 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: github-app-bot-user" Workflow
+#
+# Runs the built action github-app-bot-user on the runner
+# against the real GitHub API, read-only and without secrets.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", so it has no trigger, run-name, or concurrency of
+# its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      - name: 🤖 Get Bot User
+        id: bot-user
+        uses: ./smoke/actions/github-app-bot-user
+        with:
+          app-slug: simbo-actions
+
+      - name: 🔍 Verify Bot User
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: simbo-actions
+          ID: ${{ steps.bot-user.outputs.id }}
+          LOGIN: ${{ steps.bot-user.outputs.login }}
+          NAME: ${{ steps.bot-user.outputs.name }}
+          EMAIL: ${{ steps.bot-user.outputs.email }}
+          AUTHOR: ${{ steps.bot-user.outputs.author }}
+        run: |
+          set -euo pipefail
+
+          fail() {
+            echo "::error title=Unexpected Bot User::$1 (id=${ID} login=${LOGIN} name=${NAME} email=${EMAIL} author=${AUTHOR})"
+            exit 1
+          }
+
+          # The outputs fit together.
+          [[ "$LOGIN" == "${SLUG}[bot]" ]] || fail 'login is not "<app-slug>[bot]"'
+          [[ "$ID" =~ ^[1-9][0-9]*$ ]] || fail 'id is not a positive number'
+          [[ "$NAME" == "$LOGIN" ]] || fail 'name differs from login'
+          [[ "$EMAIL" == "${ID}+${LOGIN}@users.noreply.github.com" ]] || fail 'email is not the noreply email'
+          [[ "$AUTHOR" == "${NAME} <${EMAIL}>" ]] || fail 'author is not "name <email>"'
+
+          # The outputs match an independent lookup of the user.
+          user="$(gh api "users/${LOGIN}" --jq '"\(.id) \(.login) \(.type)"')"
+          [[ "$user" == "${ID} ${LOGIN} Bot" ]] || fail "the API returns ${user}"
+
+          echo "Bot user: ${AUTHOR} (ID ${ID})"

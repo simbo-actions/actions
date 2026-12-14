@@ -1,0 +1,95 @@
+name: 'Smoke Test: floating-version-tags 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: floating-version-tags" Workflow
+#
+# Runs the built action floating-version-tags on the runner
+# against the real GitHub API, read-only and without secrets.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", so it has no trigger, run-name, or concurrency of
+# its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      # A dry run against a public repository: it only reads tags. v4.0.0 of
+      # actions/checkout is older than later v4 and v5 releases, so neither "v4"
+      # nor "latest" may move to it.
+      - name: 🏷️ Check Floating Version Tags
+        id: floating
+        uses: ./smoke/actions/floating-version-tags
+        with:
+          token: ${{ github.token }}
+          repository: actions/checkout
+          tag: v4.0.0
+          major: true
+          latest: true
+          dry-run: true
+
+      # Tags with a prefix and without "v": of @actions/core@1.0.0 and 1.1.0 in
+      # actions/toolkit, 1.0.0 is the highest of 1.0 only, so only the minor
+      # tag would be created.
+      - name: 🏷️ Check Floating Tags with a Prefix
+        id: prefix
+        uses: ./smoke/actions/floating-version-tags
+        with:
+          token: ${{ github.token }}
+          repository: actions/toolkit
+          tag: '@actions/core@1.0.0'
+          prefix: '@actions/core@'
+          v-prefix: false
+          major: true
+          minor: true
+          latest: true
+          annotated: true
+          dry-run: true
+
+      # Without "tag", the action needs a workflow that runs for a tag.
+      - name: 🏷️ Check the Missing Tag Default
+        id: no-tag
+        continue-on-error: true
+        uses: ./smoke/actions/floating-version-tags
+        with:
+          token: ${{ github.token }}
+          repository: actions/checkout
+          dry-run: true
+
+      - name: 🔍 Verify Results
+        env:
+          MOVED: ${{ steps.floating.outputs.moved }}
+          PREFIX_MOVED: ${{ steps.prefix.outputs.moved }}
+          NO_TAG: ${{ steps.no-tag.outcome }}
+        run: |
+          set -euo pipefail
+
+          if ! jq --exit-status 'type == "array" and (index("v4") == null) and (index("latest") == null)' <<< "$MOVED" > /dev/null; then
+            echo "::error title=Unexpected Result::moved=${MOVED}"
+            exit 1
+          fi
+          echo "✅ Kept v4 and latest; would move: ${MOVED}"
+
+          if [[ "$PREFIX_MOVED" != '["@actions/core@1.0"]' ]]; then
+            echo "::error title=Unexpected Result::prefix: moved=${PREFIX_MOVED}"
+            exit 1
+          fi
+          echo "✅ With a prefix, only @actions/core@1.0 would be created."
+
+          if [[ "$NO_TAG" != 'failure' ]]; then
+            echo "::error title=Unexpected Result::without tag: ${NO_TAG}"
+            exit 1
+          fi
+          echo '✅ Without a tag outside of a tag workflow, the action failed.'

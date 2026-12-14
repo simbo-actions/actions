@@ -3,16 +3,20 @@ name: Smoke Tests 💨
 #-------------------------------------------------------------------------------
 # "Smoke Tests" Workflow
 #
-# Runs the built actions on the runner against the real GitHub API: one job per
-# action, each with only the permissions its test needs. Unit tests cover the
-# logic; these tests cover the bundle, the runtime, the HTTP client, and the
-# API.
+# Runs the built actions on the runner against the real GitHub API: one called
+# workflow per action and kind of test, "smoke-test-<action>.yml" and
+# "smoke-test-<action>-sandbox.yml", each with only the permissions and secrets
+# its test needs. Unit tests cover the logic; these tests cover the bundle, the
+# runtime, the HTTP client, and the API.
+# Builds the actions once into the artifact "smoke-actions", which the called
+# workflows download.
 # Read-only tests run without secrets on every pull request and push. The
 # write tests run against the repository simbo-actions/sandbox, as the GitHub
 # App simbo-actions-sandbox, which is installed only there: on main in the
 # environment "smoke-test", on pull requests from this repository in the
 # environment "smoke-test-pr", which needs the approval of a maintainer. They
-# run no npm code, isolate every run by its ID, and remove what they created.
+# run no npm code, isolate every run by its ID, and remove what they created;
+# the job "sandbox-cleanup" removes what finished runs left behind.
 # Only the job "sandbox" uses the app simbo-actions, to create the sandbox on
 # main if it is missing.
 # Called by the "Checks" workflow, which waits for it before the release, so it
@@ -27,7 +31,8 @@ on:
       # Environment "release": only main, only to create the sandbox.
       SIMBO_ACTIONS_APP_PRIVATE_KEY:
         required: true
-      # Environments "smoke-test" (main) and "smoke-test-pr" (with approval).
+      # Environments "smoke-test" (main) and "smoke-test-pr" (with approval);
+      # passed on only to the write tests.
       SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY:
         required: true
 
@@ -76,990 +81,51 @@ jobs:
 
   github-app-bot-user:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      - name: 🤖 Get Bot User
-        id: bot-user
-        uses: ./smoke/actions/github-app-bot-user
-        with:
-          app-slug: simbo-actions
-
-      - name: 🔍 Verify Bot User
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SLUG: simbo-actions
-          ID: ${{ steps.bot-user.outputs.id }}
-          LOGIN: ${{ steps.bot-user.outputs.login }}
-          NAME: ${{ steps.bot-user.outputs.name }}
-          EMAIL: ${{ steps.bot-user.outputs.email }}
-          AUTHOR: ${{ steps.bot-user.outputs.author }}
-        run: |
-          set -euo pipefail
-
-          fail() {
-            echo "::error title=Unexpected Bot User::$1 (id=${ID} login=${LOGIN} name=${NAME} email=${EMAIL} author=${AUTHOR})"
-            exit 1
-          }
-
-          # The outputs fit together.
-          [[ "$LOGIN" == "${SLUG}[bot]" ]] || fail 'login is not "<app-slug>[bot]"'
-          [[ "$ID" =~ ^[1-9][0-9]*$ ]] || fail 'id is not a positive number'
-          [[ "$NAME" == "$LOGIN" ]] || fail 'name differs from login'
-          [[ "$EMAIL" == "${ID}+${LOGIN}@users.noreply.github.com" ]] || fail 'email is not the noreply email'
-          [[ "$AUTHOR" == "${NAME} <${EMAIL}>" ]] || fail 'author is not "name <email>"'
-
-          # The outputs match an independent lookup of the user.
-          user="$(gh api "users/${LOGIN}" --jq '"\(.id) \(.login) \(.type)"')"
-          [[ "$user" == "${ID} ${LOGIN} Bot" ]] || fail "the API returns ${user}"
-
-          echo "Bot user: ${AUTHOR} (ID ${ID})"
+    uses: ./.github/workflows/smoke-test-github-app-bot-user.yml
 
   gitleaks-scan:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      # The test repositories are scanned with "history", "files", or
-      # "log-opts": the commits of this run's event are not in them.
-      - name: 🧪 Create Test Repositories
-        run: |
-          set -euo pipefail
-
-          # Generated at runtime, so that no token-like string is in this repository.
-          token="ghp_$(openssl rand -hex 18)"
-
-          commit() {
-            printf '%s\n' "$2" > "$1/config.txt"
-            git -C "$1" add config.txt
-            git -C "$1" commit --quiet --message "$3"
-          }
-
-          for repo in clean-repo leaky-repo fixed-repo; do
-            git init --quiet --initial-branch=main "$repo"
-            git -C "$repo" config user.name 'Smoke Test'
-            git -C "$repo" config user.email 'smoke-test@example.com'
-          done
-
-          commit clean-repo 'token = none' 'test: add config'
-          commit leaky-repo "token = ${token}" 'test: add config'
-          # The token is only in the older commit, not in the last one or the files.
-          commit fixed-repo "token = ${token}" 'test: add config'
-          commit fixed-repo 'token = none' 'test: remove token'
-
-          mkdir leaky-files
-          printf '%s\n' "token = ${token}" > leaky-files/config.txt
-
-      - name: 🔐 Scan Clean Repository
-        id: clean
-        uses: ./smoke/actions/gitleaks-scan
-        with:
-          working-directory: clean-repo
-          scope: history
-
-      - name: 🔐 Scan Repository with a Fake Token
-        id: leaky
-        continue-on-error: true
-        uses: ./smoke/actions/gitleaks-scan
-        with:
-          working-directory: leaky-repo
-          scope: history
-
-      - name: 🔐 Scan Only the Last Commit
-        id: last-commit
-        uses: ./smoke/actions/gitleaks-scan
-        with:
-          working-directory: fixed-repo
-          log-opts: HEAD~1..HEAD
-
-      - name: 🔐 Scan the Whole History Without Failing
-        id: history
-        uses: ./smoke/actions/gitleaks-scan
-        with:
-          working-directory: fixed-repo
-          scope: history
-          fail-on-findings: false
-
-      - name: 🔐 Scan the Files of a Repository
-        id: files
-        uses: ./smoke/actions/gitleaks-scan
-        with:
-          working-directory: fixed-repo
-          scope: files
-
-      - name: 🔐 Scan Files with a Fake Token
-        id: leaky-files
-        continue-on-error: true
-        uses: ./smoke/actions/gitleaks-scan
-        with:
-          working-directory: leaky-files
-          scope: files
-
-      - name: 🔍 Verify Results
-        env:
-          CLEAN: ${{ steps.clean.outputs.findings }}
-          LEAKY: ${{ steps.leaky.outcome }} ${{ steps.leaky.outputs.findings }}
-          LEAKY_SARIF: ${{ steps.leaky.outputs.sarif-file }}
-          LAST_COMMIT: ${{ steps.last-commit.outputs.findings }} ${{ steps.last-commit.outputs.scanned }}
-          HISTORY: ${{ steps.history.outcome }} ${{ steps.history.outputs.findings }} ${{ steps.history.outputs.scanned }}
-          FILES: ${{ steps.files.outputs.findings }} ${{ steps.files.outputs.scanned }}
-          LEAKY_FILES: ${{ steps.leaky-files.outcome }} ${{ steps.leaky-files.outputs.findings }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'clean repository' "$CLEAN" '0'
-          expect 'fake token' "$LEAKY" 'failure 1'
-          expect 'token only in an older commit, last commit' "$LAST_COMMIT" '0 commits of "HEAD~1..HEAD"'
-          expect 'token only in an older commit, history' "$HISTORY" 'success 1 history'
-          expect 'token only in an older commit, files' "$FILES" '0 files'
-          expect 'fake token in files' "$LEAKY_FILES" 'failure 1'
-          [[ -s "$LEAKY_SARIF" ]] || { echo '::error::The SARIF report is missing.'; failed=1; }
-          exit "$failed"
+    uses: ./.github/workflows/smoke-test-gitleaks-scan.yml
 
   changelog-section:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      # One changelog per common format, and the expected release notes.
-      - name: 🧪 Create Test Changelogs
-        run: |
-          set -euo pipefail
-
-          mkdir changelogs expected
-
-          printf '%s\n' '# my-package' '' '## 1.2.3' '' '### Patch Changes' '' \
-            '- Fix a bug.' '' '## 1.2.2' '' '### Patch Changes' '' '- Older.' \
-            > changelogs/changesets.md
-          printf '%s\n' '### Patch Changes' '' '- Fix a bug.' > expected/changesets.md
-
-          # A commented out draft of the same version must not count.
-          printf '%s\n' '# Changelog' '' '<!--' '## [1.2.3] - draft' '- Draft.' '-->' '' '## [Unreleased]' '' \
-            '## [1.2.3] - 2026-01-01' '' \
-            '### Fixed' '' '- Fix a bug.' '' '[Unreleased]: https://example.com/compare/v1.2.3...HEAD' \
-            '[1.2.3]: https://example.com/releases/v1.2.3' \
-            > changelogs/keep-a-changelog.md
-          printf '%s\n' '### Fixed' '' '- Fix a bug.' > expected/keep-a-changelog.md
-
-          printf '%s\n' '# Changelog' '' '## [9.4.0](https://example.com/compare/v9.3.2...v9.4.0) (2026-01-02)' '' \
-            '### Features' '' '- Add a feature.' '' \
-            '### [9.3.2](https://example.com/compare/v9.3.1...v9.3.2) (2026-01-01)' '' \
-            '### Bug Fixes' '' '- Fix a bug.' \
-            > changelogs/standard-version.md
-          printf '%s\n' '### Features' '' '- Add a feature.' > expected/standard-version.md
-
-          printf '%s\r\n' '## v2.0.0' '' '- Breaking change.  ' '  Details.' '' '## v1.0.0' '' '- First.' \
-            > changelogs/crlf.md
-          printf '%s\n' '- Breaking change.  ' '  Details.' > expected/crlf.md
-
-      - name: 📝 Read Changesets Changelog
-        id: changesets
-        uses: ./smoke/actions/changelog-section
-        with:
-          file: changelogs/changesets.md
-          version: v1.2.3
-
-      - name: 📝 Read Keep a Changelog
-        id: keep-a-changelog
-        uses: ./smoke/actions/changelog-section
-        with:
-          file: changelogs/keep-a-changelog.md
-          version: 1.2.3
-
-      - name: 📝 Read standard-version Changelog
-        id: standard-version
-        uses: ./smoke/actions/changelog-section
-        with:
-          file: changelogs/standard-version.md
-          version: 9.4.0
-
-      - name: 📝 Read Changelog with CRLF
-        id: crlf
-        uses: ./smoke/actions/changelog-section
-        with:
-          file: changelogs/crlf.md
-          version: 2.0.0
-          heading-level: 2
-
-      - name: 📝 Read a Missing Version
-        id: missing
-        continue-on-error: true
-        uses: ./smoke/actions/changelog-section
-        with:
-          file: changelogs/changesets.md
-          version: 1.2.4
-
-      - name: 📝 Read an Empty Section
-        id: empty
-        continue-on-error: true
-        uses: ./smoke/actions/changelog-section
-        with:
-          file: changelogs/keep-a-changelog.md
-          version: Unreleased
-
-      - name: 🔍 Verify Results
-        env:
-          CHANGESETS_FILE: ${{ steps.changesets.outputs.body-file }}
-          CHANGESETS: ${{ steps.changesets.outputs.version }} ${{ steps.changesets.outputs.heading }}
-          KEEP_A_CHANGELOG_FILE: ${{ steps.keep-a-changelog.outputs.body-file }}
-          KEEP_A_CHANGELOG: ${{ steps.keep-a-changelog.outputs.version }} ${{ steps.keep-a-changelog.outputs.heading }}
-          STANDARD_VERSION_FILE: ${{ steps.standard-version.outputs.body-file }}
-          CRLF_FILE: ${{ steps.crlf.outputs.body-file }}
-          CRLF_BODY: ${{ steps.crlf.outputs.body }}
-          CRLF: ${{ steps.crlf.outputs.version }}
-          MISSING: ${{ steps.missing.outcome }} ${{ steps.missing.outputs.body-file }}
-          EMPTY: ${{ steps.empty.outcome }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-          same_file() {
-            if diff -u "expected/$1.md" "$2"; then
-              echo "✅ $1: body file as expected"
-            else
-              echo "::error title=Unexpected Release Notes::$1: the body file differs from the expected notes"
-              failed=1
-            fi
-          }
-
-          same_file changesets "$CHANGESETS_FILE"
-          same_file keep-a-changelog "$KEEP_A_CHANGELOG_FILE"
-          same_file standard-version "$STANDARD_VERSION_FILE"
-          same_file crlf "$CRLF_FILE"
-          expect 'changesets outputs' "$CHANGESETS" '1.2.3 1.2.3'
-          expect 'keep a changelog outputs' "$KEEP_A_CHANGELOG" '1.2.3 [1.2.3] - 2026-01-01'
-          expect 'crlf version' "$CRLF" 'v2.0.0'
-          expect 'crlf body without CR' "$CRLF_BODY" "$(cat expected/crlf.md)"
-          expect 'missing version' "$MISSING" 'failure '
-          expect 'empty section' "$EMPTY" 'failure'
-          [[ "$CHANGESETS_FILE" != "$KEEP_A_CHANGELOG_FILE" ]] || { echo '::error::Two steps wrote the same body file.'; failed=1; }
-          exit "$failed"
+    uses: ./.github/workflows/smoke-test-changelog-section.yml
 
   changesets-required:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      # Two pnpm monorepos with the package "smoke-pkg": "docs-repo" changes
-      # only a root file after the base commit, "package-repo" changes the
-      # package. Later steps commit changesets to "package-repo", so its base
-      # is the first commit: HEAD~1, then HEAD~2, then HEAD~3.
-      - name: 🧪 Create Test Repositories
-        run: |
-          set -euo pipefail
-
-          for repo in docs-repo package-repo; do
-            git init --quiet --initial-branch=main "$repo"
-            git -C "$repo" config user.name 'Smoke Test'
-            git -C "$repo" config user.email 'smoke-test@example.com'
-            mkdir -p "$repo/.changeset" "$repo/packages/smoke-pkg"
-            printf '%s\n' '{ "name": "smoke-root", "private": true }' > "$repo/package.json"
-            printf '%s\n' 'packages:' '  - packages/*' > "$repo/pnpm-workspace.yaml"
-            printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.0" }' > "$repo/packages/smoke-pkg/package.json"
-            printf '%s\n' '{ "changelog": false, "commit": false, "access": "restricted", "baseBranch": "main" }' \
-              > "$repo/.changeset/config.json"
-            git -C "$repo" add .
-            git -C "$repo" commit --quiet --message 'test: add package'
-          done
-
-          printf '%s\n' '# Docs' > docs-repo/README.md
-          git -C docs-repo add .
-          git -C docs-repo commit --quiet --message 'docs: add readme'
-
-          printf '%s\n' 'export {};' > package-repo/packages/smoke-pkg/index.ts
-          git -C package-repo add .
-          git -C package-repo commit --quiet --message 'feat: add index'
-
-      # No author is exempt, so that the results do not depend on who opened
-      # the pull request that runs this test.
-      - name: 📝 Check a Change of Root Files
-        id: docs
-        uses: ./smoke/actions/changesets-required
-        with:
-          working-directory: docs-repo
-          base: HEAD~1
-          exempt-authors: smoke-test-nobody
-
-      - name: 📝 Check a Change of Root Files With "always"
-        id: docs-always
-        uses: ./smoke/actions/changesets-required
-        with:
-          working-directory: docs-repo
-          base: HEAD~1
-          exempt-authors: smoke-test-nobody
-          require: always
-          fail-on-unsatisfied: false
-
-      - name: 📝 Check a Changed Package Without a Changeset
-        id: missing
-        continue-on-error: true
-        uses: ./smoke/actions/changesets-required
-        with:
-          working-directory: package-repo
-          base: HEAD~1
-          exempt-authors: smoke-test-nobody
-
-      - name: 🧪 Add an Empty Changeset
-        run: |
-          set -euo pipefail
-          printf '%s\n' '---' '---' '' 'Nothing to release.' > package-repo/.changeset/empty.md
-          git -C package-repo add .
-          git -C package-repo commit --quiet --message 'test: add empty changeset'
-
-      - name: 📝 Check an Empty Changeset
-        id: empty
-        uses: ./smoke/actions/changesets-required
-        with:
-          working-directory: package-repo
-          base: HEAD~2
-          exempt-authors: smoke-test-nobody
-          fail-on-unsatisfied: false
-
-      - name: 📝 Check an Empty Changeset With "allow-empty"
-        id: allow-empty
-        uses: ./smoke/actions/changesets-required
-        with:
-          working-directory: package-repo
-          base: HEAD~2
-          exempt-authors: smoke-test-nobody
-          allow-empty: true
-
-      - name: 🧪 Add a Changeset
-        run: |
-          set -euo pipefail
-          printf '%s\n' '---' "'smoke-pkg': minor" '---' '' 'Add an index.' > package-repo/.changeset/add-index.md
-          git -C package-repo add .
-          git -C package-repo commit --quiet --message 'test: add changeset'
-
-      - name: 📝 Check a Changed Package With a Changeset
-        id: added
-        uses: ./smoke/actions/changesets-required
-        with:
-          working-directory: package-repo
-          base: HEAD~3
-          exempt-authors: smoke-test-nobody
-
-      - name: 🔍 Verify Results
-        env:
-          DOCS: ${{ steps.docs.outputs.required }} ${{ steps.docs.outputs.satisfied }} ${{ steps.docs.outputs.reason }} ${{ steps.docs.outputs.packages }}
-          DOCS_ALWAYS: ${{ steps.docs-always.outcome }} ${{ steps.docs-always.outputs.required }} ${{ steps.docs-always.outputs.satisfied }} ${{ steps.docs-always.outputs.reason }}
-          MISSING: ${{ steps.missing.outcome }} ${{ steps.missing.outputs.required }} ${{ steps.missing.outputs.satisfied }} ${{ steps.missing.outputs.reason }}
-          TRIGGERING_FILES: ${{ steps.missing.outputs.triggering-files }}
-          EMPTY: ${{ steps.empty.outcome }} ${{ steps.empty.outputs.satisfied }} ${{ steps.empty.outputs.added-files }}
-          ALLOW_EMPTY: ${{ steps.allow-empty.outputs.satisfied }}
-          ADDED: ${{ steps.added.outputs.satisfied }} ${{ steps.added.outputs.added-files }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'root files' "$DOCS" 'false true no-changed-packages []'
-          expect 'root files, always' "$DOCS_ALWAYS" 'success true false always'
-          expect 'changed package without changeset' "$MISSING" 'failure true false changed-packages'
-          expect 'triggering files' "$TRIGGERING_FILES" '{"smoke-pkg":["packages/smoke-pkg/index.ts"]}'
-          expect 'empty changeset' "$EMPTY" 'success false [".changeset/empty.md"]'
-          expect 'empty changeset, allow-empty' "$ALLOW_EMPTY" 'true'
-          expect 'changed package with changeset' "$ADDED" 'true [".changeset/add-index.md",".changeset/empty.md"]'
-          exit "$failed"
+    uses: ./.github/workflows/smoke-test-changesets-required.yml
 
   changesets-status:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      # A single package repository: the first commit has only a README in
-      # ".changeset/", the second adds a changeset. "broken-repo" adds an
-      # invalid one.
-      - name: 🧪 Create Test Repositories
-        run: |
-          set -euo pipefail
-
-          for repo in changesets-repo broken-repo; do
-            git init --quiet --initial-branch=main "$repo"
-            git -C "$repo" config user.name 'Smoke Test'
-            git -C "$repo" config user.email 'smoke-test@example.com'
-            mkdir "$repo/.changeset"
-            printf '%s\n' '{ "name": "smoke-pkg", "version": "1.0.0" }' > "$repo/package.json"
-            printf '%s\n' '{ "changelog": false, "commit": false, "access": "restricted", "baseBranch": "main" }' \
-              > "$repo/.changeset/config.json"
-            printf '%s\n' '# Changesets' > "$repo/.changeset/README.md"
-            git -C "$repo" add .
-            git -C "$repo" commit --quiet --message 'test: add package'
-          done
-
-          printf '%s\n' '---' "'smoke-pkg': minor" '---' '' 'Add a feature.' > changesets-repo/.changeset/brave-cats.md
-          git -C changesets-repo add .
-          git -C changesets-repo commit --quiet --message 'test: add changeset'
-
-          printf '%s\n' '---' "'unknown-pkg': patch" '---' '' 'Fix a bug.' > broken-repo/.changeset/broken.md
-
-      - name: 🦋 Check Without Added Changesets
-        id: none
-        uses: ./smoke/actions/changesets-status
-        with:
-          working-directory: changesets-repo
-          since: HEAD
-
-      - name: 🦋 Check the Changesets Added Since the First Commit
-        id: added
-        uses: ./smoke/actions/changesets-status
-        with:
-          working-directory: changesets-repo
-          since: HEAD~1
-
-      - name: 🦋 Check All Changesets
-        id: all
-        uses: ./smoke/actions/changesets-status
-        with:
-          working-directory: changesets-repo
-
-      - name: 🦋 Check an Invalid Changeset
-        id: broken
-        continue-on-error: true
-        uses: ./smoke/actions/changesets-status
-        with:
-          working-directory: broken-repo
-
-      - name: 🦋 Check an Invalid Changeset Without Failing
-        id: broken-report
-        uses: ./smoke/actions/changesets-status
-        with:
-          working-directory: broken-repo
-          fail-on-problems: false
-
-      - name: 🔍 Verify Results
-        env:
-          NONE: ${{ steps.none.outputs.present }} ${{ steps.none.outputs.valid }} ${{ steps.none.outputs.files }}
-          ADDED: ${{ steps.added.outputs.present }} ${{ steps.added.outputs.valid }} ${{ steps.added.outputs.releasing }} ${{ steps.added.outputs.files }}
-          RELEASES: ${{ steps.all.outputs.releases }}
-          PENDING: ${{ steps.all.outputs.pending }}
-          BROKEN: ${{ steps.broken.outcome }} ${{ steps.broken.outputs.valid }} ${{ steps.broken.outputs.releasing }}
-          BROKEN_REPORT: ${{ steps.broken-report.outcome }} ${{ steps.broken-report.outputs.present }} ${{ steps.broken-report.outputs.valid }}
-          PROBLEMS: ${{ steps.broken-report.outputs.problems }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'no added changeset' "$NONE" 'false true []'
-          expect 'added changeset' "$ADDED" 'true true true [".changeset/brave-cats.md"]'
-          expect 'releases' "$RELEASES" '[{"name":"smoke-pkg","type":"minor","oldVersion":"1.0.0","newVersion":"1.1.0"}]'
-          expect 'pending, without the README' "$PENDING" '[".changeset/brave-cats.md"]'
-          expect 'invalid changeset' "$BROKEN" 'failure false false'
-          expect 'invalid changeset, report only' "$BROKEN_REPORT" 'success true false'
-          expect 'problem file' "$(jq -r '.[0].file' <<< "${PROBLEMS:-[]}")" '.changeset/broken.md'
-          exit "$failed"
+    uses: ./.github/workflows/smoke-test-changesets-status.yml
 
   floating-version-tags:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      # A dry run against a public repository: it only reads tags. v4.0.0 of
-      # actions/checkout is older than later v4 and v5 releases, so neither "v4"
-      # nor "latest" may move to it.
-      - name: 🏷️ Check Floating Version Tags
-        id: floating
-        uses: ./smoke/actions/floating-version-tags
-        with:
-          token: ${{ github.token }}
-          repository: actions/checkout
-          tag: v4.0.0
-          major: true
-          latest: true
-          dry-run: true
-
-      # Tags with a prefix and without "v": of @actions/core@1.0.0 and 1.1.0 in
-      # actions/toolkit, 1.0.0 is the highest of 1.0 only, so only the minor
-      # tag would be created.
-      - name: 🏷️ Check Floating Tags with a Prefix
-        id: prefix
-        uses: ./smoke/actions/floating-version-tags
-        with:
-          token: ${{ github.token }}
-          repository: actions/toolkit
-          tag: '@actions/core@1.0.0'
-          prefix: '@actions/core@'
-          v-prefix: false
-          major: true
-          minor: true
-          latest: true
-          annotated: true
-          dry-run: true
-
-      # Without "tag", the action needs a workflow that runs for a tag.
-      - name: 🏷️ Check the Missing Tag Default
-        id: no-tag
-        continue-on-error: true
-        uses: ./smoke/actions/floating-version-tags
-        with:
-          token: ${{ github.token }}
-          repository: actions/checkout
-          dry-run: true
-
-      - name: 🔍 Verify Results
-        env:
-          MOVED: ${{ steps.floating.outputs.moved }}
-          PREFIX_MOVED: ${{ steps.prefix.outputs.moved }}
-          NO_TAG: ${{ steps.no-tag.outcome }}
-        run: |
-          set -euo pipefail
-
-          if ! jq --exit-status 'type == "array" and (index("v4") == null) and (index("latest") == null)' <<< "$MOVED" > /dev/null; then
-            echo "::error title=Unexpected Result::moved=${MOVED}"
-            exit 1
-          fi
-          echo "✅ Kept v4 and latest; would move: ${MOVED}"
-
-          if [[ "$PREFIX_MOVED" != '["@actions/core@1.0"]' ]]; then
-            echo "::error title=Unexpected Result::prefix: moved=${PREFIX_MOVED}"
-            exit 1
-          fi
-          echo "✅ With a prefix, only @actions/core@1.0 would be created."
-
-          if [[ "$NO_TAG" != 'failure' ]]; then
-            echo "::error title=Unexpected Result::without tag: ${NO_TAG}"
-            exit 1
-          fi
-          echo '✅ Without a tag outside of a tag workflow, the action failed.'
+    uses: ./.github/workflows/smoke-test-floating-version-tags.yml
 
   parse-release-tag:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      - name: 🏷️ Parse a Version Tag
-        id: version
-        uses: ./smoke/actions/parse-release-tag
-        with:
-          tag: v1.2.3
-
-      - name: 🏷️ Parse a Scoped Prerelease Tag
-        id: scoped
-        uses: ./smoke/actions/parse-release-tag
-        with:
-          tag: refs/tags/@scope/name/v1.2.3-beta.1+sha.5
-          tag-format: '{name}/v{version}'
-          allow-prerelease: true
-
-      - name: 🏷️ Parse a Prerelease Without Allowing It
-        id: prerelease
-        continue-on-error: true
-        uses: ./smoke/actions/parse-release-tag
-        with:
-          tag: v1.2.3-beta.1
-
-      - name: 🏷️ Parse a Tag That Does Not Match
-        id: no-match
-        continue-on-error: true
-        uses: ./smoke/actions/parse-release-tag
-        with:
-          tag: name/v1.2.3
-
-      - name: 🔍 Verify Results
-        env:
-          VERSION: >-
-            ${{ steps.version.outputs.tag }} ${{ steps.version.outputs.version }}
-            ${{ steps.version.outputs.major }}.${{ steps.version.outputs.minor }}.${{ steps.version.outputs.patch }}
-            ${{ steps.version.outputs.is-prerelease }} [${{ steps.version.outputs.prerelease }}]
-            [${{ steps.version.outputs.build }}] [${{ steps.version.outputs.name }}]
-          SCOPED: >-
-            ${{ steps.scoped.outputs.tag }} ${{ steps.scoped.outputs.version }}
-            ${{ steps.scoped.outputs.prerelease }} ${{ steps.scoped.outputs.prerelease-id }}
-            ${{ steps.scoped.outputs.is-prerelease }} ${{ steps.scoped.outputs.build }}
-            ${{ steps.scoped.outputs.name }} ${{ steps.scoped.outputs.slug }} [${{ steps.scoped.outputs.dir }}]
-          PRERELEASE: ${{ steps.prerelease.outcome }}
-          NO_MATCH: ${{ steps.no-match.outcome }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'version tag' "$VERSION" 'v1.2.3 1.2.3 1.2.3 false [] [] []'
-          expect 'scoped prerelease tag' "$SCOPED" '@scope/name/v1.2.3-beta.1+sha.5 1.2.3-beta.1+sha.5 beta.1 beta true sha.5 @scope/name name []'
-          expect 'prerelease without allowing it' "$PRERELEASE" 'failure'
-          expect 'tag that does not match' "$NO_MATCH" 'failure'
-          exit "$failed"
-
-      # The failing steps above show only their outcome. This step runs the
-      # bundle directly and captures its output, so that the error messages are
-      # checked without adding error annotations to a passing job.
-      - name: 🔍 Verify Error Messages
-        run: |
-          set -euo pipefail
-
-          bundle=smoke/actions/parse-release-tag/dist/index.js
-          failed=0
-          expect_error() {
-            local output status=0
-            output="$(env "${@:3}" node "$bundle")" || status=$?
-            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
-              echo "✅ $1"
-            else
-              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
-              failed=1
-            fi
-          }
-
-          expect_error 'prerelease without allowing it' \
-            'Invalid input "tag": "v1.2.3-beta.1" has the prerelease version "1.2.3-beta.1", which is not allowed. Set "allow-prerelease: true" to accept it.' \
-            INPUT_TAG=v1.2.3-beta.1
-          expect_error 'run for a branch' \
-            'Invalid input "tag": "main" does not match the format "v{version}" (expected a tag like "v1.2.3"). The workflow runs for "main", which is not a tag; pass the tag with the input "tag".' \
-            INPUT_TAG=main GITHUB_REF_TYPE=branch GITHUB_REF_NAME=main
-          expect_error 'invalid template' \
-            'Invalid input "tag-format": ' \
-            INPUT_TAG=v1.2.3 'INPUT_TAG-FORMAT={dir}{version}'
-          exit "$failed"
+    uses: ./.github/workflows/smoke-test-parse-release-tag.yml
 
   version-bumps:
     needs: build
-    runs-on: ubuntu-latest
     permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
+    uses: ./.github/workflows/smoke-test-version-bumps.yml
 
-      # A pnpm monorepo: the first commit has "@smoke/a" and the private "b" at
-      # 1.0.0; the working tree bumps "@smoke/a" to 1.1.0 and adds "c" at 0.1.0.
-      # A single package repository: 1.0.0 committed, 1.1.0 in the working tree.
-      - name: 🧪 Create Test Repositories
-        run: |
-          set -euo pipefail
-
-          package() {
-            mkdir -p "$1"
-            printf '{ "name": "%s", "description": "A smoke test package.", "version": "%s", "private": %s }\n' \
-              "$2" "$3" "$4" > "$1/package.json"
-            printf '# %s\n' "$2" > "$1/README.md"
-          }
-
-          for repo in monorepo single; do
-            git init --quiet --initial-branch=main "$repo"
-            git -C "$repo" config user.name 'Smoke Test'
-            git -C "$repo" config user.email 'smoke-test@example.com'
-          done
-
-          printf '%s\n' 'packages:' "  - 'packages/*'" > monorepo/pnpm-workspace.yaml
-          package monorepo root 0.0.0 true
-          package monorepo/packages/a @smoke/a 1.0.0 false
-          package monorepo/packages/b b 1.0.0 true
-          package single single 1.0.0 false
-
-          for repo in monorepo single; do
-            git -C "$repo" add .
-            git -C "$repo" commit --quiet --message 'test: add packages'
-          done
-
-          package monorepo/packages/a @smoke/a 1.1.0 false
-          package monorepo/packages/c c 0.1.0 false
-          package single single 1.1.0 false
-
-      - name: 🔖 Find Bumps in the Working Tree
-        id: working-tree
-        uses: ./smoke/actions/version-bumps
-        with:
-          working-directory: monorepo
-          tag-format: '{name}/v{version}'
-
-      - name: 🔖 Find Bumps of a Single Package
-        id: single
-        uses: ./smoke/actions/version-bumps
-        with:
-          working-directory: single
-
-      - name: 🧪 Commit the Bump
-        run: |
-          set -euo pipefail
-          git -C monorepo add .
-          git -C monorepo commit --quiet --message 'test: bump packages'
-
-      - name: 🔖 Find Bumps Against the Commit Before
-        id: committed
-        uses: ./smoke/actions/version-bumps
-        with:
-          working-directory: monorepo
-          base: HEAD~1
-          tag-format: '{dir}/v{version}'
-
-      - name: 🔖 Find No Bumps Without Failing
-        id: none
-        uses: ./smoke/actions/version-bumps
-        with:
-          working-directory: monorepo
-          fail-on-none: false
-
-      - name: 🔖 Find No Bumps
-        id: none-failing
-        continue-on-error: true
-        uses: ./smoke/actions/version-bumps
-        with:
-          working-directory: monorepo
-
-      - name: 🔍 Verify Results
-        env:
-          WORKING_TREE: ${{ steps.working-tree.outputs.count }} ${{ steps.working-tree.outputs.tags }}
-          PACKAGES: ${{ steps.working-tree.outputs.packages }}
-          BASE_SHA: ${{ steps.working-tree.outputs.base-sha }}
-          SINGLE: ${{ steps.single.outputs.count }} ${{ steps.single.outputs.tags }}
-          COMMITTED: ${{ steps.committed.outputs.count }} ${{ steps.committed.outputs.tags }}
-          NONE: ${{ steps.none.outputs.count }} [${{ steps.none.outputs.tags }}] ${{ steps.none.outputs.packages }}
-          NONE_FAILING: ${{ steps.none-failing.outcome }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'bumps in the working tree' "$WORKING_TREE" '2 @smoke/a/v1.1.0 c/v0.1.0'
-          expect 'packages' "$(jq -c '[.[] | [.name, .path, .dir, .previousVersion, .version, .private]]' <<< "${PACKAGES:-[]}")" \
-            '[["@smoke/a","packages/a","a","1.0.0","1.1.0",false],["c","packages/c","c",null,"0.1.0",false]]'
-          expect 'prerelease IDs' "$(jq -c 'map(has("prereleaseId") and .prereleaseId == null) | all' <<< "${PACKAGES:-[]}")" 'true'
-          expect 'base commit' "$BASE_SHA" "$(git -C monorepo rev-parse HEAD~1)"
-          expect 'single package' "$SINGLE" '1 v1.1.0'
-          expect 'bumps against the commit before' "$COMMITTED" '2 a/v1.1.0 c/v0.1.0'
-          expect 'no bumps without failing' "$NONE" '0 [] []'
-          expect 'no bumps' "$NONE_FAILING" 'failure'
-          exit "$failed"
-
-      # The failing step above shows only its outcome. This step runs the bundle
-      # directly and captures its output and job summary, so that the error
-      # messages and the ❌ in the summary are checked without adding error
-      # annotations or failure summaries to a passing job.
-      - name: 🔍 Verify Error Messages
-        run: |
-          set -euo pipefail
-
-          bundle=smoke/actions/version-bumps/dist/index.js
-          failed=0
-          expect_error() {
-            local output status=0 summary_file
-            summary_file="$(mktemp)"
-            output="$(env "GITHUB_STEP_SUMMARY=$summary_file" "${@:3}" node "$bundle")" || status=$?
-            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output" &&
-              grep --quiet --fixed-strings '❌' "$summary_file"; then
-              echo "✅ $1"
-            else
-              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\" and ❌ in the job summary"
-              failed=1
-            fi
-          }
-
-          expect_error 'no bumps' \
-            'No package has a different version than "HEAD" (' \
-            'INPUT_WORKING-DIRECTORY=monorepo'
-          expect_error 'unknown base' \
-            'The base "missing" is not a commit in this repository.' \
-            'INPUT_WORKING-DIRECTORY=monorepo' INPUT_BASE=missing
-          expect_error 'invalid template' \
-            'Invalid input "tag-format": ' \
-            'INPUT_WORKING-DIRECTORY=monorepo' 'INPUT_TAG-FORMAT={dir}{version}'
-          exit "$failed"
+  verify-release-assets:
+    needs: build
+    permissions: {}
+    uses: ./.github/workflows/smoke-test-verify-release-assets.yml
 
   # Creates the sandbox if it is missing; the app simbo-actions-sandbox is
   # installed only on the sandbox and cannot create it.
-  verify-release-assets:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      # A public, immutable release of this organization with an annotated tag:
-      # SHA256SUMS and one archive. It must stay; immutable releases cannot be
-      # changed.
-      - name: 📥 Verify All Assets
-        id: all
-        uses: ./smoke/actions/verify-release-assets
-        with:
-          repository: simbo-actions/staged-release
-          tag: v1.0.8
-          expected-release-id: '468275684'
-          require-immutable: true
-
-      - name: 📥 Verify Only the Archive
-        id: archive
-        uses: ./smoke/actions/verify-release-assets
-        with:
-          repository: simbo-actions/staged-release
-          tag: refs/tags/v1.0.8
-          assets: '*.tar.gz'
-          directory: archive
-
-      - name: 🔍 Verify Results
-        env:
-          ALL: >-
-            ${{ steps.all.outputs.release-id }} ${{ steps.all.outputs.tag }}
-            ${{ steps.all.outputs.immutable }} ${{ steps.all.outputs.commit }}
-            ${{ steps.all.outputs.url }}
-          ALL_FILES: ${{ steps.all.outputs.files }}
-          ALL_DIRECTORY: ${{ steps.all.outputs.directory }}
-          ARCHIVE_TAG: ${{ steps.archive.outputs.tag }}
-          ARCHIVE_FILES: ${{ steps.archive.outputs.files }}
-          ARCHIVE_DIRECTORY: ${{ steps.archive.outputs.directory }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'release' "$ALL" \
-            '468275684 v1.0.8 true b1c5e18e0e8cfa6a79ab99ada45b87706356b99b https://github.com/simbo-actions/staged-release/releases/tag/v1.0.8'
-          expect 'all files' "$(jq -r 'map(.name) | join(" ")' <<< "$ALL_FILES")" 'SHA256SUMS staged-release-v1.0.8.tar.gz'
-          expect 'default directory' "$(dirname "$ALL_DIRECTORY")" "$(realpath "$RUNNER_TEMP")"
-          expect 'tag without refs/tags/' "$ARCHIVE_TAG" 'v1.0.8'
-          expect 'archive files' "$(jq -r 'map(.name) | join(" ")' <<< "$ARCHIVE_FILES")" 'staged-release-v1.0.8.tar.gz'
-          expect 'archive directory' "$ARCHIVE_DIRECTORY" "$(realpath "$GITHUB_WORKSPACE")/archive"
-          expect 'checksums file downloaded' "$(find "$ARCHIVE_DIRECTORY" -mindepth 1 -printf '%f\n' | LC_ALL=C sort | xargs)" \
-            'SHA256SUMS staged-release-v1.0.8.tar.gz'
-          for directory in "$ALL_DIRECTORY" "$ARCHIVE_DIRECTORY"; do
-            (cd "$directory" && sha256sum --check --strict SHA256SUMS) || failed=1
-          done
-          exit "$failed"
-
-      # Runs the bundle directly and captures its output, so that the error
-      # messages are checked without adding error annotations to a passing job.
-      - name: 🔍 Verify Error Messages
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-
-          # Exported, so that the token never appears in the arguments of a process.
-          export INPUT_TOKEN="$TOKEN"
-          bundle=smoke/actions/verify-release-assets/dist/index.js
-          failed=0
-          expect_error() {
-            local output status=0
-            output="$(env INPUT_REPOSITORY=simbo-actions/staged-release \
-              'INPUT_CHECKSUMS-FILE=SHA256SUMS' "${@:3}" node "$bundle")" || status=$?
-            if [[ "$status" -ne 0 ]] && grep --quiet --fixed-strings "::error::$2" <<< "$output"; then
-              echo "✅ $1"
-            else
-              echo "::error title=Unexpected Result::$1: exit status ${status}, expected the error \"$2\""
-              failed=1
-            fi
-          }
-
-          expect_error 'tag without release' \
-            'No published release for the tag "v0.0.0" in simbo-actions/staged-release.' \
-            INPUT_TAG=v0.0.0
-          expect_error 'another release ID' \
-            'The release of "v1.0.8" in simbo-actions/staged-release has the ID 468275684, expected 1:' \
-            INPUT_TAG=v1.0.8 'INPUT_EXPECTED-RELEASE-ID=1'
-          expect_error 'pattern without match' \
-            'No asset of the release of "v1.0.8" in simbo-actions/staged-release matches "*.zip".' \
-            INPUT_TAG=v1.0.8 'INPUT_ASSETS=*.zip'
-          expect_error 'missing checksums file' \
-            'The release of "v1.0.8" in simbo-actions/staged-release has no asset "SHA512SUMS".' \
-            INPUT_TAG=v1.0.8 'INPUT_CHECKSUMS-FILE=SHA512SUMS'
-          exit "$failed"
-
   sandbox:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -1111,11 +177,10 @@ jobs:
           echo "::warning title=Sandbox Created::Install the app simbo-actions-sandbox on ${SANDBOX}, then re-run."
           exit 1
 
-  apply-repository-settings-sandbox:
-    needs: [build, sandbox]
+  sandbox-cleanup:
+    needs: sandbox
     if: >
       !cancelled() &&
-      needs.build.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
       (
         github.event_name == 'push' ||
@@ -1129,21 +194,11 @@ jobs:
       name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
       deployment: false
     permissions:
+      # Lets the cleanup see which runs are finished.
       actions: read
     env:
       SANDBOX: ${{ github.repository_owner }}/sandbox
-      RUN: smoke-${{ github.run_id }}-${{ github.run_attempt }}
-      DESCRIPTION: >-
-        Actions Sandbox: the integration tests of simbo-actions/actions
-        create and remove branches, tags, releases, and labels here. Nothing in
-        it is meant to be used.
     steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
       - name: 🔑 Get App Token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -1151,7 +206,6 @@ jobs:
           client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
           private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
           repositories: sandbox
-          permission-administration: write
           permission-contents: write
           permission-issues: write
 
@@ -1201,96 +255,23 @@ jobs:
             done
           echo 'No leftovers of finished runs.'
 
-      # The sandbox is configured like an action repository, so the real
-      # configuration is tested as well.
-      - name: ⚙️ Apply Repository Settings
-        uses: ./smoke/actions/apply-repository-settings
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          config: smoke/managed-repository-settings.yml
-          description: ${{ env.DESCRIPTION }}
-          homepage: https://github.com/${{ github.repository }}
-          topics: simbo-actions
-
-      - name: 🧪 Check Repository Settings Again
-        id: settings-again
-        uses: ./smoke/actions/apply-repository-settings
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          config: smoke/managed-repository-settings.yml
-          description: ${{ env.DESCRIPTION }}
-          homepage: https://github.com/${{ github.repository }}
-          topics: simbo-actions
-          dry-run: true
-
-      - name: 🧪 Create Label Configurations
-        run: |
-          set -euo pipefail
-
-          cat > smoke/labels-create.yml <<YAML
-          labels:
-            - { name: ${RUN}, color: 'd73a4a', description: Created by the smoke tests }
-          YAML
-          cat > smoke/labels-rename.yml <<YAML
-          labels:
-            - { name: ${RUN}-renamed, color: '#0E8A16', old_name: ${RUN} }
-          YAML
-
-      - name: 🏷️ Create a Label
-        id: labels-create
-        uses: ./smoke/actions/apply-repository-settings
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          config: smoke/labels-create.yml
-
-      - name: 🏷️ Rename the Label
-        id: labels-rename
-        uses: ./smoke/actions/apply-repository-settings
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          config: smoke/labels-rename.yml
-
-      - name: 🔍 Verify Settings and Labels
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          AGAIN: ${{ steps.settings-again.outputs.changed }}
-          CREATED: ${{ steps.labels-create.outputs.changes }}
-          RENAMED: ${{ steps.labels-rename.outputs.changes }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'settings after applying them' "$AGAIN" 'false'
-          expect 'label created' "$(jq -r '.[0].change' <<< "$CREATED")" 'create'
-          expect 'label renamed' "$(jq -r '.[0].change' <<< "$RENAMED")" "update (name \"${RUN}\" → \"${RUN}-renamed\", color d73a4a → 0e8a16)"
-          expect 'label in the sandbox' \
-            "$(gh api "repos/${SANDBOX}/labels/${RUN}-renamed" --jq '"\(.name) \(.color)"')" "${RUN}-renamed 0e8a16"
-          exit "$failed"
-
-      - name: 🧹 Remove Labels
-        if: always() && steps.app-token.outputs.token
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          for label in "$RUN" "${RUN}-renamed"; do
-            if gh api --method DELETE "repos/${SANDBOX}/labels/${label}" --silent 2>/dev/null; then
-              echo "Removed label ${label}."
-            fi
-          done
+  apply-repository-settings-sandbox:
+    needs: [build, sandbox]
+    if: >
+      !cancelled() &&
+      needs.build.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
+      (
+        github.event_name == 'push' ||
+        (
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]'
+        )
+      )
+    permissions: {}
+    uses: ./.github/workflows/smoke-test-apply-repository-settings-sandbox.yml
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
 
   signed-commit-sandbox:
     needs: [build, sandbox]
@@ -1305,142 +286,10 @@ jobs:
           github.event.pull_request.user.login != 'dependabot[bot]'
         )
       )
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
-      deployment: false
     permissions: {}
-    env:
-      SANDBOX: ${{ github.repository_owner }}/sandbox
-      BRANCH: smoke/${{ github.run_id }}-${{ github.run_attempt }}
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      - name: 🔑 Get App Token
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
-          repositories: sandbox
-          permission-contents: write
-
-      - name: 🛎️ Checkout Sandbox
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ env.SANDBOX }}
-          ref: main
-          path: sandbox
-          token: ${{ steps.app-token.outputs.token }}
-          persist-credentials: false
-
-      - name: 🧪 Write Files
-        run: |
-          set -euo pipefail
-          mkdir -p "sandbox/${BRANCH}"
-          echo 'committed' > "sandbox/${BRANCH}/a.txt"
-          echo 'not committed' > sandbox/ignored.txt
-
-      # A new branch from main, only the files that match, and an annotated tag.
-      - name: ✍️ Commit to a New Branch
-        id: first
-        uses: ./smoke/actions/signed-commit
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          branch: ${{ env.BRANCH }}
-          create-branch: true
-          base: main
-          working-directory: sandbox
-          file-pattern: smoke/**
-          message: 'test: first commit of the smoke tests'
-          tags: ${{ env.BRANCH }}/first
-          tag-message: Smoke test {tag}
-
-      - name: 🧪 Change a File
-        run: echo 'changed' > "sandbox/${BRANCH}/a.txt"
-
-      # The local checkout is on the new branch now, so this commits on top.
-      - name: ✍️ Commit to the Branch
-        id: second
-        uses: ./smoke/actions/signed-commit
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          branch: ${{ env.BRANCH }}
-          working-directory: sandbox
-          file-pattern: smoke/**
-          message: 'test: second commit of the smoke tests'
-
-      # A lightweight tag on the head, without a commit.
-      - name: 🏷️ Tag the Head Without Changes
-        id: tag-only
-        uses: ./smoke/actions/signed-commit
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          branch: ${{ env.BRANCH }}
-          working-directory: sandbox
-          file-pattern: smoke/**
-          message: 'test: nothing to commit'
-          if-no-changes: ignore
-          tags: ${{ env.BRANCH }}/second
-          tag-type: lightweight
-
-      - name: 🔍 Verify Commits and Tags
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          FIRST: ${{ steps.first.outputs.commit-sha }}
-          FIRST_FILES: ${{ steps.first.outputs.files }}
-          FIRST_URL: ${{ steps.first.outputs.commit-url }}
-          SECOND: ${{ steps.second.outputs.commit-sha }}
-          TAG_ONLY: ${{ steps.tag-only.outputs.committed }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'committed files' "$(jq -c '.additions' <<< "$FIRST_FILES")" "[\"${BRANCH}/a.txt\"]"
-          expect 'commit URL' "$FIRST_URL" "https://github.com/${SANDBOX}/commit/${FIRST}"
-          expect 'first commit verified' "$(gh api "repos/${SANDBOX}/commits/${FIRST}" --jq '.commit.verification.verified')" 'true'
-          expect 'second commit on the first' "$(gh api "repos/${SANDBOX}/commits/${SECOND}" --jq '.parents[0].sha')" "$FIRST"
-          expect 'branch head' "$(gh api "repos/${SANDBOX}/git/ref/heads/${BRANCH}" --jq '.object.sha')" "$SECOND"
-          first_tag="$(gh api "repos/${SANDBOX}/git/ref/tags/${BRANCH}/first" --jq '.object.type + " " + .object.sha')"
-          expect 'first tag annotated' "${first_tag%% *}" 'tag'
-          expect 'annotated tag on the first commit' "$(gh api "repos/${SANDBOX}/git/tags/${first_tag#* }" --jq '.object.sha')" "$FIRST"
-          expect 'annotated tag message' "$(gh api "repos/${SANDBOX}/git/tags/${first_tag#* }" --jq '.message')" "Smoke test ${BRANCH}/first"
-          expect 'nothing to commit' "$TAG_ONLY" 'false'
-          expect 'lightweight tag on the head' "$(gh api "repos/${SANDBOX}/git/ref/tags/${BRANCH}/second" --jq '.object.type + " " + .object.sha')" "commit ${SECOND}"
-          if gh api "repos/${SANDBOX}/contents/ignored.txt?ref=${SECOND}" --silent 2>/dev/null; then
-            expect 'ignored file not committed' 'committed' 'missing'
-          else
-            expect 'ignored file not committed' 'missing' 'missing'
-          fi
-          exit "$failed"
-
-      - name: 🧹 Remove Branch and Tags
-        if: always() && steps.app-token.outputs.token
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          for ref in "heads/${BRANCH}" "tags/${BRANCH}/first" "tags/${BRANCH}/second"; do
-            if gh api --method DELETE "repos/${SANDBOX}/git/refs/${ref}" --silent 2>/dev/null; then
-              echo "Removed ${ref}."
-            fi
-          done
+    uses: ./.github/workflows/smoke-test-signed-commit-sandbox.yml
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
 
   staged-release-sandbox:
     needs: [build, sandbox]
@@ -1455,102 +304,10 @@ jobs:
           github.event.pull_request.user.login != 'dependabot[bot]'
         )
       )
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
-      deployment: false
     permissions: {}
-    env:
-      SANDBOX: ${{ github.repository_owner }}/sandbox
-      TAG: smoke/${{ github.run_id }}-${{ github.run_attempt }}/release
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      - name: 🔑 Get App Token
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
-          repositories: sandbox
-          permission-contents: write
-
-      - name: 🧪 Create Tag and Asset
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          sha="$(gh api "repos/${SANDBOX}/git/ref/heads/main" --jq '.object.sha')"
-          gh api --method POST "repos/${SANDBOX}/git/refs" --silent -f "ref=refs/tags/${TAG}" -f "sha=${sha}"
-          mkdir assets
-          echo 'release asset' > assets/smoke.txt
-
-      - name: 📦 Create Release
-        id: release
-        uses: ./smoke/actions/staged-release
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          tag: ${{ env.TAG }}
-          body: Created by the smoke tests.
-          generate-release-notes: true
-          assets: assets/smoke.txt
-          prerelease: true
-          make-latest: false
-
-      - name: 📦 Create the Release Again
-        id: again
-        uses: ./smoke/actions/staged-release
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          tag: ${{ env.TAG }}
-          if-released: skip
-
-      - name: 🔍 Verify Release
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          ID: ${{ steps.release.outputs.release-id }}
-          ASSETS: ${{ steps.release.outputs.assets }}
-          AGAIN_ID: ${{ steps.again.outputs.release-id }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          release="$(gh api "repos/${SANDBOX}/releases/${ID}")"
-          expect 'published prerelease' "$(jq -r '"\(.draft) \(.prerelease) \(.tag_name)"' <<< "$release")" "false true ${TAG}"
-          expect 'asset' "$(jq -r '[.assets[].name] | join(",")' <<< "$release")" 'smoke.txt'
-          expect 'asset output' "$(jq -r '.[0].name' <<< "$ASSETS")" 'smoke.txt'
-          expect 'body first, generated notes after it' \
-            "$(jq -r '(.body | startswith("Created by the smoke tests.")) and (.body | length > 30)' <<< "$release")" 'true'
-          expect 'skipped re-run' "$AGAIN_ID" "$ID"
-          exit "$failed"
-
-      - name: 🧹 Remove Release and Tag
-        if: always() && steps.app-token.outputs.token
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          if gh release delete "$TAG" --repo "$SANDBOX" --yes 2>/dev/null; then
-            echo 'Removed the release.'
-          fi
-          if gh api --method DELETE "repos/${SANDBOX}/git/refs/tags/${TAG}" --silent 2>/dev/null; then
-            echo 'Removed the tag.'
-          fi
+    uses: ./.github/workflows/smoke-test-staged-release-sandbox.yml
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
 
   floating-version-tags-sandbox:
     needs: [build, sandbox]
@@ -1565,123 +322,7 @@ jobs:
           github.event.pull_request.user.login != 'dependabot[bot]'
         )
       )
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
-      deployment: false
     permissions: {}
-    env:
-      SANDBOX: ${{ github.repository_owner }}/sandbox
-      # Tags of this run only, for example smoke/123-1/v1.0.0 and smoke/123-1/v1.
-      PREFIX: smoke/${{ github.run_id }}-${{ github.run_attempt }}/
-    steps:
-      - name: 📥 Download Actions
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: smoke-actions
-          path: smoke
-
-      - name: 🔑 Get App Token
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
-          repositories: sandbox
-          permission-contents: write
-
-      # Two commits outside of any branch, for v1.0.0 and v1.1.0.
-      - name: 🧪 Create Commits and Tag v1.0.0
-        id: commits
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          main="$(gh api "repos/${SANDBOX}/git/ref/heads/main" --jq '.object.sha')"
-          tree="$(gh api "repos/${SANDBOX}/git/commits/${main}" --jq '.tree.sha')"
-          for version in 1.0.0 1.1.0; do
-            sha="$(gh api --method POST "repos/${SANDBOX}/git/commits" -f "message=test: release ${version}" \
-              -f "tree=${tree}" -f "parents[]=${main}" --jq '.sha')"
-            echo "v${version//./_}=${sha}" >> "$GITHUB_OUTPUT"
-            if [[ "$version" == 1.0.0 ]]; then
-              gh api --method POST "repos/${SANDBOX}/git/refs" --silent -f "ref=refs/tags/${PREFIX}v${version}" -f "sha=${sha}"
-            fi
-          done
-
-      - name: 🏷️ Create v1 at v1.0.0
-        id: first
-        uses: ./smoke/actions/floating-version-tags
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          tag: ${{ env.PREFIX }}v1.0.0
-          prefix: ${{ env.PREFIX }}
-          annotated: true
-
-      - name: 🧪 Tag v1.1.0
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          SHA: ${{ steps.commits.outputs.v1_1_0 }}
-        run: gh api --method POST "repos/${SANDBOX}/git/refs" --silent -f "ref=refs/tags/${PREFIX}v1.1.0" -f "sha=${SHA}"
-
-      - name: 🏷️ Move v1 to v1.1.0
-        id: second
-        uses: ./smoke/actions/floating-version-tags
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          tag: ${{ env.PREFIX }}v1.1.0
-          prefix: ${{ env.PREFIX }}
-          annotated: true
-
-      - name: 🏷️ Keep v1 for v1.0.0
-        id: third
-        uses: ./smoke/actions/floating-version-tags
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          repository: ${{ env.SANDBOX }}
-          tag: ${{ env.PREFIX }}v1.0.0
-          prefix: ${{ env.PREFIX }}
-          annotated: true
-
-      - name: 🔍 Verify Floating Tag
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          FIRST: ${{ steps.first.outputs.moved }}
-          SECOND: ${{ steps.second.outputs.moved }}
-          THIRD: ${{ steps.third.outputs.moved }}
-          V1_1_0: ${{ steps.commits.outputs.v1_1_0 }}
-        run: |
-          set -euo pipefail
-
-          failed=0
-          expect() {
-            if [[ "$2" == "$3" ]]; then
-              echo "✅ $1: $2"
-            else
-              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
-              failed=1
-            fi
-          }
-
-          expect 'created' "$FIRST" "[\"${PREFIX}v1\"]"
-          expect 'moved' "$SECOND" "[\"${PREFIX}v1\"]"
-          expect 'kept' "$THIRD" '[]'
-          ref="$(gh api "repos/${SANDBOX}/git/ref/tags/${PREFIX}v1" --jq '"\(.object.type) \(.object.sha)"')"
-          expect 'annotated tag' "${ref%% *}" 'tag'
-          tag="$(gh api "repos/${SANDBOX}/git/tags/${ref##* }")"
-          expect 'tag target' "$(jq -r '.object.sha' <<< "$tag")" "$V1_1_0"
-          expect 'tag message' "$(jq -r '.message | rtrimstr("\n")' <<< "$tag")" "${PREFIX}v1 → ${PREFIX}v1.1.0 (latest stable release of major version 1)"
-          exit "$failed"
-
-      - name: 🧹 Remove Tags
-        if: always() && steps.app-token.outputs.token
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          for tag in v1 v1.0.0 v1.1.0; do
-            if gh api --method DELETE "repos/${SANDBOX}/git/refs/tags/${PREFIX}${tag}" --silent 2>/dev/null; then
-              echo "Removed ${PREFIX}${tag}."
-            fi
-          done
+    uses: ./.github/workflows/smoke-test-floating-version-tags-sandbox.yml
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}

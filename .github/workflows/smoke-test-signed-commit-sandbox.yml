@@ -1,0 +1,165 @@
+name: 'Smoke Test: signed-commit (Sandbox) 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: signed-commit (Sandbox)" Workflow
+#
+# Runs the built action signed-commit with write access
+# against the repository simbo-actions/sandbox, as the GitHub App
+# simbo-actions-sandbox, which is installed only there: on main in the
+# environment "smoke-test", on pull requests from this repository in the
+# environment "smoke-test-pr", which needs the approval of a maintainer. Runs
+# no npm code, isolates the run by its ID, and removes what it created.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", creates the sandbox if it is missing, and decides
+# whether the write tests run, so it has no trigger, run-name, or concurrency
+# of its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+    # The caller must pass the secret, or it stays empty. It resolves only in
+    # the environments "smoke-test" (main) and "smoke-test-pr" (with approval).
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
+      deployment: false
+    permissions: {}
+    env:
+      SANDBOX: ${{ github.repository_owner }}/sandbox
+      BRANCH: smoke/${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      - name: 🔑 Get App Token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
+          repositories: sandbox
+          permission-contents: write
+
+      - name: 🛎️ Checkout Sandbox
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.SANDBOX }}
+          ref: main
+          path: sandbox
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
+      - name: 🧪 Write Files
+        run: |
+          set -euo pipefail
+          mkdir -p "sandbox/${BRANCH}"
+          echo 'committed' > "sandbox/${BRANCH}/a.txt"
+          echo 'not committed' > sandbox/ignored.txt
+
+      # A new branch from main, only the files that match, and an annotated tag.
+      - name: ✍️ Commit to a New Branch
+        id: first
+        uses: ./smoke/actions/signed-commit
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          branch: ${{ env.BRANCH }}
+          create-branch: true
+          base: main
+          working-directory: sandbox
+          file-pattern: smoke/**
+          message: 'test: first commit of the smoke tests'
+          tags: ${{ env.BRANCH }}/first
+          tag-message: Smoke test {tag}
+
+      - name: 🧪 Change a File
+        run: echo 'changed' > "sandbox/${BRANCH}/a.txt"
+
+      # The local checkout is on the new branch now, so this commits on top.
+      - name: ✍️ Commit to the Branch
+        id: second
+        uses: ./smoke/actions/signed-commit
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          branch: ${{ env.BRANCH }}
+          working-directory: sandbox
+          file-pattern: smoke/**
+          message: 'test: second commit of the smoke tests'
+
+      # A lightweight tag on the head, without a commit.
+      - name: 🏷️ Tag the Head Without Changes
+        id: tag-only
+        uses: ./smoke/actions/signed-commit
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          branch: ${{ env.BRANCH }}
+          working-directory: sandbox
+          file-pattern: smoke/**
+          message: 'test: nothing to commit'
+          if-no-changes: ignore
+          tags: ${{ env.BRANCH }}/second
+          tag-type: lightweight
+
+      - name: 🔍 Verify Commits and Tags
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          FIRST: ${{ steps.first.outputs.commit-sha }}
+          FIRST_FILES: ${{ steps.first.outputs.files }}
+          FIRST_URL: ${{ steps.first.outputs.commit-url }}
+          SECOND: ${{ steps.second.outputs.commit-sha }}
+          TAG_ONLY: ${{ steps.tag-only.outputs.committed }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'committed files' "$(jq -c '.additions' <<< "$FIRST_FILES")" "[\"${BRANCH}/a.txt\"]"
+          expect 'commit URL' "$FIRST_URL" "https://github.com/${SANDBOX}/commit/${FIRST}"
+          expect 'first commit verified' "$(gh api "repos/${SANDBOX}/commits/${FIRST}" --jq '.commit.verification.verified')" 'true'
+          expect 'second commit on the first' "$(gh api "repos/${SANDBOX}/commits/${SECOND}" --jq '.parents[0].sha')" "$FIRST"
+          expect 'branch head' "$(gh api "repos/${SANDBOX}/git/ref/heads/${BRANCH}" --jq '.object.sha')" "$SECOND"
+          first_tag="$(gh api "repos/${SANDBOX}/git/ref/tags/${BRANCH}/first" --jq '.object.type + " " + .object.sha')"
+          expect 'first tag annotated' "${first_tag%% *}" 'tag'
+          expect 'annotated tag on the first commit' "$(gh api "repos/${SANDBOX}/git/tags/${first_tag#* }" --jq '.object.sha')" "$FIRST"
+          expect 'annotated tag message' "$(gh api "repos/${SANDBOX}/git/tags/${first_tag#* }" --jq '.message')" "Smoke test ${BRANCH}/first"
+          expect 'nothing to commit' "$TAG_ONLY" 'false'
+          expect 'lightweight tag on the head' "$(gh api "repos/${SANDBOX}/git/ref/tags/${BRANCH}/second" --jq '.object.type + " " + .object.sha')" "commit ${SECOND}"
+          if gh api "repos/${SANDBOX}/contents/ignored.txt?ref=${SECOND}" --silent 2>/dev/null; then
+            expect 'ignored file not committed' 'committed' 'missing'
+          else
+            expect 'ignored file not committed' 'missing' 'missing'
+          fi
+          exit "$failed"
+
+      - name: 🧹 Remove Branch and Tags
+        if: always() && steps.app-token.outputs.token
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          for ref in "heads/${BRANCH}" "tags/${BRANCH}/first" "tags/${BRANCH}/second"; do
+            if gh api --method DELETE "repos/${SANDBOX}/git/refs/${ref}" --silent 2>/dev/null; then
+              echo "Removed ${ref}."
+            fi
+          done

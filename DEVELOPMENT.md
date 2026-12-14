@@ -65,8 +65,8 @@ It ends with "All Checks Passed!".
 ├── tooling/               monorepo checks and helpers, with tests
 ├── .changeset/            pending changesets
 └── .github/
-    ├── workflows/         checks, smoke-tests, release, publish,
-    │                      publish-organization, security, automerge
+    ├── workflows/         checks, smoke-tests with smoke-test-*, release,
+    │                      publish, publish-organization, security, automerge
     └── dependabot.yml     dependency updates
 ```
 
@@ -209,7 +209,8 @@ they are developed:
    `checks` and choose **Review deployments**, then approve `smoke-test-pr`.  
    Read the changes of the pull request first; its code runs with the key of the
    sandbox app.
-3. The results are in the job summaries and logs of the jobs `*-sandbox`.  
+3. The results are in the job summaries and logs of the jobs
+   `*-sandbox / test`.  
    Every push to the pull request starts a new run, which needs a new approval.
 
 Pull requests from forks and Dependabot do not run the write tests; a maintainer
@@ -240,14 +241,19 @@ tests the change on a branch of this repository.
 7. Write the code and tests.  
    Report the result in the job summary in the style of the other actions, and
    name Linux runners in **Limitations**.  
-   Add a job for it to [`smoke-tests.yml`](.github/workflows/smoke-tests.yml):
-   it downloads the built actions, runs the action with
-   `uses: ./smoke/actions/<name>`, and checks its outputs, with only the
+   Add a smoke test in `.github/workflows/smoke-test-<name>.yml`, like the
+   existing ones: its job `test` downloads the built actions, runs the action
+   with `uses: ./smoke/actions/<name>`, and checks its outputs, with only the
    permissions the test needs.  
-   An action that writes is tested in a job `<name>-sandbox`, like the existing
-   ones: the same condition and environment, a token of the sandbox app, names
-   with the run ID, no npm code, and a cleanup step that runs also on failure.  
-   Add the new checks to the required checks of the ruleset "Main Branch".
+   An action that writes is tested in `smoke-test-<name>-sandbox.yml` instead,
+   or in addition: the same environment, a token of the sandbox app, names with
+   the run ID, no npm code, and a cleanup step that runs also on failure.  
+   Call each from a job of the same name in
+   [`smoke-tests.yml`](.github/workflows/smoke-tests.yml), `<name>` or
+   `<name>-sandbox`, with the same `needs`, condition, and secret as the
+   existing ones.  
+   Add the new checks, `smoke-tests / <job> / test`, to the required checks of
+   the ruleset "Main Branch".
 8. Add a changeset with a major bump for the first release (1.0.0), and run
    `pnpm run actions-list`.
 
