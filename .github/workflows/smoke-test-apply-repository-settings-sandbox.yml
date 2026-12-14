@@ -1,0 +1,148 @@
+name: 'Smoke Test: apply-repository-settings (Sandbox) 💨'
+
+#-------------------------------------------------------------------------------
+# "Smoke Test: apply-repository-settings (Sandbox)" Workflow
+#
+# Runs the built action apply-repository-settings with write access
+# against the repository simbo-actions/sandbox, as the GitHub App
+# simbo-actions-sandbox, which is installed only there: on main in the
+# environment "smoke-test", on pull requests from this repository in the
+# environment "smoke-test-pr", which needs the approval of a maintainer. Runs
+# no npm code, isolates the run by its ID, and removes what it created.
+# Called by the "Smoke Tests" workflow, which builds the actions into the
+# artifact "smoke-actions", creates the sandbox if it is missing, and decides
+# whether the write tests run, so it has no trigger, run-name, or concurrency
+# of its own.
+#-------------------------------------------------------------------------------
+
+on:
+  workflow_call:
+    # The caller must pass the secret, or it stays empty. It resolves only in
+    # the environments "smoke-test" (main) and "smoke-test-pr" (with approval).
+    secrets:
+      SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
+      deployment: false
+    permissions: {}
+    env:
+      SANDBOX: ${{ github.repository_owner }}/sandbox
+      RUN: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+      DESCRIPTION: >-
+        Actions Sandbox: the integration tests of simbo-actions/actions
+        create and remove branches, tags, releases, and labels here. Nothing in
+        it is meant to be used.
+    steps:
+      - name: 📥 Download Actions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-actions
+          path: smoke
+
+      - name: 🔑 Get App Token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SIMBO_ACTIONS_SANDBOX_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
+          repositories: sandbox
+          permission-administration: write
+          permission-issues: write
+
+      # The sandbox is configured like an action repository, so the real
+      # configuration is tested as well.
+      - name: ⚙️ Apply Repository Settings
+        uses: ./smoke/actions/apply-repository-settings
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          config: smoke/managed-repository-settings.yml
+          description: ${{ env.DESCRIPTION }}
+          homepage: https://github.com/${{ github.repository }}
+          topics: simbo-actions
+
+      - name: 🧪 Check Repository Settings Again
+        id: settings-again
+        uses: ./smoke/actions/apply-repository-settings
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          config: smoke/managed-repository-settings.yml
+          description: ${{ env.DESCRIPTION }}
+          homepage: https://github.com/${{ github.repository }}
+          topics: simbo-actions
+          dry-run: true
+
+      - name: 🧪 Create Label Configurations
+        run: |
+          set -euo pipefail
+
+          cat > smoke/labels-create.yml <<YAML
+          labels:
+            - { name: ${RUN}, color: 'd73a4a', description: Created by the smoke tests }
+          YAML
+          cat > smoke/labels-rename.yml <<YAML
+          labels:
+            - { name: ${RUN}-renamed, color: '#0E8A16', old_name: ${RUN} }
+          YAML
+
+      - name: 🏷️ Create a Label
+        id: labels-create
+        uses: ./smoke/actions/apply-repository-settings
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          config: smoke/labels-create.yml
+
+      - name: 🏷️ Rename the Label
+        id: labels-rename
+        uses: ./smoke/actions/apply-repository-settings
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          repository: ${{ env.SANDBOX }}
+          config: smoke/labels-rename.yml
+
+      - name: 🔍 Verify Settings and Labels
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          AGAIN: ${{ steps.settings-again.outputs.changed }}
+          CREATED: ${{ steps.labels-create.outputs.changes }}
+          RENAMED: ${{ steps.labels-rename.outputs.changes }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+          expect() {
+            if [[ "$2" == "$3" ]]; then
+              echo "✅ $1: $2"
+            else
+              echo "::error title=Unexpected Result::$1: expected \"$3\", got \"$2\""
+              failed=1
+            fi
+          }
+
+          expect 'settings after applying them' "$AGAIN" 'false'
+          expect 'label created' "$(jq -r '.[0].change' <<< "$CREATED")" 'create'
+          expect 'label renamed' "$(jq -r '.[0].change' <<< "$RENAMED")" "update (name \"${RUN}\" → \"${RUN}-renamed\", color d73a4a → 0e8a16)"
+          expect 'label in the sandbox' \
+            "$(gh api "repos/${SANDBOX}/labels/${RUN}-renamed" --jq '"\(.name) \(.color)"')" "${RUN}-renamed 0e8a16"
+          exit "$failed"
+
+      - name: 🧹 Remove Labels
+        if: always() && steps.app-token.outputs.token
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          for label in "$RUN" "${RUN}-renamed"; do
+            if gh api --method DELETE "repos/${SANDBOX}/labels/${label}" --silent 2>/dev/null; then
+              echo "Removed label ${label}."
+            fi
+          done

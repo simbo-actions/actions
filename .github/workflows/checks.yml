@@ -7,7 +7,8 @@ name: Checks 🧐
 # including a secret scan of the Git history (gitleaks-scan), license and
 # vulnerability checks (Google's osv-scanner workflows; on pull requests, only
 # new findings fail), and the smoke tests of the actions against the GitHub API
-# (workflow "Smoke Tests").
+# (workflow "Smoke Tests", which calls one workflow per action and kind of
+# test).
 # Requires a changeset in pull requests, except for Dependabot pull requests
 # that only change workflows.
 # Dispatches the release workflow if changesets are present on main branch.

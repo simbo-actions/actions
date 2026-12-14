@@ -120,8 +120,8 @@ Required:
   repository, including [`tooling/`](tooling/README.md).
 - Every behavior and every error case has its own test with a meaningful
   assertion. Coverage is a lower bound, not the goal.
-- Smoke tests against the real GitHub API, one job per action in the workflow
-  `smoke-tests`; the release waits for them.  
+- Smoke tests against the real GitHub API, one workflow per action and kind of
+  test, called by the workflow `smoke-tests`; the release waits for them.  
   Read-only tests run without secrets on every pull request. Actions that need
   write access are tested against the repository `simbo-actions/sandbox`, as a
   GitHub App installed only there: on `main`, and on pull requests after

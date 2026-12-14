@@ -118,8 +118,11 @@ Every action in `actions/<name>/` is published to `simbo-actions/<name>`.
 
 ## Integration Tests
 
-The workflow `smoke-tests` tests the built actions against the real API, one job
-per action, before every release:
+The workflow `smoke-tests` tests the built actions against the real API before
+every release.  
+It builds the actions once and calls one workflow per action and kind of test:
+`smoke-test-<name>.yml` for the read-only tests, `smoke-test-<name>-sandbox.yml`
+for the write tests.
 
 - **Read-only tests** run on every pull request and push, without secrets, for
   example dry runs against public repositories.
@@ -153,8 +156,9 @@ The write tests run the actions built in the same run, because they test this
 code; like the privileged jobs of the release, they run no npm code, and every
 token is restricted to the sandbox.  
 `checks` passes both keys to `smoke-tests` by name: a called workflow gets an
-environment secret only if its caller passes it. Each key resolves only in the
-jobs whose environment holds it.
+environment secret only if its caller passes it. `smoke-tests` uses the sandbox
+key in its job `sandbox-cleanup` and passes it on only to the workflows of the
+write tests. Each key resolves only in the jobs whose environment holds it.
 
 Runs may overlap, for example several pull requests and `main`.  
 Every name carries the run ID: branches and tags under `smoke/<run>-<attempt>/`,
@@ -167,8 +171,8 @@ The sandbox keeps no history of the tests:
   `auto_init`;
 - every job removes its branches, tags, releases, and labels, also when it
   fails;
-- the first job removes what finished runs left behind, for example when a
-  runner was lost; runs that are still going are left alone.
+- the job `sandbox-cleanup` removes what finished runs left behind, for example
+  when a runner was lost; runs that are still going are left alone.
 
 What stays are the settings and rulesets, applied the same way on every run.
 
