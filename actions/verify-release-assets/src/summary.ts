@@ -15,7 +15,8 @@ import type { VerifiedFile } from './verify-release-assets.types.js';
  * @param params.repository - The repository as `owner/repo`.
  * @param params.url - The URL of the release page.
  * @param params.labels - Labels, for example `immutable`.
- * @param params.files - The verified files, including a downloaded checksums file.
+ * @param params.files - The verified files selected by `assets`, as in the output `files`; the label
+ * `checksums from …` names a checksums file that was downloaded only for the check.
  */
 export async function writeSummary(params: {
   name: string;

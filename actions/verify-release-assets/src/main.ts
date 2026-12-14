@@ -8,14 +8,7 @@ import { plural } from '@simbo/plural';
 import { parseActionInputs } from './action-inputs.js';
 import { downloadAsset, readChecksums, verifyFile } from './download.js';
 import { getReleaseByTag, listReleaseAssets } from './github-api.js';
-import {
-  byName,
-  checkRelease,
-  describeRelease,
-  findChecksumsAsset,
-  noReleaseError,
-  selectAssets,
-} from './release-checks.js';
+import { checkRelease, describeRelease, findChecksumsAsset, noReleaseError, selectAssets } from './release-checks.js';
 import { readTriggeringReleaseId } from './release-event.js';
 import { writeSummary } from './summary.js';
 import { prepareDirectory } from './target-directory.js';
@@ -30,7 +23,7 @@ import type { ParsedActionInputs, Release, ReleaseAsset, VerifiedFile } from './
  * @param params.selected - The selected assets, sorted by name.
  * @param params.checksumsAsset - The checksums asset, or `undefined` if the check is off.
  * @param params.downloaded - Receives the path of every file once it exists, for the cleanup.
- * @returns The verified selected assets, and the verified checksums file if it was downloaded.
+ * @returns The verified selected assets.
  * @throws {Error} if a download fails, the checksums file is invalid or lacks an asset, or a file does not match.
  */
 async function downloadAndVerify(params: {
@@ -39,7 +32,7 @@ async function downloadAndVerify(params: {
   selected: ReleaseAsset[];
   checksumsAsset: ReleaseAsset | undefined;
   downloaded: string[];
-}): Promise<{ files: VerifiedFile[]; checksumsFile: VerifiedFile | undefined }> {
+}): Promise<VerifiedFile[]> {
   const { inputs, directory, selected, checksumsAsset, downloaded } = params;
   const release = describeRelease(inputs);
   const download = async (asset: ReleaseAsset): Promise<string> => {
@@ -71,7 +64,7 @@ async function downloadAndVerify(params: {
     files.push(file);
     info(`Verified ${asset.name}: sha256 ${file.sha256}`);
   }
-  return { files, checksumsFile };
+  return files;
 }
 
 /**
@@ -121,9 +114,9 @@ export async function main(): Promise<void> {
 
   const directory = await prepareDirectory(inputs.directory);
   const downloaded: string[] = [];
-  let result: Awaited<ReturnType<typeof downloadAndVerify>>;
+  let files: VerifiedFile[];
   try {
-    result = await downloadAndVerify({ inputs, directory: directory.path, selected, checksumsAsset, downloaded });
+    files = await downloadAndVerify({ inputs, directory: directory.path, selected, checksumsAsset, downloaded });
   } catch (error) {
     // No unverified file may stay for a later step that runs after the failure.
     await (directory.created
@@ -139,8 +132,8 @@ export async function main(): Promise<void> {
   setOutput('commit', tagInfo.commit);
   setOutput('immutable', String(immutable));
   setOutput('directory', directory.path);
-  setOutput('files', JSON.stringify(result.files));
-  info(`Verified ${plural(result.files.length, 'asset')} of ${release.html_url} in ${directory.path}.`);
+  setOutput('files', JSON.stringify(files));
+  info(`Verified ${plural(files.length, 'asset')} of ${release.html_url} in ${directory.path}.`);
 
   await writeSummary({
     name: release.name?.trim() ? release.name : tag,
@@ -148,9 +141,6 @@ export async function main(): Promise<void> {
     repository: `${repository.owner}/${repository.repo}`,
     url: release.html_url,
     labels: getLabels(release, checksumsAsset),
-    files:
-      result.checksumsFile && !result.files.includes(result.checksumsFile)
-        ? [result.checksumsFile, ...result.files].toSorted(byName)
-        : result.files,
+    files,
   });
 }

@@ -156,7 +156,7 @@ describe('main', () => {
     const { directory, files } = outputs();
     expect(JSON.parse(files)).toEqual([expect.objectContaining({ name: 'a.tgz' })]);
     expect(new Set(await readdir(directory))).toEqual(new Set(['SHA256SUMS', 'a.tgz']));
-    expect(vi.mocked(writeSummary).mock.calls[0][0].files.map(({ name }) => name)).toEqual(['SHA256SUMS', 'a.tgz']);
+    expect(vi.mocked(writeSummary).mock.calls[0][0].files.map(({ name }) => name)).toEqual(['a.tgz']);
   });
 
   it('works without checksums file, for a mutable prerelease, and without a release title', async () => {
