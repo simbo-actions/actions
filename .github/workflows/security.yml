@@ -58,6 +58,6 @@ jobs:
           persist-credentials: false
 
       - name: 🔐 Scan the Whole History for Secrets
-        uses: simbo-actions/gitleaks-scan@ddd26bbb12dba4c5462356da5f35c0259d9ff039 # v1.0.8
+        uses: simbo-actions/gitleaks-scan@ccda7220777a8dd643688cf28e9f8c3176bc72c9 # v1.0.13
         with:
           scope: history
