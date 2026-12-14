@@ -54,7 +54,6 @@ jobs:
           private-key: ${{ secrets.SIMBO_ACTIONS_SANDBOX_APP_PRIVATE_KEY }}
           repositories: sandbox
           permission-administration: write
-          permission-contents: write
           permission-issues: write
 
       # The sandbox is configured like an action repository, so the real

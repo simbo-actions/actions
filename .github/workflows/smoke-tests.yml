@@ -43,6 +43,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      # The write tests run on main and on pull requests of this repository,
+      # not on forks or Dependabot, which get no secrets.
+      write-tests: >-
+        ${{
+          github.event_name == 'push' ||
+          (
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.user.login != 'dependabot[bot]'
+          )
+        }}
     steps:
       - name: 🛎️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -178,17 +189,11 @@ jobs:
           exit 1
 
   sandbox-cleanup:
-    needs: sandbox
+    needs: [build, sandbox]
     if: >
       !cancelled() &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
-        )
-      )
+      needs.build.outputs.write-tests == 'true' &&
+      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.event_name == 'push' && 'smoke-test' || 'smoke-test-pr' }}
@@ -259,15 +264,8 @@ jobs:
     needs: [build, sandbox]
     if: >
       !cancelled() &&
-      needs.build.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
-        )
-      )
+      needs.build.outputs.write-tests == 'true' &&
+      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
     permissions: {}
     uses: ./.github/workflows/smoke-test-apply-repository-settings-sandbox.yml
     secrets:
@@ -277,15 +275,8 @@ jobs:
     needs: [build, sandbox]
     if: >
       !cancelled() &&
-      needs.build.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
-        )
-      )
+      needs.build.outputs.write-tests == 'true' &&
+      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
     permissions: {}
     uses: ./.github/workflows/smoke-test-signed-commit-sandbox.yml
     secrets:
@@ -295,15 +286,8 @@ jobs:
     needs: [build, sandbox]
     if: >
       !cancelled() &&
-      needs.build.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
-        )
-      )
+      needs.build.outputs.write-tests == 'true' &&
+      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
     permissions: {}
     uses: ./.github/workflows/smoke-test-staged-release-sandbox.yml
     secrets:
@@ -313,15 +297,8 @@ jobs:
     needs: [build, sandbox]
     if: >
       !cancelled() &&
-      needs.build.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result) &&
-      (
-        github.event_name == 'push' ||
-        (
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
-        )
-      )
+      needs.build.outputs.write-tests == 'true' &&
+      contains(fromJSON('["success", "skipped"]'), needs.sandbox.result)
     permissions: {}
     uses: ./.github/workflows/smoke-test-floating-version-tags-sandbox.yml
     secrets:
