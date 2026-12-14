@@ -12,6 +12,7 @@ name and version.
 - Verifies the SHA-256 digest of the archive, the name and version in its
   `package/package.json`, ignoring build metadata, and that it has no
   `workspace:` ranges.
-- Explains every mismatch with the input to check.
+- Validates the package name and the SemVer version like `parse-release-tag`.
+- Explains every mismatch with the input to check, including a missing archive.
 - Outputs the path, the digest, and the name, version, and `private` of the
   packed manifest, and writes them to the job summary.

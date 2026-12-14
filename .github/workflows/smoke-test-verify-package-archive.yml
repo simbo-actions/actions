@@ -113,7 +113,7 @@ jobs:
           }
 
           expect_error 'another version' \
-            'SHA256SUMS in public lists "smoke-pkg-2.0.0.tgz", expected "smoke-pkg-1.2.3.tgz".' \
+            "$workspace/public/SHA256SUMS lists \"smoke-pkg-2.0.0.tgz\", expected \"smoke-pkg-1.2.3.tgz\"." \
             INPUT_DIRECTORY=public
           expect_error 'workspace range' \
             "The archive $workspace/range/smoke-pkg-1.2.3.tgz has the range \"workspace:*\" for \"other\" in \"dependencies\"" \

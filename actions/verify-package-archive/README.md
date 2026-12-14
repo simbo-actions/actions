@@ -106,27 +106,13 @@ publishes only public packages:
   run: pnpm publish "$ARCHIVE" --provenance --access public
 ```
 
-### Archive With Another Name
-
-`npm pack` keeps build metadata in the file name; pass the name explicitly:
-
-```yaml
-- name: 🔍 Verify Package Archive
-  uses: simbo-actions/verify-package-archive@<SHA> # vX.Y.Z
-  with:
-    directory: dist
-    name: my-package
-    version: 1.2.3
-    archive: my-package-1.2.3.tgz
-```
-
 ## Inputs
 
 | Input       | Description                                                                           | Required | Default                   |
 | ----------- | ------------------------------------------------------------------------------------- | -------- | ------------------------- |
 | `directory` | The directory with the archive and its `SHA256SUMS`                                   | true     |                           |
-| `name`      | The expected package name, optionally with scope, such as `@scope/name`               | true     |                           |
-| `version`   | The expected package version; build metadata is ignored                               | true     |                           |
+| `name`      | The expected package name in lowercase, optionally with scope, such as `@scope/name`  | true     |                           |
+| `version`   | The expected SemVer version without prefix; build metadata is ignored                 | true     |                           |
 | `archive`   | The expected file name of the archive; empty derives it as `pnpm pack` names archives | false    | from `name` and `version` |
 
 - `directory` must exist inside the workspace (`GITHUB_WORKSPACE`) or the
@@ -135,7 +121,11 @@ publishes only public packages:
   [`verify-release-assets`](https://github.com/simbo-actions/verify-release-assets).
 - The default archive name follows `pnpm pack`: `@scope/name` in version `1.2.3`
   becomes `scope-name-1.2.3.tgz`; build metadata is dropped.
-- `archive` must be a plain file name ending with `.tgz`.
+- `archive` must be a plain file name ending with `.tgz`, for an archive that
+  was renamed after packing.
+- `name` and `version` are validated like the outputs of
+  [`parse-release-tag`](https://github.com/simbo-actions/parse-release-tag):
+  `v1.2.3` is not a version.
 
 ## Outputs
 
@@ -162,8 +152,9 @@ None. The action only reads files and calls no API.
   which checks GitHub's digests and the release ID.
 - **No extraction:** only `package/package.json` is read from the archive, to
   standard output; no file is written.
-- **Paths:** the archive name must be a plain file name, so nothing outside of
-  `directory` is read.
+- **Paths:** the archive name must be a plain file name, so the archive is
+  looked up only in `directory`. Symbolic links in `directory` are followed; do
+  not verify a directory that untrusted code could have written.
 - **Verifying a release:** pin the action by the commit SHA of a release tag.  
   Every release has an archive with a `SHA256SUMS` file and build provenance:
 
@@ -180,6 +171,9 @@ None. The action only reads files and calls no API.
 - `SHA256SUMS` must list exactly one archive; a directory with several archives
   is not supported. Its name is fixed to `SHA256SUMS`.
 - Only the manifest is checked, not the other files in the archive.
+- Build metadata is supported only as `pnpm pack` handles it, by dropping it
+  from the version and the file name. `npm pack` keeps it in the version of the
+  manifest, so such an archive does not match.
 - Archives must have their files under `package/`, as `npm pack` and `pnpm pack`
   write them.
 - Needs `tar` on the `PATH`, as on GitHub-hosted runners.

@@ -66,13 +66,27 @@ describe('parseActionInputs', () => {
     );
   });
 
-  it.each([
-    ['name', '@scope/my name', '@scope/name'],
-    ['version', '1.2.3 1.2.4', '1.2.3'],
-  ])('rejects whitespace in %s', (name, value, example) => {
-    setInput(name, value);
+  it.each(['@scope/my name', 'foo/bar', '@scope', 'Name', '@scope/name/extra', '.name'])(
+    'rejects the package name %j',
+    name => {
+      setInput('name', name);
+      expect(() => parseActionInputs()).toThrow(
+        `Invalid input "name": "${name}" is not a package name (expected lowercase letters, digits, ".", "_", and "-", optionally with a scope, like "@scope/name").`,
+      );
+    },
+  );
+
+  it.each(['1.2', '1.2.3 1.2.4', '01.2.3', 'latest'])('rejects the version %j', version => {
+    setInput('version', version);
     expect(() => parseActionInputs()).toThrow(
-      `Invalid input "${name}": "${value}" contains whitespace (expected a value like "${example}").`,
+      `Invalid input "version": "${version}" is not a SemVer version (expected a value like "1.2.3").`,
+    );
+  });
+
+  it.each(['v1.2.3', 'V1.2.3'])('explains the leading "v" of %j', version => {
+    setInput('version', version);
+    expect(() => parseActionInputs()).toThrow(
+      `Invalid input "version": "${version}" is not a SemVer version (expected a value like "1.2.3"). Remove the leading "v", or pass the output "version" of parse-release-tag.`,
     );
   });
 

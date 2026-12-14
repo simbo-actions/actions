@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import { promisify } from 'node:util';
 
 import { info, setOutput } from '@actions/core';
@@ -93,8 +94,18 @@ describe('main', () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await rm(workspace, { recursive: true, force: true });
+  });
+
+  it('resolves a relative directory against the working directory', async () => {
+    await mkdir(join(workspace, 'release'));
+    await pack(join(workspace, 'release'), 'name-1.2.3.tgz', { name: 'name', version: '1.2.3' });
+    vi.spyOn(process, 'cwd').mockReturnValue(workspace);
+    stubInputs({ directory: 'release', name: 'name', version: '1.2.3', archive: '' });
+    await main();
+    expect(outputs()).toMatchObject({ archive: join(workspace, 'release', 'name-1.2.3.tgz') });
   });
 
   it('verifies a scoped package and sets every output', async () => {
@@ -125,7 +136,7 @@ describe('main', () => {
     await pack(workspace, 'name-1.2.4.tgz', { name: 'name', version: '1.2.4' });
     stubInputs({ directory: workspace, name: 'name', version: '1.2.3', archive: '' });
     await expect(main()).rejects.toThrow(
-      `SHA256SUMS in ${workspace} lists "name-1.2.4.tgz", expected "name-1.2.3.tgz". The name is derived from the inputs "name" and "version"`,
+      `${join(workspace, 'SHA256SUMS')} lists "name-1.2.4.tgz", expected "name-1.2.3.tgz". The name is derived from the inputs "name" and "version"`,
     );
     expect(setOutput).not.toHaveBeenCalled();
     expect(writeSummary).not.toHaveBeenCalled();

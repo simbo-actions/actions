@@ -806,6 +806,9 @@ importers:
       '@simbo/package-json':
         specifier: ^2.3.1
         version: 2.3.1
+      '@simbo/release-tag':
+        specifier: ^1.2.1
+        version: 1.2.1
       '@simbo/sha256sums':
         specifier: ^1.0.1
         version: 1.0.1

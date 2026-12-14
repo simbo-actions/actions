@@ -48,14 +48,14 @@ describe('toActionError', () => {
   it('names "name" and "version" for another archive name derived from them', () => {
     const error = new IdentityMismatchError('archive', 'archive', 'scope-name-1.2.3.tgz', 'other-1.0.0.tgz');
     expect(convert(error)).toBe(
-      'SHA256SUMS in release lists "other-1.0.0.tgz", expected "scope-name-1.2.3.tgz". The name is derived from the inputs "name" and "version" as "pnpm pack" names archives; check them, or set the input "archive".',
+      '/work/release/SHA256SUMS lists "other-1.0.0.tgz", expected "scope-name-1.2.3.tgz". The name is derived from the inputs "name" and "version" as "pnpm pack" names archives; check them, or set the input "archive".',
     );
   });
 
   it('names "archive" for another archive name that was given', () => {
     const error = new IdentityMismatchError('archive', 'archive', 'custom.tgz', 'other.tgz');
     expect(convert(error, { ...inputs, archive: 'custom.tgz', archiveDerived: false })).toBe(
-      'SHA256SUMS in release lists "other.tgz", expected "custom.tgz". Check the input "archive".',
+      '/work/release/SHA256SUMS lists "other.tgz", expected "custom.tgz". Check the input "archive".',
     );
   });
 
@@ -96,6 +96,22 @@ describe('toActionError', () => {
     const error = new ArchiveReadError(`Cannot read package/package.json from ${archive}.`, archive);
     expect(convert(error)).toBe(
       `Cannot read package/package.json from ${archive}. Check that the input "directory" contains a package archive of "pnpm pack".`,
+    );
+  });
+
+  it('explains a missing archive', () => {
+    const cause = Object.assign(new Error('ENOENT: no such file'), { code: 'ENOENT' });
+    const error = new ArchiveReadError(`Cannot read the archive ${archive}.`, archive, cause);
+    expect(convert(error)).toBe(
+      `SHA256SUMS lists the archive ${archive}, but the file is missing. Put the archive into the input "directory" too, for example by downloading "*.tgz" with the release assets.`,
+    );
+  });
+
+  it('keeps the hint for other read errors with a code', () => {
+    const cause = Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' });
+    const error = new ArchiveReadError(`Cannot read the archive ${archive}.`, archive, cause);
+    expect(convert(error)).toBe(
+      `Cannot read the archive ${archive}. Check that the input "directory" contains a package archive of "pnpm pack".`,
     );
   });
 
