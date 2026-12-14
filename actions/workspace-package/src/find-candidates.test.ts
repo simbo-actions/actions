@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createWorkspace, monorepoFiles, type Workspace } from '../tests/fixtures.js';
 
-import { findCandidates } from './find-candidates.js';
+import { findCandidates, readRootManifest } from './find-candidates.js';
 
 let workspace: Workspace | undefined;
 
@@ -61,7 +61,6 @@ describe('findCandidates', () => {
           packageJson: { name: 'b', private: true },
         },
       ],
-      rootManifest: { name: 'root', private: true },
     });
   });
 
@@ -92,7 +91,6 @@ describe('findCandidates', () => {
     expect(result.packages.map(({ name, relativePath, isRoot }) => [name, relativePath, isRoot])).toEqual([
       ['app', '', true],
     ]);
-    expect(result.rootManifest).toEqual({ name: 'app', version: '2.0.0' });
   });
 
   it('reads npm workspaces next to their lockfile', async () => {
@@ -126,14 +124,14 @@ describe('findCandidates', () => {
     expect((await findCandidates(dir, false)).packages.map(({ name }) => name)).toEqual(['a']);
   });
 
-  it('has no root manifest without a root package.json', async () => {
+  it('finds the packages of a monorepo without a root package.json', async () => {
     const { dir } = await setup({
       'rush.json': { projects: [{ packageName: 'a', projectFolder: 'packages/a' }] },
       'packages/a/package.json': { name: 'a' },
     });
     const result = await findCandidates(dir, false);
-    expect(result.rootManifest).toBeUndefined();
     expect(result.packages.map(({ name }) => name)).toEqual(['a']);
+    expect(await readRootManifest(result)).toBeUndefined();
   });
 
   it('fails for a working directory that does not exist', async () => {
@@ -147,7 +145,7 @@ describe('findCandidates', () => {
     const { dir } = await setup({ 'repo/package.json': { name: 'a' }, 'other/package.json': { name: 'b' } });
     vi.stubEnv('GITHUB_WORKSPACE', join(dir, 'repo'));
     await expect(findCandidates(join(dir, 'other'), false)).rejects.toThrow(
-      `The working directory "${join(dir, 'other')}" is outside the workspace of the runner.`,
+      `The working directory "${join(dir, 'other')}" is outside the workspace and the temporary directory of the runner.`,
     );
   });
 
@@ -156,7 +154,7 @@ describe('findCandidates', () => {
     await mkdir(join(dir, 'repo'));
     vi.stubEnv('GITHUB_WORKSPACE', join(dir, 'repo'));
     await expect(findCandidates(join(dir, 'repo'), false)).rejects.toThrow(
-      `The package at "${dir}" is outside the workspace of the runner.`,
+      `The package at "${dir}" is outside the workspace and the temporary directory of the runner.`,
     );
   });
 
@@ -166,7 +164,7 @@ describe('findCandidates', () => {
     await symlink(join(dir, 'outside'), join(dir, 'repo/link'));
     vi.stubEnv('GITHUB_WORKSPACE', join(dir, 'repo'));
     await expect(findCandidates(join(dir, 'repo/link'), false)).rejects.toThrow(
-      'is outside the workspace of the runner',
+      'is outside the workspace and the temporary directory of the runner',
     );
   });
 
@@ -200,5 +198,25 @@ describe('findCandidates', () => {
   it('reports a single manifest that cannot be read', async () => {
     const { dir } = await setup({ 'package.json': { name: 'a', version: false } });
     await expect(findCandidates(dir, false)).rejects.toThrow('Failed to read package: . ("version" is not a string)');
+  });
+
+  it('builds the paths of the candidates from the root with symbolic links resolved', async () => {
+    const { dir } = await setup({ 'real/package.json': { name: 'a' } });
+    await symlink(join(dir, 'real'), join(dir, 'link'));
+    const result = await findCandidates(join(dir, 'link'), false);
+    expect(result.root).toBe(join(dir, 'real'));
+    expect(result.packages[0]?.absolutePath).toBe(join(dir, 'real'));
+  });
+});
+
+describe('readRootManifest', () => {
+  it('takes the manifest of the root package from the candidates', async () => {
+    const { dir } = await setup(monorepoFiles({ 'packages/a': { name: 'a' } }));
+    expect(await readRootManifest(await findCandidates(dir, true))).toEqual({ name: 'root', private: true });
+  });
+
+  it('reads the manifest of a root that is no candidate', async () => {
+    const { dir } = await setup(monorepoFiles({ 'packages/a': { name: 'a' } }));
+    expect(await readRootManifest(await findCandidates(dir, false))).toEqual({ name: 'root', private: true });
   });
 });

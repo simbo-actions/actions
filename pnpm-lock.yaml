@@ -937,6 +937,9 @@ importers:
       '@simbo/release-tag':
         specifier: ^1.2.1
         version: 1.2.1
+      '@simbo/stringify-error':
+        specifier: ^3.1.0
+        version: 3.1.0
       is-path-inside:
         specifier: ^4.0.0
         version: 4.0.0

@@ -190,6 +190,6 @@ jobs:
             'Missing input: pass "name", "slug", or "dir" to select one of the 2 packages at "monorepo".' \
             'INPUT_WORKING-DIRECTORY=monorepo'
           expect_error 'outside the workspace' \
-            'is outside the workspace of the runner.' \
+            'is outside the workspace and the temporary directory of the runner.' \
             'INPUT_WORKING-DIRECTORY=/tmp'
           exit "$failed"

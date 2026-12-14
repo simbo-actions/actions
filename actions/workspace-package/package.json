@@ -32,6 +32,7 @@
     "@simbo/package-json": "^2.3.1",
     "@simbo/plural": "^3.1.0",
     "@simbo/release-tag": "^1.2.1",
+    "@simbo/stringify-error": "^3.1.0",
     "is-path-inside": "^4.0.0",
     "p-map": "^7.1.2"
   },

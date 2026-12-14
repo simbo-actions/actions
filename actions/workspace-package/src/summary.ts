@@ -1,10 +1,8 @@
-import { relative } from 'node:path';
-import { cwd } from 'node:process';
-
 import { summary } from '@actions/core';
 import { code, escapeHtml, headerRow, statusLine } from '@simbo/github-actions-report';
 import { displayPath } from '@simbo/monorepo-utils';
 
+import { displayRelative } from './select-package.js';
 import type { SelectedPackage } from './workspace-package.types.js';
 
 /**
@@ -23,7 +21,7 @@ export async function writeSummary(pkg: SelectedPackage, expectVersion: string |
   const path = displayPath(pkg.relativePath);
   const version = pkg.version === undefined ? 'no version' : escapeHtml(pkg.version);
   const checked = expectVersion === undefined ? '' : ' (as expected)';
-  const changelog = displayPath(relative(cwd(), pkg.changelog));
+  const changelog = await displayRelative(pkg.changelog);
   await summary
     .addHeading(HEADING, 2)
     .addRaw(statusLine('success', `${code(pkg.name)} ${version} in ${code(path)}.`), true)

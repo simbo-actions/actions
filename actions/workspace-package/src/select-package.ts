@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { cwd } from 'node:process';
 
@@ -5,6 +6,7 @@ import { truncateList } from '@simbo/github-actions-report';
 import { displayPath } from '@simbo/monorepo-utils';
 import { plural } from '@simbo/plural';
 
+import { readRootManifest } from './find-candidates.js';
 import { MAX_LISTED_PACKAGES } from './workspace-package-constants.js';
 import type { Candidate, Candidates, Selectors } from './workspace-package.types.js';
 
@@ -28,14 +30,19 @@ export function slugOf(name: string): string {
  * @returns The selected candidate.
  * @throws {Error} if no or more than one candidate matches, or no selector is given for several candidates.
  */
-export function selectPackage(candidates: Candidates, selectors: Selectors, includeRoot: boolean): Candidate {
+export async function selectPackage(
+  candidates: Candidates,
+  selectors: Selectors,
+  includeRoot: boolean,
+): Promise<Candidate> {
   const { packages } = candidates;
   const given = describeSelectors(selectors);
 
   if (given === undefined) {
     if (packages.length === 1) return packages[0];
+    const root = await displayRelative(candidates.root);
     throw new Error(
-      `Missing input: pass "name", "slug", or "dir" to select one of the ${plural(packages.length, 'package')} at "${displayRoot(candidates.root)}".`,
+      `Missing input: pass "name", "slug", or "dir" to select one of the ${plural(packages.length, 'package')} at "${root}".`,
     );
   }
 
@@ -47,7 +54,7 @@ export function selectPackage(candidates: Candidates, selectors: Selectors, incl
     );
   }
   const listed = packages.length > 0 ? ` Packages: ${listPackages(packages)}.` : ' There are no packages.';
-  throw new Error(`No package matches ${given}.${listed}${hints(candidates, selectors, includeRoot)}`);
+  throw new Error(`No package matches ${given}.${listed}${await hints(candidates, selectors, includeRoot)}`);
 }
 
 /**
@@ -110,26 +117,41 @@ function listPackages(packages: Candidate[]): string {
  * @param includeRoot - Whether the root package of a monorepo is a candidate.
  * @returns The hints with a leading space, or an empty string.
  */
-function hints(candidates: Candidates, selectors: Selectors, includeRoot: boolean): string {
-  const { rootManifest, monorepo } = candidates;
-  const name = rootManifest?.name;
-  if (monorepo && !includeRoot && typeof name === 'string') {
-    const root = { name, relativePath: '', folderName: '', isRoot: true };
-    if (matchesAll(root, selectors)) {
-      return ` The root package "${name}" counts only with "include-root: true".`;
-    }
+async function hints(candidates: Candidates, selectors: Selectors, includeRoot: boolean): Promise<string> {
+  if (!candidates.monorepo) {
+    const hint = await lockfileHint(candidates);
+    return hint === undefined ? '' : ` ${hint}`;
   }
-  return monorepo || rootManifest?.workspaces === undefined
-    ? ''
-    : ` The package.json at "${displayRoot(candidates.root)}" has "workspaces", but no lockfile, so it is read as a single package.`;
+  if (includeRoot) return '';
+  const name = (await readRootManifest(candidates))?.name;
+  if (typeof name !== 'string') return '';
+  const root = { name, relativePath: '', folderName: '', isRoot: true };
+  return matchesAll(root, selectors) ? ` The root package "${name}" counts only with "include-root: true".` : '';
 }
 
 /**
- * Shows the root relative to the working directory of the job.
+ * Gets the hint for npm or Yarn workspaces that are read as a single package
+ * because their lockfile is missing.
  *
- * @param root - The absolute path of the root.
+ * @param candidates - The candidates of the repository.
+ * @returns The hint, or `undefined` if the root is a monorepo or its package has no "workspaces".
+ */
+export async function lockfileHint(candidates: Candidates): Promise<string | undefined> {
+  if (candidates.monorepo) return undefined;
+  const rootPackage = candidates.packages.find(pkg => pkg.isRoot);
+  if (rootPackage?.packageJson.workspaces === undefined) return undefined;
+  const root = await displayRelative(candidates.root);
+  return `The package.json at "${root}" has "workspaces", but no lockfile, so it is read as a single package.`;
+}
+
+/**
+ * Shows a path relative to the working directory of the job, with symbolic
+ * links of the working directory resolved like the paths of the candidates.
+ *
+ * @param path - The absolute path, with symbolic links resolved.
  * @returns The relative path, or `.` for the working directory.
  */
-export function displayRoot(root: string): string {
-  return displayPath(relative(cwd(), root));
+export async function displayRelative(path: string): Promise<string> {
+  const base = await realpath(cwd());
+  return displayPath(relative(base, path));
 }

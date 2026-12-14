@@ -1,10 +1,11 @@
 import { info, setOutput, warning } from '@actions/core';
+import { stringifyError } from '@simbo/stringify-error';
 
 import { parseActionInputs } from './action-inputs.js';
 import { checkVersion } from './check-version.js';
 import { findCandidates } from './find-candidates.js';
 import { toOutputs, withChangelog } from './outputs.js';
-import { selectPackage } from './select-package.js';
+import { lockfileHint, selectPackage } from './select-package.js';
 import { writeFailureSummary, writeSummary } from './summary.js';
 import type { ActionOutputs, ParsedActionInputs, SelectedPackage } from './workspace-package.types.js';
 
@@ -18,20 +19,10 @@ import type { ActionOutputs, ParsedActionInputs, SelectedPackage } from './works
  */
 async function reportFailure(error: unknown): Promise<void> {
   try {
-    await writeFailureSummary(messageOf(error));
+    await writeFailureSummary(stringifyError(error));
   } catch (summaryError) {
-    warning(`Cannot write the job summary: ${messageOf(summaryError)}`);
+    warning(`Cannot write the job summary: ${stringifyError(summaryError)}`);
   }
-}
-
-/**
- * Returns the message of an error, or the value as text.
- *
- * @param error - The error.
- * @returns The message.
- */
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /**
@@ -43,7 +34,12 @@ function messageOf(error: unknown): string {
  */
 async function findPackage(inputs: ParsedActionInputs): Promise<{ pkg: SelectedPackage; outputs: ActionOutputs }> {
   const candidates = await findCandidates(inputs.workingDirectory, inputs.includeRoot);
-  const candidate = selectPackage(candidates, inputs.selectors, inputs.includeRoot);
+  const candidate = await selectPackage(candidates, inputs.selectors, inputs.includeRoot);
+  const hint = await lockfileHint(candidates);
+  if (hint !== undefined) {
+    // The selection is valid, but probably not the package that was meant.
+    warning(hint);
+  }
   checkVersion(candidate, inputs.expectVersion);
   const pkg = await withChangelog(candidate);
   return { pkg, outputs: toOutputs(pkg, candidates) };

@@ -198,7 +198,7 @@ condition.
 | `package-json`  | The `package.json` as JSON, as read                                        | `{"name":"@scope/name",…}`           |
 
 `name`, `path`, `dir`, `version`, and `private` mean the same as the fields of
-`packages` in `version-bumps`.
+`packages` in `version-bumps`. The absolute paths have symbolic links resolved.
 
 ## Token and Permissions
 
@@ -233,7 +233,8 @@ The job needs `contents: read` for the checkout.
 
 - Only `package.json`; no `package.yaml` and no other ecosystems.
 - npm, Yarn, and Bun workspaces are found only next to their lockfile; without
-  it, the repository is read as a single package. The error message says so.
+  it, the repository is read as a single package. The action then warns, and an
+  error message without a match says so.
 - The root package of a monorepo is selected only with `include-root`, and never
   by `dir`.
 - Only `CHANGELOG.md` with this exact name counts as the changelog.

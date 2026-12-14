@@ -124,4 +124,26 @@ describe('main', () => {
     await expect(main()).rejects.toThrow();
     expect(warning).toHaveBeenCalledWith('Cannot write the job summary: text');
   });
+
+  it('warns about workspaces read as a single package', async () => {
+    const npm = await createWorkspace({
+      'package.json': { name: 'npm-root', version: '1.0.0', workspaces: ['packages/*'] },
+      'packages/a/package.json': { name: 'a' },
+    });
+    vi.stubEnv('GITHUB_WORKSPACE', npm.dir);
+    stubInputs({ 'working-directory': npm.dir });
+    try {
+      await main();
+    } finally {
+      await npm.cleanup();
+    }
+    expect(outputs()).toMatchObject({ name: 'npm-root', monorepo: 'false' });
+    expect(warning).toHaveBeenCalledWith(expect.stringMatching(/has "workspaces", but no lockfile/));
+  });
+
+  it('does not warn for a monorepo', async () => {
+    stubInputs({ name: 'b' });
+    await main();
+    expect(warning).not.toHaveBeenCalled();
+  });
 });

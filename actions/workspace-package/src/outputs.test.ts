@@ -59,7 +59,7 @@ describe('withChangelog', () => {
 });
 
 describe('toOutputs', () => {
-  const candidates: Candidates = { root: '/repo', monorepo: true, packages: [], rootManifest: undefined };
+  const candidates: Candidates = { root: '/repo', monorepo: true, packages: [] };
 
   it('builds the outputs of a workspace', () => {
     const pkg = { ...candidate('/repo', 'packages/a'), changelog: '/repo/packages/a/CHANGELOG.md', hasChangelog: true };

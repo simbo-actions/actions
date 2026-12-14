@@ -96,7 +96,7 @@ export interface Candidate {
   relativePath: string;
 
   /**
-   * The absolute path of the package folder.
+   * The absolute path of the package folder, built from the root.
    */
   absolutePath: string;
 
@@ -121,7 +121,8 @@ export interface Candidate {
  */
 export interface Candidates {
   /**
-   * The absolute path of the root: the monorepo root, or the single package.
+   * The absolute path of the root: the monorepo root, or the single package,
+   * with symbolic links resolved.
    */
   root: string;
 
@@ -134,11 +135,6 @@ export interface Candidates {
    * The candidates, sorted by path.
    */
   packages: Candidate[];
-
-  /**
-   * The manifest of the root, for hints; `undefined` if it cannot be read.
-   */
-  rootManifest: PackageJson | undefined;
 }
 
 /**

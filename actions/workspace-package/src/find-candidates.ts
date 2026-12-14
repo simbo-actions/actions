@@ -1,16 +1,17 @@
 import { realpath } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 import { isDirectory } from '@simbo/accessible';
 import { findRunnerDirectories } from '@simbo/github-actions-utils';
 import { displayPath, findPackagePaths, type PackagePath } from '@simbo/monorepo-utils';
 import { readPackageJson } from '@simbo/package-json';
 import { plural } from '@simbo/plural';
+import { stringifyError } from '@simbo/stringify-error';
 import isPathInside from 'is-path-inside';
 import pMap, { pMapSkip } from 'p-map';
 
 import { READ_CONCURRENCY } from './workspace-package-constants.js';
-import type { Candidate, Candidates } from './workspace-package.types.js';
+import type { Candidate, Candidates, PackageJson } from './workspace-package.types.js';
 
 /**
  * Finds the candidates of the repository that contains the working directory:
@@ -23,7 +24,7 @@ import type { Candidate, Candidates } from './workspace-package.types.js';
  *
  * @param workingDirectory - A directory inside the repository, as given.
  * @param includeRoot - Whether the root package of a monorepo is a candidate.
- * @returns The root and its candidates, sorted by path.
+ * @returns The root and its candidates, sorted by path, with symbolic links resolved in all paths.
  * @throws {Error} if the directory does not exist or is outside the runner directories, no package contains it, or a manifest cannot be read.
  */
 export async function findCandidates(workingDirectory: string, includeRoot: boolean): Promise<Candidates> {
@@ -46,9 +47,8 @@ export async function findCandidates(workingDirectory: string, includeRoot: bool
 
   // A monorepo may list its root as a workspace; it still counts only with "include-root".
   const paths = found.packages.filter(pkg => !found.monorepo || includeRoot || !pkg.isRoot);
-  const packages = await readCandidates(paths);
-  const rootManifest = packages.find(pkg => pkg.isRoot)?.packageJson ?? (await readRootManifest(found.path));
-  return { root, monorepo: found.monorepo, packages, rootManifest };
+  const packages = await readCandidates(paths, root);
+  return { root, monorepo: found.monorepo, packages };
 }
 
 /**
@@ -65,7 +65,7 @@ async function assertInside(path: string, directories: string[], subject: string
   const resolved = await realpath(path);
   if (directories.every(directory => resolved !== directory && !isPathInside(resolved, directory))) {
     throw new Error(
-      `${subject} is outside the workspace of the runner. Set "working-directory" to a directory inside the checked out repository.`,
+      `${subject} is outside the workspace and the temporary directory of the runner. Set "working-directory" to a directory inside the checked out repository.`,
     );
   }
   return resolved;
@@ -78,18 +78,19 @@ async function assertInside(path: string, directories: string[], subject: string
  * of the packages.
  *
  * @param paths - The paths of the packages.
+ * @param root - The root, with symbolic links resolved; the paths of the candidates are built from it.
  * @returns The candidates, in the order of the paths.
  * @throws {Error} if a manifest cannot be read, has a blank name, or a version that is not a string.
  */
-async function readCandidates(paths: PackagePath[]): Promise<Candidate[]> {
+async function readCandidates(paths: PackagePath[], root: string): Promise<Candidate[]> {
   const errors: { index: number; message: string }[] = [];
   const candidates = await pMap(
     paths,
     async (path, index) => {
       try {
-        return await readCandidate(path);
+        return await readCandidate(path, root);
       } catch (error) {
-        errors.push({ index, message: `${displayPath(path.relativePath)} (${messageOf(error)})` });
+        errors.push({ index, message: `${displayPath(path.relativePath)} (${stringifyError(error)})` });
         return pMapSkip;
       }
     },
@@ -108,11 +109,13 @@ async function readCandidates(paths: PackagePath[]): Promise<Candidate[]> {
  * Reads and checks the manifest of one package.
  *
  * @param path - The path of the package.
+ * @param root - The root, with symbolic links resolved.
  * @returns The candidate.
  * @throws {Error} if the manifest cannot be read, has a blank name, or a version that is not a string.
  */
-async function readCandidate(path: PackagePath): Promise<Candidate> {
-  const { relativePath, absolutePath, isRoot } = path;
+async function readCandidate(path: PackagePath, root: string): Promise<Candidate> {
+  const { relativePath, isRoot } = path;
+  const absolutePath = join(root, relativePath);
   const packageJson = await readPackageJson(absolutePath);
   const { name, version } = packageJson;
   if (typeof name !== 'string' || name.trim() === '') {
@@ -135,25 +138,19 @@ async function readCandidate(path: PackagePath): Promise<Candidate> {
 }
 
 /**
- * Reads the manifest of the root for hints.
+ * Gets the manifest of the root for hints: from the candidates if the root
+ * package is one, or else read on demand, so that a successful run reads
+ * every manifest once.
  *
- * @param root - The absolute path of the root.
+ * @param candidates - The candidates of the repository.
  * @returns The manifest, or `undefined` if it cannot be read.
  */
-async function readRootManifest(root: string): Promise<Candidate['packageJson'] | undefined> {
+export async function readRootManifest(candidates: Candidates): Promise<PackageJson | undefined> {
+  const rootPackage = candidates.packages.find(pkg => pkg.isRoot);
+  if (rootPackage !== undefined) return rootPackage.packageJson;
   try {
-    return await readPackageJson(root);
+    return await readPackageJson(candidates.root);
   } catch {
     return undefined;
   }
-}
-
-/**
- * Returns the message of an error, or the value as text.
- *
- * @param error - The error.
- * @returns The message.
- */
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
