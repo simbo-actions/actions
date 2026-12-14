@@ -341,6 +341,9 @@ importers:
       '@simbo/git-refs':
         specifier: ^1.1.0
         version: 1.1.0
+      '@simbo/git-repository':
+        specifier: ^2.5.0
+        version: 2.5.0
       '@simbo/github-actions-report':
         specifier: ^1.2.0
         version: 1.2.0

@@ -1,4 +1,5 @@
 import { GIT_REFS_HEADS_PREFIX, GIT_REFS_REMOTES_PREFIX } from '@simbo/git-refs';
+import { listRemoteBranches } from '@simbo/git-repository';
 
 /**
  * Turns a branch pattern into a regular expression: `**` matches any
@@ -32,19 +33,20 @@ export function matchesBranch(branch: string, patterns: readonly string[]): bool
 }
 
 /**
- * Reads the branch name from a ref that names a branch: `refs/heads/<branch>`,
- * `refs/remotes/<remote>/<branch>`, or `origin/<branch>`.
+ * Finds the branch name of a ref that names a branch: a local branch as
+ * `refs/heads/<branch>`, or a remote-tracking branch of any remote, as
+ * `<remote>/<branch>` or `refs/remotes/<remote>/<branch>`.
  *
+ * @param cwd - A directory inside the repository.
  * @param ref - The ref, such as the input "base".
  * @returns The branch name, or an empty string if the ref names no branch, such as a commit SHA.
+ * @throws {Error} if the remote-tracking branches cannot be read.
  */
-export function branchOfRef(ref: string): string {
+export async function findBranchOfRef(cwd: string, ref: string): Promise<string> {
   if (ref.startsWith(GIT_REFS_HEADS_PREFIX)) {
     return ref.slice(GIT_REFS_HEADS_PREFIX.length);
   }
-  const remote = ref.startsWith(GIT_REFS_REMOTES_PREFIX) ? ref.slice(GIT_REFS_REMOTES_PREFIX.length) : '';
-  if (remote.includes('/')) {
-    return remote.slice(remote.indexOf('/') + 1);
-  }
-  return ref.startsWith('origin/') ? ref.slice('origin/'.length) : '';
+  const full = ref.startsWith(GIT_REFS_REMOTES_PREFIX) ? ref : `${GIT_REFS_REMOTES_PREFIX}${ref}`;
+  const branches = await listRemoteBranches({ cwd });
+  return branches.find(branch => branch.ref === full)?.name ?? '';
 }

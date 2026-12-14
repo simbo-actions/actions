@@ -168,6 +168,28 @@ export interface Requirement {
 }
 
 /**
+ * The result of the check whether the base is released.
+ */
+export interface BaseCheck {
+  /**
+   * The pending changeset files of the base that are still pending at `HEAD`.
+   */
+  unreleased: string[];
+
+  /**
+   * The pending changeset files of the base that `HEAD` removes without
+   * changing the versions of their packages.
+   */
+  dropped: string[];
+
+  /**
+   * The number of problems of the changesets on the base or at `HEAD`, which
+   * keep the base from being checked.
+   */
+  problems: number;
+}
+
+/**
  * The result of the policy.
  */
 export interface PolicyResult {

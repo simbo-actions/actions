@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { branchOfRef, matchesBranch } from './branch-patterns.js';
+import { findBranchOfRef, matchesBranch } from './branch-patterns.js';
 
 describe('matchesBranch', () => {
   it.each([
@@ -20,19 +21,33 @@ describe('matchesBranch', () => {
   });
 });
 
-describe('branchOfRef', () => {
+describe('findBranchOfRef', () => {
+  let repo: GitFixture;
+
+  beforeAll(async () => {
+    repo = await createGitFixture({ files: { 'README.md': '# Test\n' } });
+    await repo.git(['remote', 'add', 'origin', 'https://example.com/origin.git']);
+    await repo.git(['remote', 'add', 'up/stream', 'https://example.com/upstream.git']);
+    await repo.git(['update-ref', 'refs/remotes/origin/release/1.x', 'HEAD']);
+    await repo.git(['update-ref', 'refs/remotes/up/stream/main', 'HEAD']);
+  });
+
+  afterAll(async () => {
+    await repo.cleanup();
+  });
+
   it.each([
     ['refs/heads/main', 'main'],
     ['refs/heads/release/1.x', 'release/1.x'],
-    ['refs/remotes/origin/main', 'main'],
-    ['refs/remotes/upstream/release/1.x', 'release/1.x'],
     ['origin/release/1.x', 'release/1.x'],
-    ['refs/remotes/origin', ''],
+    ['refs/remotes/origin/release/1.x', 'release/1.x'],
+    ['up/stream/main', 'main'],
+    ['refs/remotes/up/stream/main', 'main'],
+    ['origin/missing', ''],
     ['refs/tags/v1.0.0', ''],
     ['main', ''],
     ['HEAD~1', ''],
-    ['0123456789abcdef0123456789abcdef01234567', ''],
-  ])('reads the branch of "%s": "%s"', (ref, expected) => {
-    expect(branchOfRef(ref)).toBe(expected);
+  ])('reads the branch of "%s": "%s"', async (ref, expected) => {
+    expect(await findBranchOfRef(repo.dir, ref)).toBe(expected);
   });
 });

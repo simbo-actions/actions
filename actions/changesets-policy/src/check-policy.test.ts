@@ -307,9 +307,19 @@ describe('checkPolicy', () => {
     const result = await checkPolicy(inputs(), { ...noContext, baseBranch: 'main' });
     expect(result.unreleasedBaseFiles).toEqual([]);
     expect(result.droppedBaseFiles).toEqual(['.changeset/previous.md']);
-    expect(result.violations.map(({ rule, file }) => [rule, file])).toEqual([
-      ['unreleased-base', '.changeset/previous.md'],
-    ]);
+    expectViolation(result.violations, 'unreleased-base', 'removes unreleased changesets');
+    expect(result.violations[0]?.file).toBeUndefined();
+  });
+
+  it('does not report unreleased changesets of the base whose package the pull request removes', async () => {
+    await repo.commit('merged before', { ...CHANGE_A, '.changeset/previous.md': RELEASING });
+    base = await repo.git(['rev-parse', 'HEAD']);
+    await repo.git(['rm', '--quiet', '-r', 'packages/a', '.changeset/previous.md']);
+    await repo.git(['commit', '--quiet', '-m', 'remove a']);
+
+    const result = await checkPolicy(inputs(), releaseContext);
+    expect(result.droppedBaseFiles).toEqual([]);
+    expect(result.violations).toEqual([]);
   });
 
   it('takes the base branch from the input "base" if it names one', async () => {

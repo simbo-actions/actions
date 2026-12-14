@@ -66,12 +66,13 @@ export function unreleasedBaseMessage(branch: string, files: string[]): string {
 }
 
 /**
- * Builds the message for a pending changeset of the base that the pull request
- * removes without releasing its packages.
+ * Builds the message for pending changesets of the base that the pull request
+ * removes without releasing their packages.
  *
  * @param branch - The base branch.
+ * @param files - The removed changeset files.
  * @returns The message.
  */
-export function droppedBaseMessage(branch: string): string {
-  return `This changeset is unreleased on the base branch "${branch}", and the pull request removes it without changing the versions of its packages, so its changes would be missing from the changelog. Restore it, or release it with "changeset version".`;
+export function droppedBaseMessage(branch: string, files: string[]): string {
+  return `The pull request removes unreleased changesets of the base branch "${branch}" without changing the versions of their packages, so their changes would be missing from the changelog: ${truncateList(files, MAX_FILES_IN_MESSAGE)}. Restore them, or release them with "changeset version".`;
 }

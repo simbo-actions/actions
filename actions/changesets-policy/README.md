@@ -233,12 +233,14 @@ bundled through
   version pull request of Changesets: it removes them, or lists them in
   `.changeset/pre.json` in pre mode, and changes the versions of their packages.
   A pull request that removes them without a version change fails, as their
-  changes would be missing from the changelog.  
+  changes would be missing from the changelog, unless it removes their packages
+  too.  
   If the base or the branch has invalid changesets, the base is not checked, so
   that a pull request can fix them; the rule "Valid" reports them, and the job
   summary shows the rule as not checked.  
-  The base branch is the branch of `base` if it names one (`origin/<branch>`,
-  `refs/heads/<branch>`, `refs/remotes/<remote>/<branch>`), otherwise the base
+  The base branch is the branch of `base` if it names one: a remote-tracking
+  branch of any remote (`<remote>/<branch>`, `refs/remotes/<remote>/<branch>`)
+  or `refs/heads/<branch>`; otherwise, such as for a commit SHA, it is the base
   branch of the pull request or merge group.  
   In patterns, `*` matches within a path segment and `**` across segments.  
   In a merge queue, the base of a merge group contains the groups before it, so

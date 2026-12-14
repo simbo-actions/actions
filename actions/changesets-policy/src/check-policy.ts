@@ -9,8 +9,9 @@ import {
 } from '@simbo/changesets-utils';
 import { readPackageJson } from '@simbo/package-json';
 
-import { branchOfRef, matchesBranch } from './branch-patterns.js';
+import { findBranchOfRef, matchesBranch } from './branch-patterns.js';
 import type {
+  BaseCheck,
   ParsedActionInputs,
   PolicyResult,
   PullRequestContext,
@@ -39,7 +40,7 @@ export async function checkPolicy(inputs: ParsedActionInputs, context: PullReque
   const base = inputs.base || context.defaultBase;
   const status = await getChangesetStatus(base ? { cwd, since: base } : { cwd });
   const skipReason = findSkipReason(inputs, context, base);
-  const baseBranch = (inputs.base && branchOfRef(inputs.base)) || context.baseBranch;
+  const baseBranch = (inputs.base && (await findBranchOfRef(cwd, inputs.base))) || context.baseBranch;
   const releasedBranch = base && baseBranch && matchesBranch(baseBranch, inputs.releasedBranches) ? baseBranch : '';
 
   const [consumedFiles, packages, baseCheck] = await Promise.all([
@@ -76,8 +77,6 @@ export async function checkPolicy(inputs: ParsedActionInputs, context: PullReque
  * @param params.consumedFiles - The changeset files that a release consumed already.
  * @param params.releasedBranch - The base branch, if it must be released.
  * @param params.baseCheck - The unreleased and dropped changesets of the base.
- * @param params.baseCheck.unreleased - The pending changesets of the base that are still pending.
- * @param params.baseCheck.dropped - The pending changesets of the base that are removed without a release.
  * @returns The violations.
  */
 function collectViolations(
@@ -87,7 +86,7 @@ function collectViolations(
     requirement: Requirement;
     consumedFiles: string[];
     releasedBranch: string;
-    baseCheck: { unreleased: string[]; dropped: string[] };
+    baseCheck: BaseCheck;
   },
 ): Violation[] {
   const { status, requirement, consumedFiles, releasedBranch, baseCheck } = params;
@@ -108,13 +107,9 @@ function collectViolations(
   if (baseCheck.unreleased.length > 0) {
     violations.push({ rule: 'unreleased-base', message: unreleasedBaseMessage(releasedBranch, baseCheck.unreleased) });
   }
-  violations.push(
-    ...baseCheck.dropped.map((file): Violation => ({
-      rule: 'unreleased-base',
-      message: droppedBaseMessage(releasedBranch),
-      file,
-    })),
-  );
+  if (baseCheck.dropped.length > 0) {
+    violations.push({ rule: 'unreleased-base', message: droppedBaseMessage(releasedBranch, baseCheck.dropped) });
+  }
   return violations;
 }
 
@@ -174,10 +169,7 @@ async function findChangedPackages(cwd: string, base: string): Promise<Requireme
  * @param base - The ref of the base.
  * @returns The unreleased and the dropped changeset files, and the number of problems.
  */
-async function checkBase(
-  cwd: string,
-  base: string,
-): Promise<{ unreleased: string[]; dropped: string[]; problems: number }> {
+async function checkBase(cwd: string, base: string): Promise<BaseCheck> {
   const [baseStatus, headStatus] = await Promise.all([
     getChangesetStatus({ cwd, ref: base }),
     getChangesetStatus({ cwd }),
@@ -206,8 +198,20 @@ async function checkBase(
  * @returns The releases that did not happen.
  */
 async function findUnchangedReleases(rootDir: string, releases: PackageRelease[]): Promise<PackageRelease[]> {
-  const versions = await Promise.all(
-    releases.map(async release => (await readPackageJson(join(rootDir, release.dir))).version),
-  );
+  const versions = await Promise.all(releases.map(async release => readVersion(join(rootDir, release.dir))));
   return releases.filter((release, index) => versions[index] === release.oldVersion);
+}
+
+/**
+ * Reads the version of a package.
+ *
+ * @param dir - The package directory.
+ * @returns The version, or `undefined` if the package has no readable `package.json`, for example because the pull request removed or moved it.
+ */
+async function readVersion(dir: string): Promise<string | undefined> {
+  try {
+    return (await readPackageJson(dir)).version;
+  } catch {
+    return undefined;
+  }
 }
