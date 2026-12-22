@@ -259,8 +259,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -302,8 +302,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2
@@ -348,8 +348,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/github-utils':
         specifier: ^1.1.0
         version: 1.1.0
@@ -400,8 +400,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/github-utils':
         specifier: ^1.1.0
         version: 1.1.0
@@ -449,8 +449,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/plural':
         specifier: ^3.1.0
         version: 3.1.0
@@ -495,8 +495,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/github-tags':
         specifier: ^1.0.8
         version: 1.0.8(@octokit/core@7.0.8)
@@ -541,8 +541,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2
@@ -590,8 +590,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/github-event-commits':
         specifier: ^1.0.11
         version: 1.0.11
@@ -639,8 +639,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/release-tag':
         specifier: ^1.2.1
         version: 1.2.1
@@ -697,8 +697,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/github-tags':
         specifier: ^1.0.8
         version: 1.0.8(@octokit/core@7.0.8)
@@ -755,8 +755,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
     devDependencies:
       '@simbo/eslint-config':
         specifier: ^7.0.2
@@ -807,8 +807,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/github-tags':
         specifier: ^1.0.8
         version: 1.0.8(@octokit/core@7.0.8)
@@ -865,8 +865,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@simbo/github-actions-utils':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@simbo/monorepo-utils':
         specifier: ^5.0.2
         version: 5.0.2
@@ -2011,8 +2011,8 @@ packages:
     resolution: {integrity: sha512-lOM1gtxlSqcXRyQaMaOpcyXA/VQUpjbgEwfOUBXojNXxUafXvcETYrNHEiZx1uROTzHJueuglPEGrcuibNQVnQ==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
-  '@simbo/github-actions-utils@2.0.0':
-    resolution: {integrity: sha512-SFhtmvZq0HeKAuYi+4XqQsPWpClgLqlzbsGiuX3+zyiQufNDSTIkbF9OGRFp25C5nbIVMO0ZJEJ9O7Y4H8JI5A==}
+  '@simbo/github-actions-utils@2.1.0':
+    resolution: {integrity: sha512-J8sMSQsxdJ0Df4ze85AJi/aEYAVZUPPrO6H7irjlSkvKwW38nYGADUpiwoX8oBWvXy6qLU4SkW1qEuoTvM1gfw==}
     engines: {node: ^24.15.0 || >=26.0.0}
 
   '@simbo/github-event-commits@1.0.11':
@@ -4790,7 +4790,7 @@ snapshots:
       '@actions/tool-cache': 4.0.0
       '@simbo/sha256sums': 1.0.1
 
-  '@simbo/github-actions-utils@2.0.0':
+  '@simbo/github-actions-utils@2.1.0':
     dependencies:
       '@actions/core': 3.0.1
       '@simbo/github-utils': 1.1.0
