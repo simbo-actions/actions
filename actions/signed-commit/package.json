@@ -32,7 +32,7 @@
     "@simbo/git-repository": "^2.5.0",
     "@simbo/github-actions-octokit": "^1.2.0",
     "@simbo/github-actions-report": "^1.2.0",
-    "@simbo/github-actions-utils": "^2.0.0",
+    "@simbo/github-actions-utils": "^2.1.0",
     "@simbo/github-tags": "^1.0.8",
     "@simbo/github-utils": "^1.1.0",
     "is-path-inside": "^4.0.0",

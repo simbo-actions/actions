@@ -30,7 +30,7 @@
     "@simbo/git-repository": "^2.5.0",
     "@simbo/github-actions-report": "^1.2.0",
     "@simbo/github-actions-tool-install": "^1.1.0",
-    "@simbo/github-actions-utils": "^2.0.0",
+    "@simbo/github-actions-utils": "^2.1.0",
     "@simbo/github-event-commits": "^1.0.11",
     "@simbo/plural": "^3.1.0",
     "@simbo/sarif": "^1.0.1"

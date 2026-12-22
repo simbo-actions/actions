@@ -26,7 +26,7 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@simbo/github-actions-report": "^1.2.0",
-    "@simbo/github-actions-utils": "^2.0.0",
+    "@simbo/github-actions-utils": "^2.1.0",
     "@simbo/release-tag": "^1.2.1"
   },
   "devDependencies": {
