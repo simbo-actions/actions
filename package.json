@@ -52,7 +52,7 @@
     "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
-    "@mdn/browser-compat-data": "^8.1.13",
+    "@mdn/browser-compat-data": "^8.1.14",
     "@simbo/commitlint-config": "^3.0.2",
     "@simbo/cspell-config": "^3.1.6",
     "@simbo/monorepo-packages-list-cli": "^3.0.17",
